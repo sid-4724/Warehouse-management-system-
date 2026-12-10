@@ -1,10 +1,10 @@
-# Warehouse MS
+# Warehouse Management System
 
-WareHouse MS is a warehouse register for recording what comes in, what goes out, and how much stock each party still holds. The idea came from a familiar end-of-day problem: a gate pass, a stock register, and a spreadsheet can all describe the same load, yet disagree by a few bags. In GodownMS the operator enters the movement once. The party ledger, stock balance, and printable reports all read that entry.
+Warehouse MS records each delivery and release once. The same entry updates the party ledger, stock balance, and printable registers. At closing time, staff can check how many bags each party holds at each warehouse. The desktop edition also writes the records to Excel after each save.
 
-## A day at the godown
+## A day at the warehouse
 
-1. Set up the parties, commodities, warehousing companies, and their godowns under Masters. Add weighing scales and labour names as needed.
+1. Set up the parties, commodities, warehousing companies, and their storage locations under Masters. Add weighing scales and labour names as needed.
 2. When a load arrives, open **Stock Inward**. Record its gate pass, party, commodity, location, bag count, and weights. Save the entry and print the gate pass if the driver needs a copy.
 3. Use **Stock Outward** when goods leave. Record the release against the party and commodity. The ledger shows both movements so the remaining bags can be checked against stock on site.
 4. At closing time, open **Reports**. Set From Date and To Date to the same day to print that day's inward or outward register. Use Stock Summary to follow the opening balance, receipts, releases, and closing balance over a longer period.
@@ -12,15 +12,15 @@ WareHouse MS is a warehouse register for recording what comes in, what goes out,
 ## Reading the reports
 
 - **Labour Report** uses the price per bag saved on each inward or outward entry. Eight bags at ₹2.75 produce an amount of ₹22.00. Older entries show a dash until a price is entered through Edit. A recorded price of zero shows ₹0.00.
-- **Stock Summary Report** starts with the party. Choose a commodity it currently holds, then narrow the report to a matching warehousing company and godown. The selected location applies to the opening balance as well as movements in the date range.
-- **Inward Report** and **Outward Report** list party, commodity, company, godown, and date. The **Party Ledger** shows gate pass number, date, bags, weight, and kanta weight for each movement. For a release, the reference comes from its outward number.
+- **Stock Summary Report** starts with the party. Choose a commodity it currently holds, then narrow the report to a matching warehousing company and storage location. The selected location applies to the opening balance as well as movements in the date range.
+- **Inward Report** and **Outward Report** list party, commodity, warehousing company, storage location, and date. The **Party Ledger** shows gate pass number, date, bags, weight, and kanta weight for each movement. For a release, the reference comes from its outward number.
 
 ## Desktop edition
 
 The installed app runs offline in its own window and keeps a separate local register for each OS user. Each computer can run its own copy. A shared multi-PC database is outside this edition.
 
-- **Windows (64-bit Intel/AMD)**: run the setup EXE, then open **GodownMS** from Start. Installation uses your Windows account.
-- **Mac**: choose the Apple Silicon or Intel download that matches **About This Mac**. For the ZIP distribution, unzip it and drag **GodownMS.app** into Applications. For a DMG distribution, open the disk image and drag the app into Applications.
+- **Windows (64-bit Intel/AMD)** — Run the setup EXE. Once installed, open the app from the Start menu.
+- **Mac** — Choose the Apple Silicon or Intel download that matches **About This Mac**. For the ZIP distribution, unzip it and drag the app into Applications. For a DMG distribution, open the disk image and drag the app into Applications.
 
 Customers can run the installers without Python, Node.js, or Microsoft Excel. On first use, enter the business name and contact details under **Masters → Print Settings**. To move browser records into the desktop app, download a JSON backup from the browser and import it under **Tools → Export / Import** in the desktop app.
 
@@ -30,15 +30,15 @@ Under **Invoices**, enter a unique invoice number, a date, a party, and one or m
 
 ## Excel and backups
 
-In the desktop edition, saving an entry, editing it, or restoring data automatically updates the following files under **Documents/GodownMS**:
+In the desktop edition, saving an entry, editing it, or restoring data automatically updates the workbook and recovery files in your Documents folder. To find the exact location, choose **Tools → Export / Import → Open backup folder**.
 
 | File | Use |
 | --- | --- |
-| `GodownMS.xlsx` | Read the inward register, outward register, invoice totals, invoice lines, and party directory in Excel. |
-| `GodownMS.json` | Restore the entire database, including masters, settings, records, and invoices. |
+| Current Excel workbook (`.xlsx`) | Read the inward register, outward register, invoice totals, invoice lines, and party directory in Excel. |
+| Full recovery file (`.json`) | Restore the entire database, including masters, settings, records, and invoices. |
 | `Daily/YYYY-MM-DD.xlsx` and `.json` | The latest snapshot written during that local calendar day. Previous days remain available. |
 
-Open **Tools → Export / Import → Open backup folder** to find the files. The desktop database is the working copy. Enter corrections in the app; the next backup regenerates the workbook. If Excel locks the file, close it. The app displays a warning and retries automatically, or you can click **Back up now**. The database lives in your OS user profile; the backup directory is outside the installation. A backup on the same drive is useful for recovery; copy a dated JSON file to another drive for protection against disk loss.
+The desktop database is the working copy. Enter corrections in the app; the next backup regenerates the workbook. If Excel locks the file, close it. The app displays a warning and retries automatically, or you can click **Back up now**. The database lives in your OS user profile; the backup directory is outside the installation. A backup on the same drive is useful for recovery; copy a dated JSON file to another drive for protection against disk loss.
 
 Use **Choose File & Import** to merge a backup. **Full restore** replaces the local register, so export its current contents before restoring an older day. The website continues to offer manual JSON export and import. Automatic desktop file writes run in the installed app.
 
@@ -48,7 +48,7 @@ Install Node.js 24 and run `npm ci`, then `npm test`. Use `npm start` for develo
 
 ## Run the browser edition locally
 
-On a Mac with Python 3 installed, unzip the project and double-click **Open GodownMS.command** in Finder. It starts the local server and opens Safari. Keep its Terminal window open while using the app. If the window reports an error, its message explains what needs attention.
+On a Mac with Python 3 installed, unzip the project and double-click the included `.command` launcher in Finder. It starts the local server and opens Safari. Keep its Terminal window open while using the app. If the window reports an error, its message explains what needs attention.
 
 You can also start the server from Terminal. From the folder containing `index.html`, run:
 
@@ -69,7 +69,7 @@ Open <http://127.0.0.1:3000/> in your browser. No package installation or build 
 | `src/inward/` and `src/outward/` | Entry forms, validation, saved records, and printable slips |
 | `src/ledger/` and `src/stock/` | Party history and stock balances |
 | `src/reports/` | Movement, labour, weighing, stock, and trolley reports |
-| `src/masters/` | Party, commodity, company, godown, labour, rate, and print settings |
+| `src/masters/` | Party, commodity, company, storage location, labour, rate, and print settings |
 | `src/rent/` and `src/data/` | Rent calculations and data export and restore |
 
 The native application and Excel writer live in `desktop/`. Invoice entry is in `src/invoices/`.
