@@ -4,7 +4,7 @@ Warehouse MS records each delivery and release once. The same entry updates the 
 
 ## Install on Windows
 
-The desktop edition supports Windows laptops and PCs with a 64-bit Intel or AMD processor. The download page shows the Windows installer when publisher verification is complete. Signing credentials are currently pending. [Windows download page](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
+The desktop edition supports Windows laptops and PCs with a 64-bit Intel or AMD processor. The Windows installer is unsigned, so Windows may display an unknown-publisher warning. The release workflow tests installation and local backups and scans Setup with Microsoft Defender. [Windows download page](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
 
 1. Download and run Windows Setup, then open **Warehouse MS** from Start.
 2. Enter the company details in **Masters → Print Settings**.
