@@ -25,10 +25,12 @@ Automatic folder backup is also supported when a companion local server provides
 
 ## Run locally
 
-Keep the project files together. From the repository directory, run:
+On a Mac with Python 3 installed, unzip the project and double-click **Open GodownMS.command** in Finder. It starts the local server and opens Safari. Keep its Terminal window open while using the app. If the window reports an error, its message explains what needs attention.
+
+You can also start the server from Terminal. From the folder containing `index.html`, run:
 
 ```sh
-python -m http.server 3000 --bind 127.0.0.1
+python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
 Open <http://127.0.0.1:3000/> in your browser. No package installation or build step is required. To keep using existing records, use the same browser profile and web address, including the port. When moving to a different address or computer, export a backup from the old copy first and import it into the new one.
