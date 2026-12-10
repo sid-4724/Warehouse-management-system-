@@ -39,7 +39,7 @@ jobs:
         run: |
           $install = Start-Process -FilePath (Resolve-Path 'Warehouse-MS-Windows-x64-Setup.exe') -ArgumentList '/S' -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw 'Installer failed' }
-          $app = Join-Path $env:LOCALAPPDATA 'Programs/godownms/Warehouse MS.exe'
+          $app = Join-Path $env:LOCALAPPDATA 'Programs/Warehouse MS/Warehouse MS.exe'
           if (!(Test-Path $app)) { throw 'Installed application missing' }
           $process = Start-Process -FilePath $app -PassThru
           $backup = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'GodownMS'
