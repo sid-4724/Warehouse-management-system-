@@ -11,25 +11,25 @@
           <div class="form-grid" style="grid-template-columns: 1fr;">
             <div class="form-group">
               <label>Company Name *</label>
-              <input type="text" id="ms-company-name" placeholder="e.g. Amit Trading Company">
+              <input type="text" id="ms-company-name" placeholder="Business name">
             </div>
             <div class="form-group">
               <label>Address</label>
-              <input type="text" id="ms-address" placeholder="e.g. 109-B, New Dhan Mandi, Hanumangarh Town - 335513 (Raj.)">
+              <input type="text" id="ms-address" placeholder="Business address">
             </div>
           </div>
           <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
             <div class="form-group">
               <label>Phone</label>
-              <input type="text" id="ms-phone" placeholder="e.g. +91-1552-222274">
+              <input type="text" id="ms-phone" placeholder="Phone number">
             </div>
             <div class="form-group">
               <label>Fax</label>
-              <input type="text" id="ms-fax" placeholder="e.g. 01552-223674">
+              <input type="text" id="ms-fax" placeholder="Fax number">
             </div>
             <div class="form-group">
               <label>TIN / GST No.</label>
-              <input type="text" id="ms-tin" placeholder="e.g. 08533502446">
+              <input type="text" id="ms-tin" placeholder="Registration number">
             </div>
           </div>
           <div class="btn-group">

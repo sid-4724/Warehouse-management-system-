@@ -22,7 +22,7 @@
         <span class="page-icon">💰</span>
         <h2>Rent Calculator</h2>
         <div class="header-actions">
-          <button class="btn btn-secondary btn-sm" onclick="App.printCurrentPage('Rent Calculation')">🖨️ Print</button>
+          <button class="btn btn-secondary btn-sm" data-print-report="Rent Calculation">🖨️ Print</button>
         </div>
       </div>
 

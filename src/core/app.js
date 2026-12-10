@@ -183,6 +183,7 @@ const App = (function () {
   var lastBackupStatus = { ok: null, time: null, message: 'No backup yet.' };
 
   function onDataChanged() {
+    if (window.warehouseDesktop) { DesktopBackup.changed(); return; }
     clearTimeout(backupDebounceTimer);
     backupDebounceTimer = setTimeout(runBackupIfConfigured, 1200);
   }
@@ -379,6 +380,7 @@ const App = (function () {
   async function init() {
     try {
       await DB.open();
+      if (window.warehouseDesktop) await DesktopBackup.initialize();
       await DB.migrateCompanyGodownRelationship();
     } catch (err) {
       showStartupError(err);
@@ -387,10 +389,14 @@ const App = (function () {
 
     await checkAppLock();
 
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-print-report]');
+      if (button) printCurrentPage(button.dataset.printReport);
+    });
     var lockBtn = document.getElementById('sidebar-lock-btn');
     if (lockBtn) lockBtn.addEventListener('click', lockNow);
 
-    await initDesktopFileSync();
+    if (!window.warehouseDesktop) await initDesktopFileSync();
     DB.setChangeListener(onDataChanged);
 
     for (var name in pages) {

@@ -106,7 +106,7 @@ const MovementReport = (function () {
           <div><strong>Date Range:</strong> ${dateRangeText}</div>
         </div>
         <div class="header-actions no-print" style="margin-bottom:12px;">
-          <button class="btn btn-secondary btn-sm" onclick="App.printCurrentPage('${isInward ? 'Inward' : 'Outward'} Report')">🖨️ Print</button>
+          <button class="btn btn-secondary btn-sm" data-print-report="${isInward ? 'Inward' : 'Outward'} Report">🖨️ Print</button>
         </div>
         <div class="table-wrapper">
           <table>

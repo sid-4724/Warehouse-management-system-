@@ -79,7 +79,7 @@ const KantaReport = (function () {
           <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">Kanta Report</h1>
         </div>
         <div class="header-actions no-print" style="margin-bottom:12px;">
-          <button class="btn btn-secondary btn-sm" onclick="App.printCurrentPage('Kanta Report')">🖨️ Print</button>
+          <button class="btn btn-secondary btn-sm" data-print-report="Kanta Report">🖨️ Print</button>
         </div>
         <div class="table-wrapper">
           <table>
