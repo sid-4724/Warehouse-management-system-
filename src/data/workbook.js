@@ -16,7 +16,7 @@ function sheet(book, name, headings, rows, moneyColumns = []) {
     columns: headings.map(label => ({ width: Math.max(16, label.length + 4) })) });
 }
 
-// All five register sheets use at most 19 columns, A through S.
+// All register sheets use at most 19 columns, A through S.
 const registerFilters = { files: { transform: {
   'xl/worksheets/sheet{id}.xml': {
     transform(xml, options) {
@@ -43,16 +43,6 @@ function makeWorkbook(data, writeExcel) {
         r.labour_price_per_bag == null ? null : Math.round(r.labour_price_per_bag * 100) * r.no_of_bags / 100,
         scales.get(r.kanta_id), r.kanta_charges, r.rate, r.freight, r.driver_name, r.remarks]), [12, 13, 15, 16, 17]);
   }
-  const invoiceRows = [];
-  for (const inv of data.invoices ?? []) {
-    for (const item of inv.items) {
-      invoiceRows.push([inv.number, inv.date, inv.party_name, item.description, item.quantity,
-        item.rate_paise / 100, item.amount_paise / 100]);
-    }
-  }
-  sheet(book, 'Invoices', ['Invoice number', 'Date', 'Party', 'Total (₹)', 'Notes'],
-    (data.invoices ?? []).map(i => [i.number, i.date, i.party_name, i.total_paise / 100, i.notes]), [4]);
-  sheet(book, 'Invoice lines', ['Invoice number', 'Date', 'Party', 'Description', 'Quantity', 'Unit price (₹)', 'Amount (₹)'], invoiceRows, [6, 7]);
   sheet(book, 'Parties', ['Party', 'Village', 'Phone'], data.parties.map(p => [p.name,p.village,p.phone]));
   return writeExcel(book, { features: [registerFilters] });
 }

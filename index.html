@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Warehouse Management System">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com/repos/sid-4724/Warehouse-management-system-/releases/tags/v1.0.1; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com/repos/sid-4724/Warehouse-management-system-/releases/tags/v1.0.2; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#006d5d">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch.png">
@@ -23,7 +23,6 @@
         <ul class="sidebar-nav">
             <li><a href="#inward" data-page="inward">Stock Inward</a></li>
             <li><a href="#outward" data-page="outward">Stock Outward</a></li>
-            <li><a href="#invoices" data-page="invoices">Invoices</a></li>
             <li><a href="#party-ledger" data-page="party-ledger">Party Ledger</a></li>
             <li><a href="#stock-summary" data-page="stock-summary">Stock Summary</a></li>
             <li><a href="#reports" data-page="reports">Reports</a></li>
@@ -43,7 +42,6 @@
         <details class="nav-menu">
           <summary>Tools</summary>
           <ul class="sidebar-nav">
-            <li><a href="#trolley-report" data-page="trolley-report">Trolley Report</a></li>
             <li><a href="#rent" data-page="rent">Rent Calculator</a></li>
             <li><a href="#downloads" data-page="downloads">Install &amp; Downloads</a></li>
             <li><a href="#data" data-page="data">Export / Import</a></li>
@@ -53,11 +51,9 @@
       <select id="mobile-page" class="mobile-nav" aria-label="Go to page">
         <option value="inward">Stock Inward</option>
         <option value="outward">Stock Outward</option>
-        <option value="invoices">Invoices</option>
         <option value="party-ledger">Party Ledger</option>
         <option value="stock-summary">Stock Summary</option>
         <option value="reports">Reports</option>
-        <option value="trolley-report">Trolley Report</option>
         <option value="rent">Rent Calculator</option>
         <option value="master-parties">Parties</option>
         <option value="master-commodities">Commodities</option>
@@ -75,7 +71,6 @@
     <!-- ==================== MAIN CONTENT ==================== -->
     <main class="main-content">
       <div class="no-print" id="backup-alert" role="status" hidden></div>
-      <div id="page-invoices" class="page"></div>
 
       <!-- Stock Inward Page -->
       <div id="page-inward" class="page active"></div>
@@ -92,8 +87,6 @@
       <!-- Reports Page -->
       <div id="page-reports" class="page"></div>
 
-      <!-- Trolley Report Page (standalone, own sidebar entry) -->
-      <div id="page-trolley-report" class="page"></div>
 
       <!-- Rent Calculator Page -->
       <div id="page-rent" class="page"></div>
@@ -183,7 +176,6 @@
   <script src="src/reports/trolley.js"></script>
   <script src="src/reports/reports.js"></script>
 
-  <script src="src/invoices/invoices.js"></script>
   <script src="src/rent/rent.js"></script>
 
   <script src="src/data/backup.js"></script>

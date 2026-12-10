@@ -9,7 +9,7 @@ The desktop edition supports Windows laptops and PCs with a 64-bit Intel or AMD 
 1. Download and run Windows Setup, then open **Warehouse MS** from Start.
 2. Enter the company details in **Masters → Print Settings**.
 3. Open **Tools → Export / Import → Open backup folder**. The app creates and connects this folder automatically.
-4. Save an inward entry, outward entry, or invoice. Check the backup time and open the workbook in the folder to confirm the entry.
+4. Save an inward or outward entry. Check the backup time and open the workbook in the folder to confirm the entry.
 
 The desktop register lives in the app's own local storage folder under your Windows user profile. Clearing Chrome or Edge data does not clear the desktop register. Each saved change also updates the workbook and full JSON recovery file in Documents, with dated copies in the Daily folder. A locked workbook or unavailable folder produces a backup warning and automatic retries.
 
@@ -24,6 +24,8 @@ Each PC and Windows account has its own register. To transfer existing browser e
 
 ## Reading the reports
 
+Open **Reports → Trolley Report** for trolley-wise movement details. **Tools → Rent Calculator** opens the rent calculator.
+
 - **Labour Report** uses the price per bag saved on each inward or outward entry. Eight bags at ₹2.75 produce an amount of ₹22.00. Older entries show a dash until a price is entered through Edit. A recorded price of zero shows ₹0.00.
 - **Stock Summary Report** starts with the party. Choose a commodity it currently holds, then narrow the report to a matching warehousing company and storage location. The selected location applies to the opening balance as well as movements in the date range.
 - **Inward Report** and **Outward Report** list party, commodity, warehousing company, storage location, and date. The **Party Ledger** shows gate pass number, date, bags, weight, and kanta weight for each movement. For a release, the reference comes from its outward number.
@@ -36,18 +38,14 @@ The installed app runs offline in its own window and keeps a separate local regi
 
 Customers can run the installers without Python, Node.js, or Microsoft Excel. On first use, enter the business name and contact details under **Masters → Print Settings**. To move browser records into the desktop app, download a JSON backup from the browser and import it under **Tools → Export / Import** in the desktop app.
 
-## Invoices
-
-Under **Invoices**, enter a unique invoice number, a date, a party, and one or more lines with a description, whole quantity, and unit price. The app calculates rupee amounts to the paise. Saved invoices can be edited and printed. Invoice entry bills the party independently of inward and outward stock movements. The current invoice format has no tax breakdown or electronic tax filing.
-
 ## Excel and backups
 
 In the desktop edition, saving an entry, editing it, or restoring data automatically updates the workbook and recovery files in your Documents folder. To find the exact location, choose **Tools → Export / Import → Open backup folder**.
 
 | File | Use |
 | --- | --- |
-| Current Excel workbook (`.xlsx`) | Read the inward register, outward register, invoice totals, invoice lines, and party directory in Excel. |
-| Full recovery file (`.json`) | Restore the entire database, including masters, settings, records, and invoices. |
+| Current Excel workbook (`.xlsx`) | Read the inward register, outward register, and party directory in Excel. |
+| Full recovery file (`.json`) | Restore the entire database, including masters, settings, and records. |
 | `Daily/YYYY-MM-DD.xlsx` and `.json` | The latest snapshot written during that local calendar day. Previous days remain available. |
 
 The desktop database is the working copy. Enter corrections in the app; the next backup regenerates the workbook. If Excel locks the file, close it. The app displays a warning and retries automatically, or you can click **Back up now**. The database lives in your OS user profile; the backup directory is outside the installation. A backup on the same drive is useful for recovery; copy a dated JSON file to another drive for protection against disk loss.
@@ -82,4 +80,4 @@ Open <http://127.0.0.1:3000/> in your browser. No package installation or build 
 | `src/masters/` | Party, commodity, company, storage location, labour, rate, and print settings |
 | `src/rent/` and `src/data/` | Rent calculations and data export and restore |
 
-The native application and Excel writer live in `desktop/`. Invoice entry is in `src/invoices/`.
+The native application and Excel writer live in `desktop/`.

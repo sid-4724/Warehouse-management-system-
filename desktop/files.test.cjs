@@ -24,8 +24,7 @@ test('latest and dated backups preserve amounts, edits, and recovery when the wo
   assert.equal(wb.getWorksheet('Inward').getCell('A2').value,'001');
   assert.equal(wb.getWorksheet('Inward').getCell('C2').value,'=Trading Co');
   assert.equal(wb.getWorksheet('Inward').getCell('M2').value,22);
-  assert.equal(wb.getWorksheet('Invoices').getCell('D2').value,22.50);
-  assert.equal(wb.getWorksheet('Invoice lines').getCell('G2').value,22.50);
+  assert.deepEqual(wb.worksheets.map(sheet => sheet.name), ['Inward', 'Outward', 'Parties']);
   data.inward[0].no_of_bags = 9;
   await fs.rename(path.join(dir,'GodownMS.xlsx'),path.join(dir,'older.xlsx'));
   await fs.mkdir(path.join(dir,'GodownMS.xlsx'));

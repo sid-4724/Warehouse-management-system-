@@ -1,4 +1,4 @@
-(function () {
+const TrolleyReport = (function () {
   const { commodityLabel, godownLabel } = ReportTools;
 
   /* ============================================================
@@ -227,21 +227,5 @@
     `;
   }
 
-  var trolleyPage = {
-    async init() {
-      var el = document.getElementById('page-trolley-report');
-      el.innerHTML = `
-        <div class="page-header">
-          <span class="page-icon">🚛</span>
-          <h2>Trolley Report</h2>
-        </div>
-        <div id="trolley-report-content"></div>
-      `;
-      await renderTrolleyReport(document.getElementById('trolley-report-content'));
-    },
-    async show() {
-      await refreshTrolleyFilterOptions();
-    }
-  };
-  App.registerPage('trolley-report', trolleyPage);
+  return { render: renderTrolleyReport };
 })();
