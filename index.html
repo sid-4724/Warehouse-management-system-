@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="GodownMS — Local Godown Management System">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>GodownMS — Godown Management</title>
+  <meta name="description" content="Warehouse Management System">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com/repos/sid-4724/Warehouse-management-system-/releases/tags/v1.0.1-verified; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#006d5d">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch.png">
+  <title>Warehouse Management System</title>
   <link rel="stylesheet" href="styles/app.css">
 </head>
 <body>
@@ -15,7 +18,7 @@
   <div id="app">
     <!-- Main navigation -->
     <header class="sidebar">
-      <div class="sidebar-brand"><span class="brand-icon" aria-hidden="true"></span><h1>GodownMS</h1></div>
+      <div class="sidebar-brand"><span class="brand-icon" aria-hidden="true"></span><h1>Warehouse MS</h1></div>
       <nav class="workbook-tabs" aria-label="Main navigation">
         <ul class="sidebar-nav">
             <li><a href="#inward" data-page="inward">Stock Inward</a></li>
@@ -42,6 +45,7 @@
           <ul class="sidebar-nav">
             <li><a href="#trolley-report" data-page="trolley-report">Trolley Report</a></li>
             <li><a href="#rent" data-page="rent">Rent Calculator</a></li>
+            <li><a href="#downloads" data-page="downloads">Install &amp; Downloads</a></li>
             <li><a href="#data" data-page="data">Export / Import</a></li>
           </ul>
         </details>
@@ -62,6 +66,7 @@
         <option value="master-labours">Labour</option>
         <option value="master-rates">Rates</option>
         <option value="master-settings">Print Settings</option>
+        <option value="downloads">Install &amp; Downloads</option>
         <option value="data">Export / Import</option>
       </select>
       <button class="sidebar-lock-btn no-print" id="sidebar-lock-btn" title="Lock app now">Lock</button>
@@ -115,6 +120,21 @@
       <div id="page-master-settings" class="page"></div>
 
       <!-- Data Export/Import -->
+      <section id="page-downloads" class="page">
+        <div class="page-header"><h2>Install Warehouse MS</h2></div>
+        <div class="card" id="browser-install">
+          <h3>Install the web app</h3>
+          <p>On a Mac, open this site in Safari and choose <strong>File → Add to Dock</strong>. In Chrome or Edge, choose the install option in the address bar or browser menu.</p>
+          <button class="btn btn-primary" id="install-web" hidden>Install Warehouse MS</button>
+          <p id="install-status" role="status"></p>
+        </div>
+        <div class="card"><h3>Desktop installers</h3>
+          <p>Mac downloads require Apple notarization. Windows Setup requires a verified publisher signature and a Microsoft Defender scan.</p>
+          <p id="release-status" role="status"></p>
+          <ul id="release-files"></ul>
+          <a href="https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads" id="open-downloads" target="_blank" rel="noopener noreferrer" hidden>Open the download page in your browser</a>
+        </div>
+      </section>
       <div id="page-data" class="page"></div>
     </main>
   </div>
@@ -131,6 +151,8 @@
 
   <script src="src/core/database.js"></script>
 
+  <script src="src/data/workbook.js"></script>
+  <script src="src/data/browser-backup.js"></script>
   <script src="src/data/desktop-backup.js"></script>
   <script src="src/core/app.js"></script>
 
@@ -165,5 +187,6 @@
 
   <script src="src/data/backup.js"></script>
 
+  <script src="src/install/downloads.js"></script>
 </body>
 </html>

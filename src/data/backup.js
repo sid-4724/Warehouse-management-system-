@@ -22,7 +22,17 @@
           <button class="btn btn-primary" id="native-open-folder">Open backup folder</button>
           <button class="btn btn-secondary" id="native-backup-now">Back up now</button>
         </div>
-      </div>` : ''}
+      </div>` : `
+      <div class="card">
+        <div class="card-title">Excel and folder backups</div>
+        <p>The selected folder gets a Warehouse MS Backups subfolder for the current workbook, recovery file, and daily copies.</p>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="web-folder" hidden>Choose backup folder</button>
+          <button class="btn btn-secondary" id="web-excel">Download Excel</button>
+          <button class="btn btn-secondary" id="web-stop" hidden>Stop folder backups</button>
+        </div>
+        <p id="web-backup-status" role="status"></p>
+      </div>`}
 
       <div class="card">
         <div class="card-title">Export (Backup)</div>
@@ -56,7 +66,7 @@
 
       <hr class="section-divider">
 
-      <div class="card" ${window.warehouseDesktop ? 'hidden' : ''}>
+      <div class="card" ${window.warehouseDesktop || !['localhost','127.0.0.1'].includes(location.hostname) ? 'hidden' : ''}>
         <div class="card-title">🔄 Automatic Backup Folder</div>
         <p style="color:var(--text-dim); margin-bottom:16px; font-size:0.88rem;">
           Enter a folder path on this computer. Once set, GodownMS will automatically save a
@@ -149,7 +159,7 @@
         window.warehouseDesktop.openFolder().catch(error => App.showToast(error.message, 'error'));
       document.getElementById('native-backup-now').onclick = () => DesktopBackup.flush().catch(() => {});
       DesktopBackup.renderStatus();
-    }
+    } else { BrowserBackup.bind(); }
 
     document.getElementById('data-export').addEventListener('click', exportData);
     document.getElementById('data-import').addEventListener('click', () => {
@@ -272,8 +282,8 @@
         await DB.importAll(data);
       }
 
-      document.getElementById('data-import-info').innerHTML =
-        `<span style="color:var(--success)">✓ Data ${fullRestore ? 'restored' : 'merged'} from ${file.name} at ${new Date().toLocaleTimeString()}</span>`;
+      document.getElementById('data-import-info').textContent =
+        `✓ Data ${fullRestore ? 'restored' : 'merged'} from ${file.name} at ${new Date().toLocaleTimeString()}`;
       App.showToast(`Data ${fullRestore ? 'restored' : 'merged'} successfully! Refresh pages to see updated data.`, 'success');
       await showInfo();
     } catch (err) {
