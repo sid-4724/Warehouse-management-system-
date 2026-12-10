@@ -2,6 +2,14 @@
 
 Warehouse MS records each delivery and release once. The same entry updates the party ledger, stock balance, and printable registers. At closing time, staff can check how many bags each party holds at each warehouse. The desktop edition also writes the records to Excel after each save.
 
+## Install Warehouse MS
+
+The web app runs on Windows and Mac and works offline after the first visit completes. Open **Tools → Install & Downloads**. Safari on macOS Sonoma or later offers **File → Add to Dock**. In Chrome or Edge, use the install button or the browser menu. If the installed copy opens with an empty register, export your JSON backup from the original browser and import it in the installed app. [Install Warehouse MS and check desktop downloads](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
+
+Under **Tools → Export / Import**, Chrome and Edge can save a workbook and a full recovery file after each change. Choose a backup folder and grant write access. The app keeps its files in a dedicated subfolder and retains a dated copy for each day. Reconnect the folder if the browser asks for permission again. In Safari, **Download Excel** saves the workbook and **Download Backup** saves the full restore file.
+
+The same download page lists native Mac and Windows installers as they pass publisher verification. [Release signing and verification](docs/release-signing.md)
+
 ## A day at the warehouse
 
 1. Set up the parties, commodities, warehousing companies, and their storage locations under Masters. Add weighing scales and labour names as needed.
@@ -40,7 +48,7 @@ In the desktop edition, saving an entry, editing it, or restoring data automatic
 
 The desktop database is the working copy. Enter corrections in the app; the next backup regenerates the workbook. If Excel locks the file, close it. The app displays a warning and retries automatically, or you can click **Back up now**. The database lives in your OS user profile; the backup directory is outside the installation. A backup on the same drive is useful for recovery; copy a dated JSON file to another drive for protection against disk loss.
 
-Use **Choose File & Import** to merge a backup. **Full restore** replaces the local register, so export its current contents before restoring an older day. The website continues to offer manual JSON export and import. Automatic desktop file writes run in the installed app.
+Use **Choose File & Import** to merge a backup. **Full restore** replaces the local register, so export its current contents before restoring an older day. Browser installations also support JSON export and import. Automatic folder backups in the browser require a supported folder picker and write permission.
 
 ## Build the desktop edition
 

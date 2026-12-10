@@ -19,6 +19,8 @@ test('latest and dated backups preserve amounts, edits, and recovery when the wo
   await writeBackup(dir,data,day1);
   const wb = new Excel.Workbook();
   await wb.xlsx.readFile(path.join(dir,'GodownMS.xlsx'));
+  assert.equal(wb.getWorksheet('Inward').autoFilter, 'A1:S1');
+  assert.equal(wb.getWorksheet('Inward').views[0].ySplit, 1);
   assert.equal(wb.getWorksheet('Inward').getCell('A2').value,'001');
   assert.equal(wb.getWorksheet('Inward').getCell('C2').value,'=Trading Co');
   assert.equal(wb.getWorksheet('Inward').getCell('M2').value,22);
@@ -34,4 +36,16 @@ test('latest and dated backups preserve amounts, edits, and recovery when the wo
   assert.equal(JSON.parse(await fs.readFile(path.join(dir,'Daily','2026-12-01.json'))).inward[0].no_of_bags,8);
   await wb.xlsx.readFile(path.join(dir,'GodownMS.xlsx'));
   assert.equal(wb.getWorksheet('Inward').getCell('M2').value,24.75);
+});
+
+test('backup refuses a linked daily directory and leaves its target untouched', {skip: process.platform === 'win32'}, async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'warehouse-folders-'));
+  t.after(() => fs.rm(root, {recursive:true, force:true}));
+  const backup = path.join(root, 'backups');
+  const personal = path.join(root, 'other');
+  await fs.mkdir(backup);
+  await fs.mkdir(personal);
+  await fs.symlink(personal, path.join(backup, 'Daily'), 'dir');
+  await assert.rejects(writeBackup(backup, {}), /directory/);
+  assert.deepEqual(await fs.readdir(personal), []);
 });

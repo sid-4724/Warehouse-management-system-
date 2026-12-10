@@ -75,6 +75,7 @@ const App = (function () {
         '<button class="btn btn-danger" id="confirm-ok">Confirm</button>' +
         '</div>';
       showModal(html);
+      document.getElementById('confirm-message').textContent = message;
       document.getElementById('confirm-ok').onclick = function () { hideModal(); resolve(true); };
       document.getElementById('confirm-cancel').onclick = function () { hideModal(); resolve(false); };
       document.getElementById('confirm-cancel-x').onclick = function () { hideModal(); resolve(false); };
@@ -120,7 +121,7 @@ const App = (function () {
         '<p>This contains confidential business data. Enter the password to continue.</p>' +
         '<input type="password" id="lock-input" placeholder="Enter password" autocomplete="off">' +
         (showError ? '<p class="lock-error">Incorrect password. Try again.</p>' : '') +
-        (hint ? '<p class="lock-hint">Hint: ' + hint + '</p>' : '') +
+        (hint ? '<p class="lock-hint">Hint: ' + String(hint).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') + '</p>' : '') +
         '<button class="btn btn-primary" id="lock-submit" style="width:100%;margin-top:14px;">Unlock</button>' +
       '</div>'
     );
@@ -184,6 +185,7 @@ const App = (function () {
 
   function onDataChanged() {
     if (window.warehouseDesktop) { DesktopBackup.changed(); return; }
+    BrowserBackup.changed();
     clearTimeout(backupDebounceTimer);
     backupDebounceTimer = setTimeout(runBackupIfConfigured, 1200);
   }
@@ -191,7 +193,7 @@ const App = (function () {
   async function runBackupIfConfigured() {
     try {
       var cfg = await DB.getBackupSettings();
-      if (!cfg.enabled || !cfg.folder) return;
+      if (!cfg.enabled || !cfg.folder || !['localhost','127.0.0.1'].includes(location.hostname)) return;
 
       var data = await DB.exportAll();
       var res = await fetch('/api/backup', {
@@ -388,6 +390,7 @@ const App = (function () {
     }
 
     await checkAppLock();
+    if (!window.warehouseDesktop) await BrowserBackup.initialize();
 
     document.addEventListener('click', event => {
       const button = event.target.closest('[data-print-report]');
