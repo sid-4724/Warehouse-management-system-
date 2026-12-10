@@ -1,0 +1,53 @@
+name: Build private desktop pilot
+on:
+  push:
+    branches: [desktop-1.0]
+    paths: [.github/workflows/desktop-pilot.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            args: --mac zip --arm64
+            suffix: macOS-arm64.zip
+            ext: zip
+          - os: macos-15
+            args: --mac zip --x64
+            suffix: macOS-x64.zip
+            ext: zip
+          - os: windows-2025
+            args: --win nsis --x64
+            suffix: Windows-x64-Setup.exe
+            ext: exe
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+      - run: npx --no-install electron-builder ${{ matrix.args }} --publish never
+      - name: Attach installer to the private draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXT: ${{ matrix.ext }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: |
+          set -eu
+          release_id=476414052
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq .draft)" = true
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq .tag_name)
+          output="GodownMS-1.0.0-$SUFFIX"
+          cp dist/*."$EXT" "$output"
+          gh release upload "$tag" "$output"
