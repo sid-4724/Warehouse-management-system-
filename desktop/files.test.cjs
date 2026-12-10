@@ -12,6 +12,7 @@ test('latest and dated backups preserve amounts, edits, and recovery when the wo
   const data = { parties: [{ party_id: 1, name: '=Trading Co' }], commodities: [], godowns: [],
     warehousing_companies: [], kantas: [], labours: [], counters: [], settings: [], rates: [],
     inward: [{ gate_pass_no: '001', party_id: 1, no_of_bags: 8, labour_price_per_bag: 2.75 }], outward: [],
+    rent_records: [{company_id:1,company_name:'Company',saved_date:'2026-12-10',invoice_number:'001',amount_paise:30000}],
     invoices: [{ number: 'I-01', date: '2026-12-01', party_name: '=Trading Co', total_paise: 2250,
       items: [{ description: 'Handling', quantity: 3, rate_paise: 750, amount_paise: 2250 }] }] };
   const day1 = new Date(2026,11,1,16);
@@ -24,7 +25,9 @@ test('latest and dated backups preserve amounts, edits, and recovery when the wo
   assert.equal(wb.getWorksheet('Inward').getCell('A2').value,'001');
   assert.equal(wb.getWorksheet('Inward').getCell('C2').value,'=Trading Co');
   assert.equal(wb.getWorksheet('Inward').getCell('M2').value,22);
-  assert.deepEqual(wb.worksheets.map(sheet => sheet.name), ['Inward', 'Outward', 'Parties']);
+  assert.deepEqual(wb.worksheets.map(sheet => sheet.name), ['Inward', 'Outward', 'Rent Report', 'Parties']);
+  assert.equal(wb.getWorksheet('Rent Report').getCell('C2').value, '001');
+  assert.equal(wb.getWorksheet('Rent Report').getCell('E2').value, 300);
   data.inward[0].no_of_bags = 9;
   await fs.rename(path.join(dir,'GodownMS.xlsx'),path.join(dir,'older.xlsx'));
   await fs.mkdir(path.join(dir,'GodownMS.xlsx'));

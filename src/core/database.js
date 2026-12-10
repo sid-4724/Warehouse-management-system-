@@ -4,7 +4,7 @@
    ============================================================ */
 const DB = (function () {
   const DB_NAME = 'GodownMS';
-  const DB_VERSION = 4;
+  const DB_VERSION = 5;
   let db = null;
 
   /* ---------- change notification (used to trigger auto-backup) ----------
@@ -73,6 +73,9 @@ const DB = (function () {
         // Keep the retired invoice store for lossless recovery of earlier backups.
         if (!d.objectStoreNames.contains('invoices')) {
           d.createObjectStore('invoices', { keyPath: 'number' });
+        }
+        if (!d.objectStoreNames.contains('rent_records')) {
+          d.createObjectStore('rent_records', { keyPath: ['company_id', 'invoice_number'] });
         }
         if (!d.objectStoreNames.contains('counters')) {
           d.createObjectStore('counters', { keyPath: 'name' });
@@ -476,7 +479,7 @@ const DB = (function () {
 
   /* ---------- export / import ---------- */
   const stores = ['parties', 'commodities', 'godowns', 'warehousing_companies', 'kantas',
-    'labours', 'settings', 'rates', 'inward', 'outward', 'counters', 'invoices'];
+    'labours', 'settings', 'rates', 'inward', 'outward', 'counters', 'invoices', 'rent_records'];
 
   function readRequest(request) {
     return new Promise((resolve, reject) => {
@@ -503,6 +506,15 @@ const DB = (function () {
       if (typeof row.number !== 'string' || !row.number || !Array.isArray(row.items) ||
           !row.items.length || row.items.some(item => !item || !Number.isSafeInteger(item.amount_paise))) {
         throw new Error('Invalid invoice in backup.');
+      }
+    }
+    for (const row of data.rent_records || []) {
+      if (!row || !Number.isSafeInteger(row.company_id) || row.company_id <= 0 ||
+          typeof row.invoice_number !== 'string' || !row.invoice_number.trim() ||
+          !Number.isSafeInteger(row.amount_paise) || row.amount_paise < 0 ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(row.saved_date) ||
+          !Number.isFinite(Date.parse(row.saved_date))) {
+        throw new Error('Invalid saved rent in backup.');
       }
     }
     const tx = db.transaction(stores, 'readwrite');
@@ -668,6 +680,19 @@ const DB = (function () {
 
       const store = tx.objectStore(storeName);
       for (const item of toInsert) store.put(item);
+    }
+    const rents = tx.objectStore('rent_records');
+    for (const incoming of data.rent_records || []) {
+      const record = { ...incoming };
+      for (const [field, table] of [['company_id','warehousing_companies'], ['party_id','parties'],
+        ['commodity_id','commodities'], ['godown_id','godowns']]) {
+        record[field] = idMaps[table]?.[record[field]] ?? record[field];
+      }
+      const existing = await readRequest(rents.get([record.company_id, record.invoice_number]));
+      if (existing && JSON.stringify(existing) !== JSON.stringify(record)) {
+        throw new Error('Conflicting rent invoice number: ' + record.invoice_number + '. No records were merged.');
+      }
+      if (!existing) rents.add(record);
     }
     const invoices = tx.objectStore('invoices');
     for (const incoming of data.invoices || []) {

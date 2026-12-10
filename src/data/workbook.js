@@ -43,6 +43,9 @@ function makeWorkbook(data, writeExcel) {
         r.labour_price_per_bag == null ? null : Math.round(r.labour_price_per_bag * 100) * r.no_of_bags / 100,
         scales.get(r.kanta_id), r.kanta_charges, r.rate, r.freight, r.driver_name, r.remarks]), [12, 13, 15, 16, 17]);
   }
+  sheet(book, 'Rent Report', ['Warehousing company', 'Saved date', 'Invoice number', 'Month', 'Invoice value (₹)'],
+    (data.rent_records || []).map(row => [row.company_name, row.saved_date, row.invoice_number,
+      row.saved_date.slice(0, 7), row.amount_paise / 100]), [5]);
   sheet(book, 'Parties', ['Party', 'Village', 'Phone'], data.parties.map(p => [p.name,p.village,p.phone]));
   return writeExcel(book, { features: [registerFilters] });
 }

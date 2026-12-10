@@ -1,6 +1,6 @@
 (() => {
   const repository = 'sid-4724/Warehouse-management-system-';
-  const tag = 'v1.0.2';
+  const tag = 'v1.0.3';
   const installers = [
     ['Windows (64-bit)', 'Warehouse-MS-Windows-x64-Setup.exe']
   ];
