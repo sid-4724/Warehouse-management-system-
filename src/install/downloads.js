@@ -1,6 +1,6 @@
 (() => {
   const repository = 'sid-4724/Warehouse-management-system-';
-  const tag = 'v1.0.1-verified';
+  const tag = 'v1.0.1';
   const installers = [
     ['Windows (64-bit)', 'Warehouse-MS-Windows-x64-Setup.exe']
   ];
@@ -34,7 +34,7 @@
           a.textContent = 'Download for ' + label;
           li.append(a);
         } else {
-          li.textContent = label + ' — awaiting verified installer';
+          li.textContent = label + ' — installer unavailable';
         }
         return li;
       });

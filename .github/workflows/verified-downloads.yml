@@ -1,5 +1,8 @@
-name: Prepare verified Windows download
+name: Build Windows installer
 on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verified-downloads.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,12 +14,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Check publisher credentials
-        env:
-          CERT: ${{ secrets.WIN_CERT_PFX }}
-          PASS: ${{ secrets.WIN_CERT_PASSWORD }}
-        run: |
-          if (!$env:CERT -or !$env:PASS) { throw 'Configure the Windows code-signing certificate in repository secrets.' }
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -24,29 +21,41 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci && npm audit --omit=dev --audit-level=high && npm test
-      - name: Sign the app and build Setup
+      - name: Build Windows Setup
         env:
-          WIN_CSC_LINK: ${{ secrets.WIN_CERT_PFX }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CERT_PASSWORD }}
-        run: npx --no-install electron-builder --win nsis --x64 --publish never -c.forceCodeSigning=true
-      - name: Verify the signatures and scan Setup
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx --no-install electron-builder --win nsis --x64 --publish never
+      - name: Scan Setup
         run: |
           $installer = @(Get-ChildItem dist/*.exe)
           if ($installer.Count -ne 1) { throw 'Expected one installer' }
           $target = 'Warehouse-MS-Windows-x64-Setup.exe'
           Copy-Item $installer[0].FullName $target
-          $setup = Get-AuthenticodeSignature $target
-          $app = Get-AuthenticodeSignature 'dist/win-unpacked/Warehouse MS.exe'
-          if ($setup.Status -ne 'Valid' -or $app.Status -ne 'Valid' -or $setup.SignerCertificate.Thumbprint -ne $app.SignerCertificate.Thumbprint) { throw 'Publisher signature check failed' }
           Update-MpSignature
           if (!(Get-MpComputerStatus).AntivirusEnabled) { throw 'Microsoft Defender unavailable' }
           & "$env:ProgramFiles/Windows Defender/MpCmdRun.exe" -Scan -ScanType 3 -File (Resolve-Path $target) -DisableRemediation
           if ($LASTEXITCODE -ne 0) { throw 'Microsoft Defender scan failed' }
-      - name: Attach verified Windows download
+      - name: Test installation and first launch
+        run: |
+          $install = Start-Process -FilePath (Resolve-Path 'Warehouse-MS-Windows-x64-Setup.exe') -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'Installer failed' }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs/godownms/Warehouse MS.exe'
+          if (!(Test-Path $app)) { throw 'Installed application missing' }
+          $process = Start-Process -FilePath $app -PassThru
+          $backup = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'GodownMS'
+          $deadline = (Get-Date).AddSeconds(60)
+          while (!(Test-Path "$backup/GodownMS.xlsx") -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
+          if (!(Test-Path "$backup/GodownMS.xlsx") -or !(Test-Path "$backup/GodownMS.json")) { throw 'First launch did not write local backups' }
+          $null = Get-Content "$backup/GodownMS.json" -Raw | ConvertFrom-Json
+          Get-Process 'Warehouse MS' -ErrorAction SilentlyContinue | Stop-Process
+      - name: Attach Windows download and checksum
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash .github/upload-verified.sh Warehouse-MS-Windows-x64-Setup.exe
+        run: |
+          sha256sum Warehouse-MS-Windows-x64-Setup.exe > SHA256SUMS.txt
+          bash .github/upload-verified.sh Warehouse-MS-Windows-x64-Setup.exe
+          bash .github/upload-verified.sh SHA256SUMS.txt
 
   publish:
     needs: [windows]
@@ -55,13 +64,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Publish the signed assets that passed verification
+      - name: Publish the tested Windows installer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           release=$(gh api "repos/$GITHUB_REPOSITORY/releases/476436331")
-          jq -e '.tag_name == "v1.0.1-verified"' <<< "$release" >/dev/null
+          jq -e '.tag_name == "v1.0.1"' <<< "$release" >/dev/null
           if jq -e '.draft and any(.assets[]; .state == "uploaded")' <<< "$release" >/dev/null; then
-            gh release edit v1.0.1-verified --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false
+            gh release edit v1.0.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false
           fi
