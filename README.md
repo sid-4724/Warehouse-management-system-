@@ -1,6 +1,6 @@
 # Warehouse MS
 
-GodownMS is a warehouse register for recording what comes in, what goes out, and how much stock each party still holds. The idea came from a familiar end-of-day problem: a gate pass, a stock register, and a spreadsheet can all describe the same load, yet disagree by a few bags. In GodownMS the operator enters the movement once. The party ledger, stock balance, and printable reports all read that entry.
+WareHouse MS is a warehouse register for recording what comes in, what goes out, and how much stock each party still holds. The idea came from a familiar end-of-day problem: a gate pass, a stock register, and a spreadsheet can all describe the same load, yet disagree by a few bags. In GodownMS the operator enters the movement once. The party ledger, stock balance, and printable reports all read that entry.
 
 ## A day at the godown
 
