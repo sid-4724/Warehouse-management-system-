@@ -13,6 +13,9 @@ const App = (function () {
 
   /* ---------- navigation ---------- */
   function navigate(pageName) {
+    const reportTab = pageName === 'trolley-report' ? 'trolley-report' : undefined;
+    if (reportTab) pageName = 'reports';
+    if (!pages[pageName]) pageName = 'inward';
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
 
@@ -26,7 +29,7 @@ const App = (function () {
     document.querySelector('.main-content').scrollTop = 0;
 
     if (pages[pageName] && typeof pages[pageName].show === 'function') {
-      pages[pageName].show();
+      pages[pageName].show(reportTab);
     }
 
     currentPage = pageName;

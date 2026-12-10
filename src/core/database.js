@@ -70,6 +70,7 @@ const DB = (function () {
           s.createIndex('godown_id', 'godown_id', { unique: false });
           s.createIndex('date', 'date', { unique: false });
         }
+        // Keep the retired invoice store for lossless recovery of earlier backups.
         if (!d.objectStoreNames.contains('invoices')) {
           d.createObjectStore('invoices', { keyPath: 'number' });
         }

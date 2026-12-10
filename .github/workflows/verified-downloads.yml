@@ -69,8 +69,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/476436331")
-          jq -e '.tag_name == "v1.0.1"' <<< "$release" >/dev/null
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/476901158")
+          jq -e '.tag_name == "v1.0.2"' <<< "$release" >/dev/null
           if jq -e '.draft and any(.assets[]; .state == "uploaded")' <<< "$release" >/dev/null; then
-            gh release edit v1.0.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false
+            gh release edit v1.0.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false
           fi

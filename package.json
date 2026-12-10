@@ -1,7 +1,7 @@
 {
   "name": "godownms",
   "productName": "Warehouse MS",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Offline warehouse register with local Excel and daily backups",
   "author": "sid-4724",
   "private": true,
