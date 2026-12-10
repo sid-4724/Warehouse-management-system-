@@ -10,7 +10,6 @@
     "start": "electron .",
     "test": "node --test desktop/*.test.cjs",
     "build:win": "electron-builder --win nsis --x64",
-    "build:mac": "electron-builder --mac dmg --arm64 --x64",
     "build:web": "node scripts/build-web.cjs"
   },
   "build": {
@@ -31,13 +30,6 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true
-    },
-    "mac": {
-      "target": "dmg",
-      "category": "public.app-category.business",
-      "entitlements": "build/entitlements.mac.plist",
-      "entitlementsInherit": "build/entitlements.mac.plist",
-      "hardenedRuntime": true
     }
   },
   "devDependencies": {

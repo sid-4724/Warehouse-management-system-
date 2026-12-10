@@ -2,13 +2,18 @@
 
 Warehouse MS records each delivery and release once. The same entry updates the party ledger, stock balance, and printable registers. At closing time, staff can check how many bags each party holds at each warehouse. The desktop edition also writes the records to Excel after each save.
 
-## Install Warehouse MS
+## Install on Windows
 
-The web app runs on Windows and Mac and works offline after the first visit completes. Open **Tools → Install & Downloads**. Safari on macOS Sonoma or later offers **File → Add to Dock**. In Chrome or Edge, use the install button or the browser menu. If the installed copy opens with an empty register, export your JSON backup from the original browser and import it in the installed app. [Install Warehouse MS and check desktop downloads](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
+The desktop edition supports Windows laptops and PCs with a 64-bit Intel or AMD processor. The download page shows the Windows installer when publisher verification is complete. Signing credentials are currently pending. [Windows download page](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
 
-Under **Tools → Export / Import**, Chrome and Edge can save a workbook and a full recovery file after each change. Choose a backup folder and grant write access. The app keeps its files in a dedicated subfolder and retains a dated copy for each day. Reconnect the folder if the browser asks for permission again. In Safari, **Download Excel** saves the workbook and **Download Backup** saves the full restore file.
+1. Download and run Windows Setup, then open **Warehouse MS** from Start.
+2. Enter the company details in **Masters → Print Settings**.
+3. Open **Tools → Export / Import → Open backup folder**. The app creates and connects this folder automatically.
+4. Save an inward entry, outward entry, or invoice. Check the backup time and open the workbook in the folder to confirm the entry.
 
-The same download page lists native Mac and Windows installers as they pass publisher verification. [Release signing and verification](docs/release-signing.md)
+The desktop register lives in the app's own local storage folder under your Windows user profile. Clearing Chrome or Edge data does not clear the desktop register. Each saved change also updates the workbook and full JSON recovery file in Documents, with dated copies in the Daily folder. A locked workbook or unavailable folder produces a backup warning and automatic retries.
+
+Each PC and Windows account has its own register. To transfer existing browser entries, export their JSON backup and import it through **Tools → Export / Import** in the desktop app. [Windows release signing](docs/release-signing.md)
 
 ## A day at the warehouse
 
@@ -28,7 +33,6 @@ The same download page lists native Mac and Windows installers as they pass publ
 The installed app runs offline in its own window and keeps a separate local register for each OS user. Each computer can run its own copy. A shared multi-PC database is outside this edition.
 
 - **Windows (64-bit Intel/AMD)** — Run the setup EXE. Once installed, open the app from the Start menu.
-- **Mac** — Choose the Apple Silicon or Intel download that matches **About This Mac**. For the ZIP distribution, unzip it and drag the app into Applications. For a DMG distribution, open the disk image and drag the app into Applications.
 
 Customers can run the installers without Python, Node.js, or Microsoft Excel. On first use, enter the business name and contact details under **Masters → Print Settings**. To move browser records into the desktop app, download a JSON backup from the browser and import it under **Tools → Export / Import** in the desktop app.
 
@@ -52,13 +56,11 @@ Use **Choose File & Import** to merge a backup. **Full restore** replaces the lo
 
 ## Build the desktop edition
 
-Install Node.js 24 and run `npm ci`, then `npm test`. Use `npm start` for development. Run `npm run build:win` on Windows for NSIS setup, or `npm run build:mac` on macOS for Apple Silicon and Intel DMGs. Packaging outputs are written under `dist/`. Electron Builder can sign production releases when the publisher supplies the relevant Windows and Apple signing credentials and Apple notarization configuration.
+Install Node.js 24 and run `npm ci`, then `npm test`. Use `npm start` for development. Run `npm run build:win` on Windows for NSIS setup. Packaging outputs are written under `dist/`. Electron Builder can sign production releases when the publisher supplies the relevant Windows signing credentials.
 
 ## Run the browser edition locally
 
-On a Mac with Python 3 installed, unzip the project and double-click the included `.command` launcher in Finder. It starts the local server and opens Safari. Keep its Terminal window open while using the app. If the window reports an error, its message explains what needs attention.
-
-You can also start the server from Terminal. From the folder containing `index.html`, run:
+With Python 3 installed, run this command from the project folder to use the browser edition locally.
 
 ```sh
 python3 -m http.server 3000 --bind 127.0.0.1

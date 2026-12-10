@@ -2,28 +2,8 @@
   const repository = 'sid-4724/Warehouse-management-system-';
   const tag = 'v1.0.1-verified';
   const installers = [
-    ['Apple Silicon Mac', 'Warehouse-MS-macOS-arm64.dmg'],
-    ['Intel Mac', 'Warehouse-MS-macOS-x64.dmg'],
     ['Windows (64-bit)', 'Warehouse-MS-Windows-x64-Setup.exe']
   ];
-  const button = document.getElementById('install-web');
-  let prompt;
-  window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault();
-    prompt = event;
-    button.hidden = false;
-  });
-  button.onclick = async () => {
-    if (!prompt) return;
-    const current = prompt;
-    prompt = null;
-    button.hidden = true;
-    await current.prompt();
-  };
-  window.addEventListener('appinstalled', () => {
-    button.hidden = true;
-    document.getElementById('install-status').textContent = 'Warehouse MS is installed.';
-  });
   if (!window.warehouseDesktop && 'serviceWorker' in navigator && window.isSecureContext) {
     const status = document.getElementById('install-status');
     navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => {
@@ -32,7 +12,6 @@
   }
   async function show() {
     if (window.warehouseDesktop) {
-      document.getElementById('browser-install').hidden = true;
       document.getElementById('open-downloads').hidden = false;
       return;
     }

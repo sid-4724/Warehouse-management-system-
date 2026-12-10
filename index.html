@@ -121,15 +121,16 @@
 
       <!-- Data Export/Import -->
       <section id="page-downloads" class="page">
-        <div class="page-header"><h2>Install Warehouse MS</h2></div>
-        <div class="card" id="browser-install">
-          <h3>Install the web app</h3>
-          <p>On a Mac, open this site in Safari and choose <strong>File → Add to Dock</strong>. In Chrome or Edge, choose the install option in the address bar or browser menu.</p>
-          <button class="btn btn-primary" id="install-web" hidden>Install Warehouse MS</button>
+        <div class="page-header"><h2>Download Warehouse MS for Windows</h2></div>
+        <div class="card">
+          <h3>Windows desktop app</h3>
+          <p>Run Windows Setup and open Warehouse MS from the Start menu. The register is stored in the app's own folder on that PC.</p>
+          <p>Excel and recovery backups connect automatically. Open <strong>Tools → Export / Import → Open backup folder</strong> to find them. After saving an entry, check the backup time.</p>
+          <p>Each Windows account has its own register. To bring records from the website, export a JSON backup and import it in the desktop app.</p>
           <p id="install-status" role="status"></p>
         </div>
-        <div class="card"><h3>Desktop installers</h3>
-          <p>Mac downloads require Apple notarization. Windows Setup requires a verified publisher signature and a Microsoft Defender scan.</p>
+        <div class="card"><h3>Windows installer</h3>
+          <p>Windows Setup will be available after publisher signing and a Microsoft Defender scan. Signing credentials are pending.</p>
           <p id="release-status" role="status"></p>
           <ul id="release-files"></ul>
           <a href="https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads" id="open-downloads" target="_blank" rel="noopener noreferrer" hidden>Open the download page in your browser</a>
