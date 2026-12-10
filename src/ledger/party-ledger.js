@@ -138,11 +138,6 @@
     document.getElementById('pl-empty').style.display = 'none';
     document.getElementById('pl-content').style.display = 'block';
 
-    const companies = await DB.getAll('warehousing_companies');
-    const godowns   = await DB.getAll('godowns');
-    const companyMap = Object.fromEntries(companies.map(c => [c.company_id, c.company_name]));
-    const godownMap  = Object.fromEntries(godowns.map(g => [g.godown_id, godownLabel(g)]));
-
     const filterCompany = parseInt(document.getElementById('pl-filter-company').value) || null;
     const filterGodown  = parseInt(document.getElementById('pl-filter-godown').value) || null;
     const locationFilterActive = !!(filterCompany || filterGodown);
@@ -244,7 +239,7 @@
     // Tab content
     const contentEl = document.getElementById('pl-tab-content');
     contentEl.innerHTML = commodityData.map((cd, idx) =>
-      `<div class="tab-content ${idx === activeTabIdx ? 'active' : ''}" data-idx="${idx}">${renderCommoditySection(cd, party, companyMap, godownMap)}</div>`
+      `<div class="tab-content ${idx === activeTabIdx ? 'active' : ''}" data-idx="${idx}">${renderCommoditySection(cd)}</div>`
     ).join('');
 
     // Tab switching
@@ -259,92 +254,34 @@
     });
   }
 
-  function renderCommoditySection(cd, party, companyMap, godownMap) {
-    return `
-      <!-- Inward Records -->
-      <div class="card">
-        <div class="card-title">Inward Records — ${cd.commodity.commodity_name}${cd.commodity.variety ? ' / ' + cd.commodity.variety : ''}</div>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Gate Pass</th>
-                <th>Date</th>
-                <th>Bags</th>
-                <th>Weight (Qtl)</th>
-                <th>Kanta Wt. (Qtl)</th>
-                <th>Rate</th>
-                <th>Freight</th>
-                <th>Avg</th>
-                <th>Company</th>
-                <th>Godown</th>
-                <th>Vehicle</th>
-                <th>Driver</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${cd.inwards.length === 0 ? '<tr><td colspan="12" class="table-empty">No inward records match the current filter</td></tr>' :
-                cd.inwards.map(i => `
+  function renderCommoditySection(cd) {
+    const commodity = cd.commodity;
+    const label = commodity.commodity_name + (commodity.variety ? ' / ' + commodity.variety : '');
+    function records(title, entries, numberKey) {
+      return `
+        <div class="card">
+          <div class="card-title">${title} Records — ${label}</div>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr>
+                <th>Gate Pass Number</th><th>Date</th><th>Bags</th>
+                <th>Weight (Qtl)</th><th>Kanta Weight (Qtl)</th>
+              </tr></thead>
+              <tbody>
+                ${entries.length ? entries.map(entry => `
                   <tr>
-                    <td><strong>${i.gate_pass_no || '—'}</strong></td>
-                    <td>${App.formatDate(i.date)}</td>
-                    <td>${i.no_of_bags}</td>
-                    <td>${App.formatNumber(i.weight)}</td>
-                    <td>${App.formatNumber(i.kanta_weight)}</td>
-                    <td>${App.formatNumber(i.rate)}</td>
-                    <td>${App.formatNumber(i.freight)}</td>
-                    <td>${App.formatNumber(i.avg, 3)}</td>
-                    <td>${companyMap[i.company_id] || '—'}</td>
-                    <td>${godownMap[i.godown_id] || '—'}</td>
-                    <td>${i.vehicle_no || '—'}</td>
-                    <td>${i.driver_name || '—'}</td>
-                  </tr>
-                `).join('')
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Outward Records -->
-      <div class="card">
-        <div class="card-title">Outward Records — ${cd.commodity.commodity_name}${cd.commodity.variety ? ' / ' + cd.commodity.variety : ''}</div>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Outward #</th>
-                <th>Date</th>
-                <th>Bags Released</th>
-                <th>Weight (Qtl)</th>
-                <th>Kanta Wt. (Qtl)</th>
-                <th>Avg</th>
-                <th>Company</th>
-                <th>Godown</th>
-                <th>Vehicle</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${cd.outwards.length === 0 ? '<tr><td colspan="9" class="table-empty">No outward records match the current filter</td></tr>' :
-                cd.outwards.map(o => `
-                    <tr>
-                      <td><strong>${o.outward_no || '—'}</strong></td>
-                      <td>${App.formatDate(o.date)}</td>
-                      <td>${o.no_of_bags}</td>
-                      <td>${App.formatNumber(o.weight)}</td>
-                      <td>${App.formatNumber(o.kanta_weight)}</td>
-                      <td>${App.formatNumber(o.avg, 3)}</td>
-                      <td>${companyMap[o.company_id] || '—'}</td>
-                      <td>${godownMap[o.godown_id] || '—'}</td>
-                      <td>${o.vehicle_no || '—'}</td>
-                    </tr>
-                  `).join('')
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
+                    <td><strong>${entry.gate_pass_no || entry[numberKey] || '—'}</strong></td>
+                    <td>${App.formatDate(entry.date)}</td>
+                    <td>${entry.no_of_bags}</td>
+                    <td>${App.formatNumber(entry.weight)}</td>
+                    <td>${App.formatNumber(entry.kanta_weight)}</td>
+                  </tr>`).join('') : `<tr><td colspan="5" class="table-empty">No ${title.toLowerCase()} records match the current filter</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+    return records('Inward', cd.inwards, 'gate_pass_no') + records('Outward', cd.outwards, 'outward_no');
   }
 
   App.registerPage(PAGE, { init, show });

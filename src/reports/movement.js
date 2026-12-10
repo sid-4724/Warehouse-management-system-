@@ -3,9 +3,7 @@ const MovementReport = (function () {
 
   /* ============================================================
      REPORT 1 & 2 — Inward Report / Outward Report
-     Matches Excel: Ware Housing Co / Godown Name / Party Name /
-     Commodity / Date Range header block, then a table of
-     Sr No. | Date | Truck No | Bags | Weight (Kanta)
+     Party, commodity, warehousing company, godown and date.
      ============================================================ */
   async function renderMovementReport(container, type) {
     const isInward = type === 'inward';
@@ -94,9 +92,6 @@ const MovementReport = (function () {
     const commodityName   = commodityId ? (commodityMap[commodityId] || '—') : 'All Commodities';
     const dateRangeText = (dateFrom || dateTo) ? `${dateFrom ? App.formatDate(dateFrom) : '…'} to ${dateTo ? App.formatDate(dateTo) : '…'}` : 'All Dates';
 
-    const totalBags   = rows.reduce((s, r) => s + (r.no_of_bags || 0), 0);
-    const totalWeight = rows.reduce((s, r) => s + (r.kanta_weight || 0), 0);
-
     const output = document.getElementById(`${prefix}-output`);
     output.innerHTML = `
       <div class="card">
@@ -117,34 +112,26 @@ const MovementReport = (function () {
           <table>
             <thead>
               <tr>
-                <th>Sr No.</th>
+                <th>Party Name</th>
+                <th>Commodity</th>
+                <th>Warehousing Company</th>
+                <th>Godown</th>
                 <th>Date</th>
-                <th>Truck No</th>
-                <th>Bags</th>
-                <th>Weight (Kanta)</th>
               </tr>
             </thead>
             <tbody>
               ${rows.length === 0 ? '<tr><td colspan="5" class="table-empty">No records match the selected filters</td></tr>' :
-                rows.map((r, idx) => `
+                rows.map(r => `
                   <tr>
-                    <td>${idx + 1}</td>
+                    <td>${partyMap[r.party_id] || '—'}</td>
+                    <td>${commodityMap[r.commodity_id] || '—'}</td>
+                    <td>${companyMap[r.company_id] || '—'}</td>
+                    <td>${godownMap[r.godown_id] || '—'}</td>
                     <td>${App.formatDate(r.date)}</td>
-                    <td>${r.vehicle_no || '—'}</td>
-                    <td>${r.no_of_bags}</td>
-                    <td>${App.formatNumber(r.kanta_weight)}</td>
                   </tr>
                 `).join('')
               }
             </tbody>
-            ${rows.length > 0 ? `
-            <tfoot>
-              <tr class="rent-total-row">
-                <td colspan="3"><strong>Total</strong></td>
-                <td><strong>${totalBags}</strong></td>
-                <td><strong>${App.formatNumber(totalWeight)}</strong></td>
-              </tr>
-            </tfoot>` : ''}
           </table>
         </div>
       </div>

@@ -97,10 +97,12 @@ const LabourReport = (function () {
                 <th>Godown Name</th>
                 <th>Commodity</th>
                 <th>Bags</th>
+                <th>Price per bag (₹)</th>
+                <th>Amount (₹)</th>
               </tr>
             </thead>
             <tbody>
-              ${rows.length === 0 ? '<tr><td colspan="8" class="table-empty">No records match the selected filters</td></tr>' :
+              ${rows.length === 0 ? '<tr><td colspan="10" class="table-empty">No records match the selected filters</td></tr>' :
                 rows.map((r, idx) => `
                   <tr>
                     <td>${idx + 1}</td>
@@ -111,6 +113,8 @@ const LabourReport = (function () {
                     <td>${godownMap[r.godown_id] || '—'}</td>
                     <td>${commodityMap[r.commodity_id] || '—'}</td>
                     <td>${r.no_of_bags}</td>
+                    <td>${App.formatNumber(r.labour_price_per_bag)}</td>
+                    <td>${r.labour_price_per_bag == null ? '—' : App.formatNumber(r.labour_price_per_bag * r.no_of_bags)}</td>
                   </tr>
                 `).join('')
               }
@@ -120,6 +124,7 @@ const LabourReport = (function () {
               <tr class="rent-total-row">
                 <td colspan="7"><strong>Total Bags</strong></td>
                 <td><strong>${totalBags}</strong></td>
+                <td colspan="2"></td>
               </tr>
             </tfoot>` : ''}
           </table>

@@ -91,6 +91,10 @@
             </select>
           </div>
           <div class="form-group">
+            <label for="out-labour-price">Labour price per bag (₹)</label>
+            <input type="number" id="out-labour-price" min="0" step="0.01">
+          </div>
+          <div class="form-group">
             <label>Remarks</label>
             <input type="text" id="out-remarks" placeholder="Optional">
           </div>
@@ -350,6 +354,9 @@
     if (!godownId)  { App.showToast('Please select a godown', 'error'); return; }
     if (!bags || bags <= 0) { App.showToast('Enter a valid number of bags', 'error'); return; }
     if (!date) { App.showToast('Please select a date', 'error'); return; }
+    const labourPrice = document.getElementById('out-labour-price');
+    if (!labourPrice.reportValidity()) return;
+    const pricePerBag = labourPrice.value === '' ? null : labourPrice.valueAsNumber;
 
     // Excess releases are allowed (e.g. adjustments, weighment differences) —
     // this is informational only and never blocks saving.
@@ -378,6 +385,7 @@
       kanta_charges: kantaCharges,
       vehicle_no:   document.getElementById('out-vehicle').value.trim(),
       labour_name:  document.getElementById('out-labour').value.trim(),
+      labour_price_per_bag: pricePerBag,
       remarks:      document.getElementById('out-remarks').value.trim(),
     };
 
@@ -408,6 +416,7 @@
     document.getElementById('out-kanta').value = '';
     document.getElementById('out-vehicle').value = '';
     document.getElementById('out-labour').value = '';
+    document.getElementById('out-labour-price').value = '';
     document.getElementById('out-remarks').value = '';
   }
 
@@ -652,6 +661,10 @@
           <label>Labour Name</label>
           <select id="edit-out-labour"></select>
         </div>
+        <div class="form-group">
+          <label for="edit-out-labour-price">Labour price per bag (₹)</label>
+          <input type="number" id="edit-out-labour-price" min="0" step="0.01" value="${entry.labour_price_per_bag ?? ''}">
+        </div>
       </div>
       <div class="form-grid" style="grid-template-columns: 1fr; margin-top:12px;">
         <div class="form-group">
@@ -719,6 +732,9 @@
     if (!godownId) { App.showToast('Please select a godown', 'error'); return; }
     if (!bags || bags <= 0) { App.showToast('Enter a valid number of bags', 'error'); return; }
     if (!date) { App.showToast('Please select a date', 'error'); return; }
+    const labourPrice = document.getElementById('edit-out-labour-price');
+    if (!labourPrice.reportValidity()) return;
+    const pricePerBag = labourPrice.value === '' ? null : labourPrice.valueAsNumber;
 
     // Excess releases are allowed — informational only, never blocks saving.
     const remaining = await DB.getRemainingForPartyCommodity(partyId, commodityId);
@@ -748,6 +764,7 @@
       kanta_charges: kantaCharges,
       vehicle_no:   document.getElementById('edit-out-vehicle').value.trim(),
       labour_name:  document.getElementById('edit-out-labour').value.trim(),
+      labour_price_per_bag: pricePerBag,
       remarks:      document.getElementById('edit-out-remarks').value.trim(),
     };
 

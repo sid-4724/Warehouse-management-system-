@@ -1,14 +1,19 @@
 const StockSummaryReport = (function () {
-  const { commodityLabel } = ReportTools;
+  const { commodityLabel, godownLabel } = ReportTools;
 
   /* ============================================================
      REPORT 5 — Stock Summary Report
      Date | Inward (Bags, Weight) | Outward (Bags, Weight) |
      Balance (Bags, Weight) — day-by-day for a Party + Commodity,
-     optionally narrowed to one Warehousing Company.
+     optionally narrowed to a company and godown.
      ============================================================ */
-  let ssPartyAC = null;
-  let ssSelectedParty = null;
+  function setStockOptions(select, records, idKey, label, prompt) {
+    select.replaceChildren(new Option(prompt, ''));
+    for (const record of records) {
+      select.add(new Option(label(record), record[idKey]));
+    }
+    select.disabled = records.length === 0;
+  }
 
   async function renderStockSummaryReport(container) {
     container.innerHTML = `
@@ -25,7 +30,11 @@ const StockSummaryReport = (function () {
           </div>
           <div class="form-group">
             <label>Warehousing Company</label>
-            <select id="rps-company"><option value="">All Companies</option></select>
+            <select id="rps-company" disabled><option value="">— first select commodity —</option></select>
+          </div>
+          <div class="form-group">
+            <label>Godown</label>
+            <select id="rps-godown" disabled><option value="">— first select company —</option></select>
           </div>
           <div class="form-group">
             <label>From Date</label>
@@ -44,33 +53,72 @@ const StockSummaryReport = (function () {
       <div id="rps-output"></div>
     `;
 
-    ssSelectedParty = null;
-    const wrapper = document.getElementById('rps-party-wrapper');
-    ssPartyAC = PartyAutocomplete.create(wrapper, async party => {
-      ssSelectedParty = party;
-      const commodities = await DB.getDistinctCommoditiesForParty(party.party_id);
-      const sel = document.getElementById('rps-commodity');
-      sel.innerHTML = '<option value="">— select commodity —</option>';
-      commodities.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.commodity_id;
-        opt.textContent = commodityLabel(c);
-        sel.appendChild(opt);
-      });
-      sel.disabled = false;
-    });
-
-    await App.populateSelect(document.getElementById('rps-company'), 'warehousing_companies', 'company_id', 'company_name');
-    document.getElementById('rps-generate').addEventListener('click', generateStockSummaryReport);
+    const partyInput = container.querySelector('#rps-party');
+    const commodity = container.querySelector('#rps-commodity');
+    const company = container.querySelector('#rps-company');
+    const godown = container.querySelector('#rps-godown');
+    const output = container.querySelector('#rps-output');
+    const generate = container.querySelector('#rps-generate');
+    generate.disabled = true;
+    const [commodities, companies, godowns, inwards, outwards] = await Promise.all([
+      DB.getAll('commodities'), DB.getAll('warehousing_companies'), DB.getAll('godowns'),
+      DB.getAll('inward'), DB.getAll('outward')
+    ]);
+    let holdings = [];
+    function updateGodowns() {
+      const ids = new Set(holdings.filter(row => row.commodity_id === Number(commodity.value)
+        && row.company_id === Number(company.value)).map(row => row.godown_id));
+      setStockOptions(godown, godowns.filter(g => ids.has(g.godown_id)), 'godown_id', godownLabel,
+        company.value ? 'All matching godowns' : '— first select company —');
+      output.replaceChildren();
+    }
+    function updateCompanies() {
+      const ids = new Set(holdings.filter(row => row.commodity_id === Number(commodity.value)).map(row => row.company_id));
+      setStockOptions(company, companies.filter(c => ids.has(c.company_id)), 'company_id', c => c.company_name,
+        commodity.value ? 'All matching companies' : '— first select commodity —');
+      generate.disabled = !commodity.value;
+      updateGodowns();
+    }
+    function updateParty(party) {
+      const balances = new Map();
+      function tally(entry, sign) {
+        if (entry.party_id !== party.party_id) return;
+        const key = JSON.stringify([entry.commodity_id, entry.company_id, entry.godown_id]);
+        const row = balances.get(key) || { ...entry, bags: 0 };
+        row.bags += sign * Number(entry.no_of_bags || 0);
+        balances.set(key, row);
+      }
+      if (party) {
+        inwards.forEach(entry => tally(entry, 1));
+        outwards.forEach(entry => tally(entry, -1));
+      }
+      holdings = Array.from(balances.values()).filter(row => row.bags > 0);
+      const ids = new Set(holdings.map(row => row.commodity_id));
+      setStockOptions(commodity, commodities.filter(c => ids.has(c.commodity_id)), 'commodity_id', commodityLabel,
+        !party ? '— first select party —' : holdings.length ? '— select commodity —' : 'No stock held');
+      updateCompanies();
+    }
+    const partyAC = PartyAutocomplete.create(partyInput.parentElement, updateParty);
+    partyInput.addEventListener('input', () => updateParty(null));
+    commodity.addEventListener('change', updateCompanies);
+    company.addEventListener('change', updateGodowns);
+    godown.addEventListener('change', () => output.replaceChildren());
+    generate.addEventListener('click', () => generateStockSummaryReport(partyAC.getSelected()));
   }
 
-  async function generateStockSummaryReport() {
+  async function generateStockSummaryReport(party) {
     const output = document.getElementById('rps-output');
-    if (!ssSelectedParty) { App.showToast('Please select a party', 'error'); return; }
-    const commodityId = parseInt(document.getElementById('rps-commodity').value);
+    if (!party) { App.showToast('Please select a party', 'error'); return; }
+    const commoditySel = document.getElementById('rps-commodity');
+    const commodityId = Number(commoditySel.value);
     if (!commodityId) { App.showToast('Please select a commodity', 'error'); return; }
-
-    const companyId = parseInt(document.getElementById('rps-company').value) || null;
+    const commodityName = commoditySel.selectedOptions[0].textContent;
+    const companySel = document.getElementById('rps-company');
+    const godownSel = document.getElementById('rps-godown');
+    const companyId = Number(companySel.value);
+    const godownId = Number(godownSel.value);
+    const companyName = companyId ? companySel.selectedOptions[0].textContent : 'All Companies';
+    const godownName = godownId ? godownSel.selectedOptions[0].textContent : 'All Godowns';
     let dateFrom = document.getElementById('rps-date-from').value;
     let dateTo   = document.getElementById('rps-date-to').value;
     if (!dateFrom || !dateTo) {
@@ -79,19 +127,14 @@ const StockSummaryReport = (function () {
       dateTo   = dateTo   || App.today();
     }
 
-    const data = await DB.getTransactionsInRange(ssSelectedParty.party_id, commodityId, dateFrom, dateTo);
+    const data = await DB.getTransactionsInRange(party.party_id, commodityId, dateFrom, dateTo);
 
-    let inwards  = data.inwards;
-    let outwards = data.outwards;
-    let priorInwards  = data.priorInwards;
-    let priorOutwards = data.priorOutwards;
-
-    if (companyId) {
-      inwards       = inwards.filter(i => i.company_id === companyId);
-      outwards      = outwards.filter(o => o.company_id === companyId);
-      priorInwards  = priorInwards.filter(i => i.company_id === companyId);
-      priorOutwards = priorOutwards.filter(o => o.company_id === companyId);
-    }
+    const atLocation = entry => (!companyId || entry.company_id === companyId)
+      && (!godownId || entry.godown_id === godownId);
+    const inwards = data.inwards.filter(atLocation);
+    const outwards = data.outwards.filter(atLocation);
+    const priorInwards = data.priorInwards.filter(atLocation);
+    const priorOutwards = data.priorOutwards.filter(atLocation);
 
     let openingBags   = priorInwards.reduce((s, i) => s + (i.no_of_bags || 0), 0)
                       - priorOutwards.reduce((s, o) => s + (o.no_of_bags || 0), 0);
@@ -115,9 +158,9 @@ const StockSummaryReport = (function () {
     let runningBags = openingBags;
     let runningWeight = openingWeight;
 
-    const start = new Date(dateFrom + 'T00:00:00');
-    const end   = new Date(dateTo + 'T00:00:00');
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const start = new Date(dateFrom + 'T00:00:00Z');
+    const end   = new Date(dateTo + 'T00:00:00Z');
+    for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
       const dateStr = d.toISOString().split('T')[0];
       const inw = inwardByDate[dateStr] || { bags: 0, weight: 0 };
       const outw = outwardByDate[dateStr] || { bags: 0, weight: 0 };
@@ -131,19 +174,16 @@ const StockSummaryReport = (function () {
       });
     }
 
-    const companies = await DB.getAll('warehousing_companies');
-    const companyMap = Object.fromEntries(companies.map(c => [c.company_id, c.company_name]));
-    const companyName = companyId ? (companyMap[companyId] || '—') : 'All Companies';
-
     output.innerHTML = `
       <div class="card">
         <div style="padding:0 0 12px;">
           <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">Stock Summary Report</h1>
         </div>
         <div style="font-size:0.85rem; line-height:1.9; margin-bottom:16px;">
-          <div><strong>Party:</strong> ${ssSelectedParty.name}</div>
-          <div><strong>Commodity:</strong> ${commodityLabel(await DB.get('commodities', commodityId))}</div>
+          <div><strong>Party:</strong> ${party.name}</div>
+          <div><strong>Commodity:</strong> ${commodityName}</div>
           <div><strong>Warehousing Company:</strong> ${companyName}</div>
+          <div><strong>Godown:</strong> ${godownName}</div>
           <div><strong>Date Range:</strong> ${App.formatDate(dateFrom)} to ${App.formatDate(dateTo)}</div>
           <div><strong>Opening Balance:</strong> ${openingBags} bags (${App.formatNumber(openingWeight)} qtl)</div>
         </div>

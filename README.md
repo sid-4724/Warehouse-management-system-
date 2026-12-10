@@ -9,6 +9,12 @@ GodownMS is a warehouse register for recording what comes in, what goes out, and
 3. Use **Stock Outward** when goods leave. Record the release against the party and commodity. The ledger shows both movements so the remaining bags can be checked against stock on site.
 4. At closing time, open **Reports**. Set From Date and To Date to the same day to print that day's inward or outward register. Use Stock Summary to follow the opening balance, receipts, releases, and closing balance over a longer period.
 
+## Reading the reports
+
+- **Labour Report** uses the price per bag saved on each inward or outward entry. Eight bags at ₹2.75 produce an amount of ₹22.00. Older entries show a dash until a price is entered through Edit. A recorded price of zero shows ₹0.00.
+- **Stock Summary Report** starts with the party. Choose a commodity it currently holds, then narrow the report to a matching warehousing company and godown. The selected location applies to the opening balance as well as movements in the date range.
+- **Inward Report** and **Outward Report** list party, commodity, company, godown, and date. The **Party Ledger** shows gate pass number, date, bags, weight, and kanta weight for each movement. For a release, the reference comes from its outward number.
+
 ## Excel and backups
 
 The forms take over the work of typing the same figures into a spreadsheet. This browser edition keeps its records in IndexedDB and builds spreadsheet-style reports from them. Writing entries directly into an Excel workbook requires a separate integration. The supplied project contains no workbook writer.

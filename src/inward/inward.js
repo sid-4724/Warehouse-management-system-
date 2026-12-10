@@ -118,6 +118,10 @@
               <option value="">— select labour —</option>
             </select>
           </div>
+          <div class="form-group">
+            <label for="inw-labour-price">Labour price per bag (₹)</label>
+            <input type="number" id="inw-labour-price" min="0" step="0.01">
+          </div>
         </div>
 
         <!-- Row 7: Remarks -->
@@ -364,6 +368,9 @@
     if (!godownId)    { App.showToast('Please select a godown', 'error'); return; }
     if (!bags || bags <= 0) { App.showToast('Enter valid number of bags', 'error'); return; }
     if (!date) { App.showToast('Please select a date', 'error'); return; }
+    const labourPrice = document.getElementById('inw-labour-price');
+    if (!labourPrice.reportValidity()) return;
+    const pricePerBag = labourPrice.value === '' ? null : labourPrice.valueAsNumber;
 
     var freight = weight * rate;
     var avg     = bags > 0 ? kantaWeight / bags : 0;
@@ -386,6 +393,7 @@
       vehicle_no:   document.getElementById('inw-vehicle').value.trim(),
       driver_name:  document.getElementById('inw-driver').value.trim(),
       labour_name:  document.getElementById('inw-labour').value.trim(),
+      labour_price_per_bag: pricePerBag,
       remarks:      document.getElementById('inw-remarks').value.trim(),
     };
 
@@ -415,6 +423,7 @@
     document.getElementById('inw-vehicle').value = '';
     document.getElementById('inw-driver').value = '';
     document.getElementById('inw-labour').value = '';
+    document.getElementById('inw-labour-price').value = '';
     document.getElementById('inw-remarks').value = '';
   }
 
@@ -669,6 +678,10 @@
           <label>Labour Name</label>
           <select id="edit-inw-labour"></select>
         </div>
+        <div class="form-group">
+          <label for="edit-inw-labour-price">Labour price per bag (₹)</label>
+          <input type="number" id="edit-inw-labour-price" min="0" step="0.01" value="${entry.labour_price_per_bag ?? ''}">
+        </div>
       </div>
       <div class="form-grid" style="grid-template-columns: 1fr; margin-top:12px;">
         <div class="form-group">
@@ -741,6 +754,9 @@
     if (!godownId) { App.showToast('Please select a godown', 'error'); return; }
     if (!bags || bags <= 0) { App.showToast('Enter valid number of bags', 'error'); return; }
     if (!date) { App.showToast('Please select a date', 'error'); return; }
+    const labourPrice = document.getElementById('edit-inw-labour-price');
+    if (!labourPrice.reportValidity()) return;
+    const pricePerBag = labourPrice.value === '' ? null : labourPrice.valueAsNumber;
 
     var freight = weight * rate;
     var avg     = bags > 0 ? kantaWeight / bags : 0;
@@ -764,6 +780,7 @@
       vehicle_no:   document.getElementById('edit-inw-vehicle').value.trim(),
       driver_name:  document.getElementById('edit-inw-driver').value.trim(),
       labour_name:  document.getElementById('edit-inw-labour').value.trim(),
+      labour_price_per_bag: pricePerBag,
       remarks:      document.getElementById('edit-inw-remarks').value.trim(),
     };
 
