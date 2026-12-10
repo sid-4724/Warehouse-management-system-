@@ -38,6 +38,12 @@ The installed app runs offline in its own window and keeps a separate local regi
 
 Customers can run the installers without Python, Node.js, or Microsoft Excel. On first use, enter the business name and contact details under **Masters → Print Settings**. To move browser records into the desktop app, download a JSON backup from the browser and import it under **Tools → Export / Import** in the desktop app.
 
+## Save rent and view the Rent Report
+
+After calculating rent, choose **Yes** to save it, enter the invoice number, and press **Save rent**. The invoice number is unique within each warehousing company. For a combined calculation spanning several companies, select one company and calculate its rent before saving.
+
+Open **Reports → Rent Report**, choose a warehousing company and a date range, then generate the report. It lists Serial Number, Invoice Number, Month, and Invoice Value. Dates and the displayed month use the local save date. The calculated rental period is also stored with the record. Saved rent is included in Excel and JSON backups.
+
 ## Excel and backups
 
 In the desktop edition, saving an entry, editing it, or restoring data automatically updates the workbook and recovery files in your Documents folder. To find the exact location, choose **Tools → Export / Import → Open backup folder**.

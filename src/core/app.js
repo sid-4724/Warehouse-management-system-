@@ -72,7 +72,7 @@ const App = (function () {
         '<h3>Confirm</h3>' +
         '<button class="modal-close" id="confirm-cancel-x">&times;</button>' +
         '</div>' +
-        '<p style="color:var(--text-dim);margin-bottom:4px;">' + message + '</p>' +
+        '<p id="confirm-message" style="color:var(--text-dim);margin-bottom:4px;"></p>' +
         '<div class="confirm-actions">' +
         '<button class="btn btn-secondary" id="confirm-cancel">Cancel</button>' +
         '<button class="btn btn-danger" id="confirm-ok">Confirm</button>' +

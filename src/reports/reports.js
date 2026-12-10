@@ -7,6 +7,7 @@
     { id: 'outward-report', label: '📤 Outward Report' },
     { id: 'kanta-report',   label: '⚖️ Kanta Report' },
     { id: 'labour-report',  label: '👷 Labour Report' },
+    { id: 'rent-report', label: 'Rent Report' },
     { id: 'trolley-report', label: '🚛 Trolley Report' },
     { id: 'stock-summary-report', label: '📊 Stock Summary Report' },
   ];
@@ -48,6 +49,7 @@
     else if (tabId === 'outward-report') await MovementReport.render(content, 'outward');
     else if (tabId === 'kanta-report')   await KantaReport.render(content);
     else if (tabId === 'labour-report')  await LabourReport.render(content);
+    else if (tabId === 'rent-report') await RentReport.render(content);
     else if (tabId === 'trolley-report') await TrolleyReport.render(content);
     else if (tabId === 'stock-summary-report') await StockSummaryReport.render(content);
   }

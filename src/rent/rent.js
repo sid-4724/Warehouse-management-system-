@@ -168,7 +168,12 @@
 
     // Calculate
     // Calculate
-    document.getElementById('rent-calc').addEventListener('click', calculate);
+    document.getElementById('rent-calc').addEventListener('click', async event => {
+      event.currentTarget.disabled = true;
+      try { await calculate(true); }
+      catch (error) { App.showToast(error.message, 'error'); }
+      finally { document.getElementById('rent-calc').disabled = false; }
+    });
 
     // Warehousing Company change -> load its godowns (scoped to this party's stock)
     document.getElementById('rent-company').addEventListener('change', function () {
@@ -326,7 +331,7 @@
     sel.disabled = false;
   }
 
-  async function calculate() {
+  async function calculate(offerSave = false) {
     if (!selectedCommodityId || confirmedRate <= 0) {
       App.showToast('Please confirm jeans and rate first (Step 1)', 'error');
       return;
@@ -336,6 +341,7 @@
       return;
     }
 
+    const party = { ...selectedParty };
     const commodityId = selectedCommodityId;
     const rate = confirmedRate;
     const companyId = parseInt(document.getElementById('rent-company').value) || null;
@@ -506,6 +512,34 @@
         <td>₹${App.formatNumber(totalRent)}</td>
       </tr>
     `;
+    if (offerSave) {
+      const answer = App.confirm('Do you want to save this rent?');
+      document.getElementById('confirm-ok').textContent = 'Yes';
+      document.getElementById('confirm-cancel').textContent = 'No';
+      if (await answer) {
+        let saveCompanyId = companyId;
+        if (!saveCompanyId) {
+          const ids = new Set([...data.inwards, ...data.outwards, ...data.priorInwards, ...data.priorOutwards]
+            .map(row => row.company_id).filter(Boolean));
+          if (ids.size === 1) saveCompanyId = [...ids][0];
+        }
+        if (!saveCompanyId) {
+          App.showToast('Select one warehousing company and calculate again to save its rent.', 'error');
+          document.getElementById('rent-company').focus();
+          return;
+        }
+        const company = await DB.get('warehousing_companies', saveCompanyId);
+        const amount = Math.round((totalRent + Number.EPSILON) * 100);
+        if (!company || !Number.isSafeInteger(amount) || amount < 0) {
+          App.showToast('Check the company and stock balance before saving this rent.', 'error');
+          return;
+        }
+        RentSave.open({ company_id: saveCompanyId, company_name: company.company_name,
+          party_id: party.party_id, party_name: party.name, commodity_id: commodityId,
+          godown_id: godownId, period: startDate.slice(0, 7), rate, amount_paise: amount });
+      }
+    }
+
   }
 
   App.registerPage(PAGE, { init, show });
