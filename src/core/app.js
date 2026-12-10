@@ -21,6 +21,9 @@ const App = (function () {
 
     const navLink = document.querySelector(`.sidebar-nav a[data-page="${pageName}"]`);
     if (navLink) navLink.classList.add('active');
+    document.getElementById('mobile-page').value = pageName;
+    document.querySelectorAll('.nav-menu[open]').forEach(menu => { menu.open = false; });
+    document.querySelector('.main-content').scrollTop = 0;
 
     if (pages[pageName] && typeof pages[pageName].show === 'function') {
       pages[pageName].show();
@@ -396,6 +399,20 @@ const App = (function () {
       }
     }
 
+    document.getElementById('mobile-page').addEventListener('change', event => navigate(event.target.value));
+    document.addEventListener('click', event => {
+      document.querySelectorAll('.nav-menu[open]').forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      const menu = document.querySelector('.nav-menu[open]');
+      if (menu) {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      }
+    });
     document.querySelectorAll('.sidebar-nav a').forEach(function (link) {
       link.addEventListener('click', function (e) {
         e.preventDefault();

@@ -12,95 +12,57 @@
   <div id="lock-overlay" class="lock-overlay"></div>
 
   <div id="app">
-    <!-- ==================== SIDEBAR ==================== -->
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <div class="brand-icon">🏠</div>
-        <h1>GodownMS</h1>
-        <button class="sidebar-lock-btn no-print" id="sidebar-lock-btn" title="Lock app now">🔒</button>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="sidebar-section-title">Transactions</div>
+    <!-- Main navigation -->
+    <header class="sidebar">
+      <div class="sidebar-brand"><span class="brand-icon" aria-hidden="true"></span><h1>GodownMS</h1></div>
+      <nav class="workbook-tabs" aria-label="Main navigation">
         <ul class="sidebar-nav">
-          <li><a href="#inward" data-page="inward" class="active">
-            <span class="nav-icon">📥</span> Stock Inward
-          </a></li>
-          <li><a href="#outward" data-page="outward">
-            <span class="nav-icon">📤</span> Stock Outward
-          </a></li>
+            <li><a href="#inward" data-page="inward">Stock Inward</a></li>
+            <li><a href="#outward" data-page="outward">Stock Outward</a></li>
+            <li><a href="#party-ledger" data-page="party-ledger">Party Ledger</a></li>
+            <li><a href="#stock-summary" data-page="stock-summary">Stock Summary</a></li>
+            <li><a href="#reports" data-page="reports">Reports</a></li>
         </ul>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="sidebar-section-title">Records</div>
-        <ul class="sidebar-nav">
-          <li><a href="#party-ledger" data-page="party-ledger">
-            <span class="nav-icon">📋</span> Party Ledger
-          </a></li>
-          <li><a href="#stock-summary" data-page="stock-summary">
-            <span class="nav-icon">📊</span> Stock Summary
-          </a></li>
-        </ul>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="sidebar-section-title">Reports</div>
-        <ul class="sidebar-nav">
-          <li><a href="#reports" data-page="reports">
-            <span class="nav-icon">📑</span> Reports
-          </a></li>
-          <li><a href="#trolley-report" data-page="trolley-report">
-            <span class="nav-icon">🚛</span> Trolley Report
-          </a></li>
-        </ul>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="sidebar-section-title">Rent</div>
-        <ul class="sidebar-nav">
-          <li><a href="#rent" data-page="rent">
-            <span class="nav-icon">💰</span> Rent Calculator
-          </a></li>
-        </ul>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="sidebar-section-title">Masters</div>
-        <ul class="sidebar-nav">
-          <li><a href="#master-parties" data-page="master-parties">
-            <span class="nav-icon">👤</span> Parties
-          </a></li>
-          <li><a href="#master-commodities" data-page="master-commodities">
-            <span class="nav-icon">🌾</span> Commodities
-          </a></li>
-          <li><a href="#master-companies" data-page="master-companies">
-            <span class="nav-icon">🏬</span> Warehousing Companies
-          </a></li>
-          <li><a href="#master-kantas" data-page="master-kantas">
-            <span class="nav-icon">⚖️</span> Kantas
-          </a></li>
-          <li><a href="#master-labours" data-page="master-labours">
-            <span class="nav-icon">👷</span> Labour
-          </a></li>
-          <li><a href="#master-rates" data-page="master-rates">
-            <span class="nav-icon">💲</span> Rates
-          </a></li>
-          <li><a href="#master-settings" data-page="master-settings">
-            <span class="nav-icon">🖨️</span> Print Settings
-          </a></li>
-        </ul>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="sidebar-section-title">Data</div>
-        <ul class="sidebar-nav">
-          <li><a href="#data" data-page="data">
-            <span class="nav-icon">💾</span> Export / Import
-          </a></li>
-        </ul>
-      </div>
-    </aside>
+        <details class="nav-menu">
+          <summary>Masters</summary>
+          <ul class="sidebar-nav">
+            <li><a href="#master-parties" data-page="master-parties">Parties</a></li>
+            <li><a href="#master-commodities" data-page="master-commodities">Commodities</a></li>
+            <li><a href="#master-companies" data-page="master-companies">Warehousing Companies</a></li>
+            <li><a href="#master-kantas" data-page="master-kantas">Kantas</a></li>
+            <li><a href="#master-labours" data-page="master-labours">Labour</a></li>
+            <li><a href="#master-rates" data-page="master-rates">Rates</a></li>
+            <li><a href="#master-settings" data-page="master-settings">Print Settings</a></li>
+          </ul>
+        </details>
+        <details class="nav-menu">
+          <summary>Tools</summary>
+          <ul class="sidebar-nav">
+            <li><a href="#trolley-report" data-page="trolley-report">Trolley Report</a></li>
+            <li><a href="#rent" data-page="rent">Rent Calculator</a></li>
+            <li><a href="#data" data-page="data">Export / Import</a></li>
+          </ul>
+        </details>
+      </nav>
+      <select id="mobile-page" class="mobile-nav" aria-label="Go to page">
+        <option value="inward">Stock Inward</option>
+        <option value="outward">Stock Outward</option>
+        <option value="party-ledger">Party Ledger</option>
+        <option value="stock-summary">Stock Summary</option>
+        <option value="reports">Reports</option>
+        <option value="trolley-report">Trolley Report</option>
+        <option value="rent">Rent Calculator</option>
+        <option value="master-parties">Parties</option>
+        <option value="master-commodities">Commodities</option>
+        <option value="master-companies">Warehousing Companies</option>
+        <option value="master-kantas">Kantas</option>
+        <option value="master-labours">Labour</option>
+        <option value="master-rates">Rates</option>
+        <option value="master-settings">Print Settings</option>
+        <option value="data">Export / Import</option>
+      </select>
+      <button class="sidebar-lock-btn no-print" id="sidebar-lock-btn" title="Lock app now">Lock</button>
+    </header>
 
     <!-- ==================== MAIN CONTENT ==================== -->
     <main class="main-content">
