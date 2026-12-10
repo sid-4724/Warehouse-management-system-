@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GodownMS — Local Godown Management System">
+  <title>GodownMS — Godown Management</title>
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <!-- ==================== APP LOCK OVERLAY ==================== -->
+  <div id="lock-overlay" class="lock-overlay"></div>
+
+  <div id="app">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🏠</div>
+        <h1>GodownMS</h1>
+        <button class="sidebar-lock-btn no-print" id="sidebar-lock-btn" title="Lock app now">🔒</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Transactions</div>
+        <ul class="sidebar-nav">
+          <li><a href="#inward" data-page="inward" class="active">
+            <span class="nav-icon">📥</span> Stock Inward
+          </a></li>
+          <li><a href="#outward" data-page="outward">
+            <span class="nav-icon">📤</span> Stock Outward
+          </a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Records</div>
+        <ul class="sidebar-nav">
+          <li><a href="#party-ledger" data-page="party-ledger">
+            <span class="nav-icon">📋</span> Party Ledger
+          </a></li>
+          <li><a href="#stock-summary" data-page="stock-summary">
+            <span class="nav-icon">📊</span> Stock Summary
+          </a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Reports</div>
+        <ul class="sidebar-nav">
+          <li><a href="#reports" data-page="reports">
+            <span class="nav-icon">📑</span> Reports
+          </a></li>
+          <li><a href="#trolley-report" data-page="trolley-report">
+            <span class="nav-icon">🚛</span> Trolley Report
+          </a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Rent</div>
+        <ul class="sidebar-nav">
+          <li><a href="#rent" data-page="rent">
+            <span class="nav-icon">💰</span> Rent Calculator
+          </a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Masters</div>
+        <ul class="sidebar-nav">
+          <li><a href="#master-parties" data-page="master-parties">
+            <span class="nav-icon">👤</span> Parties
+          </a></li>
+          <li><a href="#master-commodities" data-page="master-commodities">
+            <span class="nav-icon">🌾</span> Commodities
+          </a></li>
+          <li><a href="#master-companies" data-page="master-companies">
+            <span class="nav-icon">🏬</span> Warehousing Companies
+          </a></li>
+          <li><a href="#master-kantas" data-page="master-kantas">
+            <span class="nav-icon">⚖️</span> Kantas
+          </a></li>
+          <li><a href="#master-labours" data-page="master-labours">
+            <span class="nav-icon">👷</span> Labour
+          </a></li>
+          <li><a href="#master-rates" data-page="master-rates">
+            <span class="nav-icon">💲</span> Rates
+          </a></li>
+          <li><a href="#master-settings" data-page="master-settings">
+            <span class="nav-icon">🖨️</span> Print Settings
+          </a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Data</div>
+        <ul class="sidebar-nav">
+          <li><a href="#data" data-page="data">
+            <span class="nav-icon">💾</span> Export / Import
+          </a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content">
+
+      <!-- Stock Inward Page -->
+      <div id="page-inward" class="page active"></div>
+
+      <!-- Stock Outward Page -->
+      <div id="page-outward" class="page"></div>
+
+      <!-- Party Ledger Page -->
+      <div id="page-party-ledger" class="page"></div>
+
+      <!-- Stock Summary Page -->
+      <div id="page-stock-summary" class="page"></div>
+
+      <!-- Reports Page -->
+      <div id="page-reports" class="page"></div>
+
+      <!-- Trolley Report Page (standalone, own sidebar entry) -->
+      <div id="page-trolley-report" class="page"></div>
+
+      <!-- Rent Calculator Page -->
+      <div id="page-rent" class="page"></div>
+
+      <!-- Master: Parties -->
+      <div id="page-master-parties" class="page"></div>
+
+      <!-- Master: Commodities -->
+      <div id="page-master-commodities" class="page"></div>
+
+      <!-- Master: Warehousing Companies (each owns multiple Godowns) -->
+      <div id="page-master-companies" class="page"></div>
+
+      <!-- Master: Kantas -->
+      <div id="page-master-kantas" class="page"></div>
+
+      <!-- Master: Labour -->
+      <div id="page-master-labours" class="page"></div>
+
+      <!-- Master: Rates -->
+      <div id="page-master-rates" class="page"></div>
+
+      <!-- Master: Print/Letterhead Settings -->
+      <div id="page-master-settings" class="page"></div>
+
+      <!-- Data Export/Import -->
+      <div id="page-data" class="page"></div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL (reusable) ==================== -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ==================== SCRIPTS ==================== -->
+
+  <script src="src/core/database.js"></script>
+
+  <script src="src/core/app.js"></script>
+
+  <script src="src/components/party-autocomplete.js"></script>
+
+  <script src="src/masters/parties.js"></script>
+  <script src="src/masters/commodities.js"></script>
+  <script src="src/masters/companies.js"></script>
+  <script src="src/masters/kantas.js"></script>
+  <script src="src/masters/labours.js"></script>
+  <script src="src/masters/settings.js"></script>
+  <script src="src/masters/rates.js"></script>
+
+  <script src="src/inward/inward.js"></script>
+
+  <script src="src/outward/outward.js"></script>
+
+  <script src="src/ledger/party-ledger.js"></script>
+
+  <script src="src/stock/stock-summary.js"></script>
+
+  <script src="src/reports/report-tools.js"></script>
+  <script src="src/reports/movement.js"></script>
+  <script src="src/reports/kanta.js"></script>
+  <script src="src/reports/labour.js"></script>
+  <script src="src/reports/stock-summary.js"></script>
+  <script src="src/reports/trolley.js"></script>
+  <script src="src/reports/reports.js"></script>
+
+  <script src="src/rent/rent.js"></script>
+
+  <script src="src/data/backup.js"></script>
+
+</body>
+</html>
