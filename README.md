@@ -15,15 +15,38 @@ WareHouse MS is a warehouse register for recording what comes in, what goes out,
 - **Stock Summary Report** starts with the party. Choose a commodity it currently holds, then narrow the report to a matching warehousing company and godown. The selected location applies to the opening balance as well as movements in the date range.
 - **Inward Report** and **Outward Report** list party, commodity, company, godown, and date. The **Party Ledger** shows gate pass number, date, bags, weight, and kanta weight for each movement. For a release, the reference comes from its outward number.
 
+## Desktop edition
+
+The installed app runs offline in its own window and keeps a separate local register for each OS user. Each computer can run its own copy. A shared multi-PC database is outside this edition.
+
+- **Windows (64-bit Intel/AMD)**: run the setup EXE, then open **GodownMS** from Start. Installation uses your Windows account.
+- **Mac**: choose the Apple Silicon or Intel download that matches **About This Mac**. For the ZIP distribution, unzip it and drag **GodownMS.app** into Applications. For a DMG distribution, open the disk image and drag the app into Applications.
+
+Customers can run the installers without Python, Node.js, or Microsoft Excel. On first use, enter the business name and contact details under **Masters → Print Settings**. To move browser records into the desktop app, download a JSON backup from the browser and import it under **Tools → Export / Import** in the desktop app.
+
+## Invoices
+
+Under **Invoices**, enter a unique invoice number, a date, a party, and one or more lines with a description, whole quantity, and unit price. The app calculates rupee amounts to the paise. Saved invoices can be edited and printed. Invoice entry bills the party independently of inward and outward stock movements. The current invoice format has no tax breakdown or electronic tax filing.
+
 ## Excel and backups
 
-The forms take over the work of typing the same figures into a spreadsheet. This browser edition keeps its records in IndexedDB and builds spreadsheet-style reports from them. Writing entries directly into an Excel workbook requires a separate integration. The supplied project contains no workbook writer.
+In the desktop edition, saving an entry, editing it, or restoring data automatically updates the following files under **Documents/GodownMS**:
 
-For an end-of-day snapshot, open **Export / Import → Download Backup**. The dated JSON file contains the full database as of that moment, including the master records. To bring it back, use **Choose File & Import**. The default import merges records. **Full restore** replaces the current database with the contents of the file.
+| File | Use |
+| --- | --- |
+| `GodownMS.xlsx` | Read the inward register, outward register, invoice totals, invoice lines, and party directory in Excel. |
+| `GodownMS.json` | Restore the entire database, including masters, settings, records, and invoices. |
+| `Daily/YYYY-MM-DD.xlsx` and `.json` | The latest snapshot written during that local calendar day. Previous days remain available. |
 
-Automatic folder backup is also supported when a companion local server provides the `/api/backup` endpoint. The packaged desktop version can sync through its Python bridge. This repository contains the browser application. When running it on its own, use the downloadable JSON backup.
+Open **Tools → Export / Import → Open backup folder** to find the files. The desktop database is the working copy. Enter corrections in the app; the next backup regenerates the workbook. If Excel locks the file, close it. The app displays a warning and retries automatically, or you can click **Back up now**. The database lives in your OS user profile; the backup directory is outside the installation. A backup on the same drive is useful for recovery; copy a dated JSON file to another drive for protection against disk loss.
 
-## Run locally
+Use **Choose File & Import** to merge a backup. **Full restore** replaces the local register, so export its current contents before restoring an older day. The website continues to offer manual JSON export and import. Automatic desktop file writes run in the installed app.
+
+## Build the desktop edition
+
+Install Node.js 24 and run `npm ci`, then `npm test`. Use `npm start` for development. Run `npm run build:win` on Windows for NSIS setup, or `npm run build:mac` on macOS for Apple Silicon and Intel DMGs. Packaging outputs are written under `dist/`. Electron Builder can sign production releases when the publisher supplies the relevant Windows and Apple signing credentials and Apple notarization configuration.
+
+## Run the browser edition locally
 
 On a Mac with Python 3 installed, unzip the project and double-click **Open GodownMS.command** in Finder. It starts the local server and opens Safari. Keep its Terminal window open while using the app. If the window reports an error, its message explains what needs attention.
 
@@ -48,3 +71,5 @@ Open <http://127.0.0.1:3000/> in your browser. No package installation or build 
 | `src/reports/` | Movement, labour, weighing, stock, and trolley reports |
 | `src/masters/` | Party, commodity, company, godown, labour, rate, and print settings |
 | `src/rent/` and `src/data/` | Rent calculations and data export and restore |
+
+The native application and Excel writer live in `desktop/`. Invoice entry is in `src/invoices/`.

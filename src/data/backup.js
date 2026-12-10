@@ -11,6 +11,19 @@
         <h2>Export / Import Data</h2>
       </div>
 
+      ${window.warehouseDesktop ? `
+      <div class="card">
+        <div class="card-title">Automatic Excel &amp; backup files</div>
+        <p>Each saved change updates GodownMS.xlsx and a full JSON recovery file on this computer.
+          The Daily folder keeps the last copy for each day.</p>
+        <p id="native-backup-folder"></p>
+        <p id="native-backup-state" role="status"></p>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="native-open-folder">Open backup folder</button>
+          <button class="btn btn-secondary" id="native-backup-now">Back up now</button>
+        </div>
+      </div>` : ''}
+
       <div class="card">
         <div class="card-title">Export (Backup)</div>
         <p style="color:var(--text-dim); margin-bottom:16px; font-size:0.88rem;">
@@ -43,7 +56,7 @@
 
       <hr class="section-divider">
 
-      <div class="card">
+      <div class="card" ${window.warehouseDesktop ? 'hidden' : ''}>
         <div class="card-title">🔄 Automatic Backup Folder</div>
         <p style="color:var(--text-dim); margin-bottom:16px; font-size:0.88rem;">
           Enter a folder path on this computer. Once set, GodownMS will automatically save a
@@ -92,7 +105,7 @@
 
       <hr class="section-divider">
 
-      <div class="card">
+      <div class="card" ${window.warehouseDesktop ? 'hidden' : ''}>
         <div class="card-title">Where is my data actually stored?</div>
         <div style="font-size:0.85rem; line-height:1.7; color:var(--text-dim);">
           <p style="margin-bottom:10px;">
@@ -130,6 +143,13 @@
   async function init() {
     const pageEl = document.getElementById('page-' + PAGE);
     pageEl.innerHTML = buildHTML();
+    if (window.warehouseDesktop) {
+      document.getElementById('native-backup-folder').textContent = await window.warehouseDesktop.folder();
+      document.getElementById('native-open-folder').onclick = () =>
+        window.warehouseDesktop.openFolder().catch(error => App.showToast(error.message, 'error'));
+      document.getElementById('native-backup-now').onclick = () => DesktopBackup.flush().catch(() => {});
+      DesktopBackup.renderStatus();
+    }
 
     document.getElementById('data-export').addEventListener('click', exportData);
     document.getElementById('data-import').addEventListener('click', () => {

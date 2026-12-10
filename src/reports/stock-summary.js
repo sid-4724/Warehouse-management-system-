@@ -188,7 +188,7 @@ const StockSummaryReport = (function () {
           <div><strong>Opening Balance:</strong> ${openingBags} bags (${App.formatNumber(openingWeight)} qtl)</div>
         </div>
         <div class="header-actions no-print" style="margin-bottom:12px;">
-          <button class="btn btn-secondary btn-sm" onclick="App.printCurrentPage('Stock Summary Report')">🖨️ Print</button>
+          <button class="btn btn-secondary btn-sm" data-print-report="Stock Summary Report">🖨️ Print</button>
         </div>
         <div class="table-wrapper">
           <table>

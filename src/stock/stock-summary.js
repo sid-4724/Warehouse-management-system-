@@ -13,7 +13,7 @@
         <span class="page-icon">📊</span>
         <h2>Stock Summary</h2>
         <div class="header-actions">
-          <button class="btn btn-secondary btn-sm" onclick="App.printCurrentPage('Stock Summary')">🖨️ Print</button>
+          <button class="btn btn-secondary btn-sm" data-print-report="Stock Summary">🖨️ Print</button>
         </div>
       </div>
 

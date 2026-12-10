@@ -164,7 +164,7 @@
           <div><strong>Rate (₹/Qtl):</strong> ${App.formatNumber(rate)}</div>
         </div>
         <div class="header-actions no-print" style="margin-bottom:12px;">
-          <button class="btn btn-secondary btn-sm" onclick="App.printCurrentPage('Trolley Report')">🖨️ Print</button>
+          <button class="btn btn-secondary btn-sm" data-print-report="Trolley Report">🖨️ Print</button>
         </div>
         <div class="table-wrapper">
           <table>

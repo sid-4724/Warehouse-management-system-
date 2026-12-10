@@ -1,0 +1,37 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const os = require('node:os');
+const Excel = require('exceljs');
+const { writeBackup } = require('./files.cjs');
+
+test('latest and dated backups preserve amounts, edits, and recovery when the workbook cannot be replaced', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'godown-test-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const data = { parties: [{ party_id: 1, name: '=Trading Co' }], commodities: [], godowns: [],
+    warehousing_companies: [], kantas: [], labours: [], counters: [], settings: [], rates: [],
+    inward: [{ gate_pass_no: '001', party_id: 1, no_of_bags: 8, labour_price_per_bag: 2.75 }], outward: [],
+    invoices: [{ number: 'I-01', date: '2026-12-01', party_name: '=Trading Co', total_paise: 2250,
+      items: [{ description: 'Handling', quantity: 3, rate_paise: 750, amount_paise: 2250 }] }] };
+  const day1 = new Date(2026,11,1,16);
+  const day2 = new Date(2026,11,2,9);
+  await writeBackup(dir,data,day1);
+  const wb = new Excel.Workbook();
+  await wb.xlsx.readFile(path.join(dir,'GodownMS.xlsx'));
+  assert.equal(wb.getWorksheet('Inward').getCell('A2').value,'001');
+  assert.equal(wb.getWorksheet('Inward').getCell('C2').value,'=Trading Co');
+  assert.equal(wb.getWorksheet('Inward').getCell('M2').value,22);
+  assert.equal(wb.getWorksheet('Invoices').getCell('D2').value,22.50);
+  assert.equal(wb.getWorksheet('Invoice lines').getCell('G2').value,22.50);
+  data.inward[0].no_of_bags = 9;
+  await fs.rename(path.join(dir,'GodownMS.xlsx'),path.join(dir,'older.xlsx'));
+  await fs.mkdir(path.join(dir,'GodownMS.xlsx'));
+  await assert.rejects(writeBackup(dir,data,day2));
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(dir,'GodownMS.json'),'utf8')),data);
+  await fs.rmdir(path.join(dir,'GodownMS.xlsx'));
+  await writeBackup(dir,data,day2);
+  assert.equal(JSON.parse(await fs.readFile(path.join(dir,'Daily','2026-12-01.json'))).inward[0].no_of_bags,8);
+  await wb.xlsx.readFile(path.join(dir,'GodownMS.xlsx'));
+  assert.equal(wb.getWorksheet('Inward').getCell('M2').value,24.75);
+});

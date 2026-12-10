@@ -4,7 +4,7 @@
    ============================================================ */
 const DB = (function () {
   const DB_NAME = 'GodownMS';
-  const DB_VERSION = 3;
+  const DB_VERSION = 4;
   let db = null;
 
   /* ---------- change notification (used to trigger auto-backup) ----------
@@ -70,6 +70,9 @@ const DB = (function () {
           s.createIndex('godown_id', 'godown_id', { unique: false });
           s.createIndex('date', 'date', { unique: false });
         }
+        if (!d.objectStoreNames.contains('invoices')) {
+          d.createObjectStore('invoices', { keyPath: 'number' });
+        }
         if (!d.objectStoreNames.contains('counters')) {
           d.createObjectStore('counters', { keyPath: 'name' });
         }
@@ -85,7 +88,8 @@ const DB = (function () {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(store, 'readwrite');
       const r  = tx.objectStore(store).add(data);
-      r.onsuccess = () => { notifyChange(store); resolve(r.result); };
+      tx.oncomplete = () => { notifyChange(store); resolve(r.result); };
+      tx.onabort = () => reject(tx.error);
       r.onerror   = () => reject(r.error);
     });
   }
@@ -94,7 +98,8 @@ const DB = (function () {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(store, 'readwrite');
       const r  = tx.objectStore(store).put(data);
-      r.onsuccess = () => { notifyChange(store); resolve(r.result); };
+      tx.oncomplete = () => { notifyChange(store); resolve(r.result); };
+      tx.onabort = () => reject(tx.error);
       r.onerror   = () => reject(r.error);
     });
   }
@@ -121,7 +126,8 @@ const DB = (function () {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(store, 'readwrite');
       const r  = tx.objectStore(store).delete(id);
-      r.onsuccess = () => { notifyChange(store); resolve(); };
+      tx.oncomplete = () => { notifyChange(store); resolve(); };
+      tx.onabort = () => reject(tx.error);
       r.onerror   = () => reject(r.error);
     });
   }
@@ -130,7 +136,8 @@ const DB = (function () {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(store, 'readwrite');
       const r  = tx.objectStore(store).clear();
-      r.onsuccess = () => { notifyChange(store); resolve(); };
+      tx.oncomplete = () => { notifyChange(store); resolve(); };
+      tx.onabort = () => reject(tx.error);
       r.onerror   = () => reject(r.error);
     });
   }
@@ -431,11 +438,11 @@ const DB = (function () {
     const s = await get('settings', 'business_info');
     return s || {
       key: 'business_info',
-      company_name: 'Amit Trading Company',
-      address: '109-B, New Dhan Mandi, Hanumangarh Town - 335513 (Raj.)',
-      phone: '+91-1552-222274',
-      fax: '01552-223674',
-      tin: '08533502446',
+      company_name: 'Warehouse',
+      address: '',
+      phone: '',
+      fax: '',
+      tin: '',
     };
   }
 
@@ -467,25 +474,65 @@ const DB = (function () {
   }
 
   /* ---------- export / import ---------- */
-  async function exportAll() {
-    const stores = ['parties', 'commodities', 'godowns', 'warehousing_companies', 'kantas', 'labours', 'settings', 'rates', 'inward', 'outward', 'counters'];
-    const data = {};
-    for (const s of stores) data[s] = await getAll(s);
-    data._exportDate = new Date().toISOString();
-    return data;
+  const stores = ['parties', 'commodities', 'godowns', 'warehousing_companies', 'kantas',
+    'labours', 'settings', 'rates', 'inward', 'outward', 'counters', 'invoices'];
+
+  function readRequest(request) {
+    return new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
   }
 
-  async function importAll(data) {
+  function exportAll() {
+    const tx = db.transaction(stores, 'readonly');
+    return Promise.all(stores.map(async name =>
+      [name, await readRequest(tx.objectStore(name).getAll())]
+    )).then(entries => ({ ...Object.fromEntries(entries), _exportDate: new Date().toISOString() }));
+  }
+
+  async function importTransaction(data, operation) {
+    if (!data || (!Array.isArray(data.parties) && !Array.isArray(data.inward))) {
+      throw new Error('This file is not a GodownMS backup.');
+    }
+    for (const name of stores) {
+      if (data[name] !== undefined && !Array.isArray(data[name])) throw new Error('Invalid backup table: ' + name);
+    }
+    for (const row of data.invoices || []) {
+      if (typeof row.number !== 'string' || !row.number || !Array.isArray(row.items) ||
+          !row.items.length || row.items.some(item => !item || !Number.isSafeInteger(item.amount_paise))) {
+        throw new Error('Invalid invoice in backup.');
+      }
+    }
+    const tx = db.transaction(stores, 'readwrite');
+    const done = new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error || new Error('Restore cancelled'));
+    });
+    try {
+      await operation(tx);
+      await done;
+    } catch (error) {
+      try { tx.abort(); } catch { /* already aborted */ }
+      await done.catch(() => {});
+      throw error;
+    }
+    notifyChange('import');
+  }
+
+  function importAll(data) {
+    return importTransaction(data, tx => mergeBackup(data, tx));
+  }
+
+  async function mergeBackup(data, tx) {
     // Stores keyed by a meaningful string (not a per-record numeric ID) —
     // safe to overwrite directly, no collision risk since the key IS the
     // identity (e.g. business settings, numbering counters).
     const directMergeStores = ['settings', 'counters'];
     for (const storeName of directMergeStores) {
       if (!data[storeName]) continue;
-      const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
       for (const item of data[storeName]) store.put(item);
-      await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
     }
 
     // Everything else uses an auto-incrementing numeric ID that has no
@@ -546,7 +593,7 @@ const DB = (function () {
       const { key, fks } = schema[storeName];
       const keyFn = naturalKeyFns[storeName];
 
-      const existing = await getAll(storeName);
+      const existing = await readRequest(tx.objectStore(storeName).getAll());
       const usedIds = new Set(existing.map(r => r[key]));
       let nextFreeId = existing.reduce((m, r) => Math.max(m, r[key] || 0), 0) + 1;
 
@@ -618,30 +665,27 @@ const DB = (function () {
         toInsert.push(item);
       }
 
-      const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
       for (const item of toInsert) store.put(item);
-      await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
     }
-    notifyChange('import');
+    const invoices = tx.objectStore('invoices');
+    for (const incoming of data.invoices || []) {
+      const invoice = { ...incoming, party_id: idMaps.parties?.[incoming.party_id] ?? incoming.party_id };
+      const existing = await readRequest(invoices.get(invoice.number));
+      if (existing && JSON.stringify(existing) !== JSON.stringify(invoice))
+        throw new Error('Conflicting invoice number: ' + invoice.number + '. No records were merged.');
+      if (!existing) invoices.add(invoice);
+    }
   }
 
-  /* Full restore — completely replaces local data with the file's content.
-     Unlike importAll() above, this does NOT merge or remap IDs; it wipes
-     each table and repopulates from the file exactly as-is. Only appropriate
-     when the file is a backup of THIS SAME browser's own data (e.g.
-     undoing a mistake), never for combining data from a different device. */
-  async function importAllReplace(data) {
-    const stores = ['parties', 'commodities', 'godowns', 'warehousing_companies', 'kantas', 'labours', 'settings', 'rates', 'inward', 'outward', 'counters'];
-    for (const storeName of stores) {
-      if (!data[storeName]) continue;
-      await clearStore(storeName);
-      const tx    = db.transaction(storeName, 'readwrite');
-      const store = tx.objectStore(storeName);
-      for (const item of data[storeName]) store.put(item);
-      await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
-    }
-    notifyChange('import');
+  function importAllReplace(data) {
+    return importTransaction(data, tx => {
+      for (const name of stores) {
+        const store = tx.objectStore(name);
+        store.clear();
+        for (const item of data[name] || []) store.add(item);
+      }
+    });
   }
 
   /* ---------- public API ---------- */

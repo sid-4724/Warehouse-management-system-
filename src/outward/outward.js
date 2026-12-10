@@ -19,7 +19,7 @@
         <span class="page-icon">📤</span>
         <h2>Stock Outward</h2>
         <div class="header-actions">
-          <button class="btn btn-secondary btn-sm" onclick="App.printCurrentPage('Stock Outward')">🖨️ Print</button>
+          <button class="btn btn-secondary btn-sm" data-print-report="Stock Outward">🖨️ Print</button>
         </div>
       </div>
 
