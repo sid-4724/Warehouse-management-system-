@@ -1,5 +1,5 @@
 const cachePrefix = 'warehouse-ms-shell-' + self.registration.scope + '-';
-const cacheName = cachePrefix + '479d0649be7d0f23';
+const cacheName = cachePrefix + '1dbdbd9d9386ded0';
 const assets = [
   "icons/apple-touch.png",
   "icons/warehouse-192.png",
@@ -37,7 +37,9 @@ const assets = [
   "src/vendor/xlsx.mjs",
   "styles/app.css"
 ];
-const urls = new Set(assets.map(file => new URL(file, self.registration.scope).href));
+// The host redirects index.html to the directory. Cache the final navigation URL.
+const shellURL = self.registration.scope;
+const urls = new Set(assets.map(file => new URL(file === 'index.html' ? './' : file, shellURL).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(
     Array.from(urls, url => new Request(url, { cache: 'reload' })))));
@@ -57,8 +59,8 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate' && (url.pathname === new URL(self.registration.scope).pathname ||
       url.pathname === new URL('index.html', self.registration.scope).pathname)) {
-    event.respondWith(caches.open(cacheName).then(cache => cache.match(new URL('index.html', self.registration.scope).href)));
+    event.respondWith(caches.open(cacheName).then(cache => cache.match(shellURL, { ignoreVary: true })));
   } else if (urls.has(url.href)) {
-    event.respondWith(caches.open(cacheName).then(async cache => await cache.match(request) || fetch(request)));
+    event.respondWith(caches.open(cacheName).then(async cache => await cache.match(request, { ignoreVary: true }) || fetch(request)));
   }
 });
