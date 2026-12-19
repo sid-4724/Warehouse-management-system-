@@ -71,6 +71,8 @@ const BrowserBackup = (() => {
     const json = JSON.stringify(data);
     await writeFile(target, 'Warehouse MS.json', json);
     await writeFile(daily, day + '.json', json);
+    const complete = await target.getDirectoryHandle('Complete Backup', { create: true });
+    await writeFile(complete, day + '.json', json);
     const excel = await workbook(data);
     await writeFile(target, 'Warehouse MS.xlsx', excel);
     await writeFile(daily, day + '.xlsx', excel);

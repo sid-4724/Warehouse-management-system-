@@ -18,6 +18,7 @@ test('latest and dated backups preserve amounts, edits, and recovery when the wo
   const day1 = new Date(2026,11,1,16);
   const day2 = new Date(2026,11,2,9);
   await writeBackup(dir,data,day1);
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(dir,'Complete Backup','2026-12-01.json'))), data);
   const wb = new Excel.Workbook();
   await wb.xlsx.readFile(path.join(dir,'GodownMS.xlsx'));
   assert.equal(wb.getWorksheet('Inward').autoFilter, 'A1:S1');

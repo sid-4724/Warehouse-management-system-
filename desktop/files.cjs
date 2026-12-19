@@ -30,6 +30,9 @@ async function writeBackup(folder, data, now = new Date()) {
   const json = JSON.stringify(data);
   await atomicWrite(path.join(folder, 'GodownMS.json'), json);
   await atomicWrite(path.join(daily, day + '.json'), json);
+  const complete = path.join(folder, 'Complete Backup');
+  await ensureBackupDirectory(complete);
+  await atomicWrite(path.join(complete, day + '.json'), json);
   const bytes = await makeWorkbook(data, writeExcel).toBuffer();
   await atomicWrite(path.join(daily, day + '.xlsx'), bytes);
   await atomicWrite(path.join(folder, 'GodownMS.xlsx'), bytes);

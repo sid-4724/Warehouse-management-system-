@@ -538,14 +538,13 @@ const DB = (function () {
   }
 
   async function mergeBackup(data, tx) {
-    // Stores keyed by a meaningful string (not a per-record numeric ID) —
-    // safe to overwrite directly, no collision risk since the key IS the
-    // identity (e.g. business settings, numbering counters).
-    const directMergeStores = ['settings', 'counters'];
-    for (const storeName of directMergeStores) {
-      if (!data[storeName]) continue;
-      const store = tx.objectStore(storeName);
-      for (const item of data[storeName]) store.put(item);
+    // Preserve this installation's settings and never reuse issued numbers.
+    for (const name of ['settings', 'counters']) {
+      const store = tx.objectStore(name);
+      for (const item of data[name] || []) {
+        const local = await readRequest(store.get(item[store.keyPath]));
+        if (!local || (name === 'counters' && item.value > local.value)) store.put(item);
+      }
     }
 
     // Everything else uses an auto-incrementing numeric ID that has no
@@ -596,7 +595,7 @@ const DB = (function () {
       godowns:                { key: 'godown_id', fks: { company_id: 'warehousing_companies' } },
       rates:                  { key: 'rate_id', fks: { commodity_id: 'commodities' } },
       inward:                 { key: 'inward_id', fks: { party_id: 'parties', commodity_id: 'commodities', godown_id: 'godowns', company_id: 'warehousing_companies', kanta_id: 'kantas' } },
-      outward:                { key: 'outward_id', fks: { party_id: 'parties', commodity_id: 'commodities', godown_id: 'godowns', company_id: 'warehousing_companies', kanta_id: 'kantas' } },
+      outward:                { key: 'outward_id', fks: { inward_id: 'inward', party_id: 'parties', commodity_id: 'commodities', godown_id: 'godowns', company_id: 'warehousing_companies', kanta_id: 'kantas' } },
     };
 
     const idMaps = {}; // storeName -> { oldId -> newId } for every remapped record
@@ -613,14 +612,27 @@ const DB = (function () {
       // Lookup of existing local records by their "natural" content key, so
       // an incoming record that matches one can be recognised as the same
       // real-world record rather than inserted as a duplicate.
-      const existingByKey = {};
+      // Match transactions one for one, including identical movements with separate IDs.
+      const movementIds = new Map();
+      function signature(row) {
+        return JSON.stringify(Object.keys(row).filter(field => field !== key).sort()
+          .map(field => [field, row[field]]));
+      }
+      if (!keyFn) {
+        for (const row of existing) {
+          const fingerprint = signature(row);
+          if (!movementIds.has(fingerprint)) movementIds.set(fingerprint, []);
+          movementIds.get(fingerprint).push(row[key]);
+        }
+      }
+      const existingByKey = Object.create(null);
       if (keyFn) {
         existing.forEach(r => {
           const k = keyFn(r);
           if (k && !(k in existingByKey)) existingByKey[k] = r[key];
         });
       }
-      const importedByKey = {}; // catches duplicates within the import file itself
+      const importedByKey = Object.create(null); // catches duplicates within the import file itself
 
       idMaps[storeName] = {};
       const toInsert = [];
@@ -638,6 +650,15 @@ const DB = (function () {
         }
 
         const originalId = item[key];
+        if (!keyFn) {
+          const matches = movementIds.get(signature(item));
+          if (matches?.length) {
+            const position = matches.indexOf(originalId);
+            const [localId] = matches.splice(position < 0 ? 0 : position, 1);
+            if (originalId != null) idMaps[storeName][originalId] = localId;
+            continue;
+          }
+        }
 
         if (keyFn) {
           const k = keyFn(item);
@@ -705,6 +726,11 @@ const DB = (function () {
   }
 
   function importAllReplace(data) {
+    for (const name of stores) {
+      if (!['invoices', 'rent_records'].includes(name) && !Array.isArray(data?.[name])) {
+        throw new Error('Incomplete backup. Missing ' + name + '. Use Merge for partial files.');
+      }
+    }
     return importTransaction(data, tx => {
       for (const name of stores) {
         const store = tx.objectStore(name);
