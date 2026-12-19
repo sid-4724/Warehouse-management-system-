@@ -15,7 +15,7 @@
       <div class="card">
         <div class="card-title">Automatic Excel &amp; backup files</div>
         <p>Each saved change updates GodownMS.xlsx and a full JSON recovery file on this computer.
-          The Daily folder keeps the last copy for each day.</p>
+          Complete Backup contains dated JSON files for restoring the full register. Daily includes the Excel copies.</p>
         <p id="native-backup-folder"></p>
         <p id="native-backup-state" role="status"></p>
         <div class="btn-group">
@@ -25,7 +25,7 @@
       </div>` : `
       <div class="card">
         <div class="card-title">Excel and folder backups</div>
-        <p>The selected folder gets a Warehouse MS Backups subfolder for the current workbook, recovery file, and daily copies.</p>
+        <p>Choose a folder, then open Warehouse MS Backups → Complete Backup for dated JSON recovery files.</p>
         <div class="btn-group">
           <button class="btn btn-primary" id="web-folder" hidden>Choose backup folder</button>
           <button class="btn btn-secondary" id="web-excel">Download Excel</button>
@@ -48,7 +48,7 @@
       <div class="card">
         <div class="card-title">Import (Restore)</div>
         <p style="color:var(--text-dim); margin-bottom:8px; font-size:0.88rem;">
-          Restore data from a previously exported JSON file.
+          Select a .json file from Complete Backup or a downloaded JSON backup. Excel workbooks are for viewing only.
         </p>
         <label style="display:flex; align-items:flex-start; gap:8px; margin-bottom:14px; font-size:0.85rem; cursor:pointer;">
           <input type="checkbox" id="data-import-replace" style="margin-top:3px;">
@@ -258,7 +258,7 @@
     const fullRestore = document.getElementById('data-import-replace').checked;
 
     const confirmMsg = fullRestore
-      ? 'FULL RESTORE: this will DELETE everything currently here and replace it with the file. Only do this if the file is a backup of THIS SAME browser. Are you sure?'
+      ? 'FULL RESTORE: this will DELETE everything currently here and replace it with the file. Use a complete JSON backup and export your current register first. Are you sure?'
       : 'This will merge the file into your existing data. Nothing already here will be deleted or overwritten — proceed?';
 
     const ok = await App.confirm(confirmMsg);
@@ -269,7 +269,7 @@
 
     try {
       const text = await file.text();
-      const data = JSON.parse(text);
+      const data = JSON.parse(text.replace(/^\uFEFF/, ''));
 
       if (!data.parties && !data.inward) {
         App.showToast('Invalid backup file format', 'error');
@@ -282,11 +282,14 @@
         await DB.importAll(data);
       }
 
+      if (window.warehouseDesktop) await DesktopBackup.flush().catch(() => {});
+      document.getElementById('data-import-replace').checked = false;
       document.getElementById('data-import-info').textContent =
         `✓ Data ${fullRestore ? 'restored' : 'merged'} from ${file.name} at ${new Date().toLocaleTimeString()}`;
       App.showToast(`Data ${fullRestore ? 'restored' : 'merged'} successfully! Refresh pages to see updated data.`, 'success');
       await showInfo();
     } catch (err) {
+      document.getElementById('data-import-info').textContent = 'Import failed. ' + err.message;
       App.showToast('Import failed: ' + err.message, 'error');
     }
 
