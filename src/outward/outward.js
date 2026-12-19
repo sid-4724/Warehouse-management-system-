@@ -1,13 +1,12 @@
 /* ============================================================
    Stock Outward Page
-   No lot-level tracking — stock is checked against total
-   remaining for the selected Party + Commodity.
+   Balance is calculated separately for each location and commodity.
    ============================================================ */
 (function () {
   const PAGE = 'outward';
   let partyAC = null;
   let selectedParty = null;
-  let selectedCommodity = null;
+  let stock, historyFilters;
 
   function godownLabel(g) {
     return g.chamber_no ? `${g.godown_name} – Ch.${g.chamber_no}` : g.godown_name;
@@ -119,9 +118,9 @@
             <input type="date" id="out-filter-date-to">
           </div>
           <div class="form-group">
-            <label>Godown</label>
-            <select id="out-filter-godown">
-              <option value="">All Godowns</option>
+            <label>Party</label>
+            <select id="out-filter-party">
+              <option value="">All Parties</option>
             </select>
           </div>
           <div class="form-group">
@@ -131,10 +130,14 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Party</label>
-            <select id="out-filter-party">
-              <option value="">All Parties</option>
+            <label>Godown</label>
+            <select id="out-filter-godown">
+              <option value="">All Godowns</option>
             </select>
+          </div>
+          <div class="form-group">
+            <label>Commodity / Variety</label>
+            <select id="out-filter-commodity"></select>
           </div>
           <div class="form-group" style="justify-content:flex-end;">
             <label>&nbsp;</label>
@@ -172,28 +175,95 @@
     `;
   }
 
-  async function populateGodowns(companyId, selectedId) {
-    const sel = document.getElementById('out-godown');
-    if (!companyId) {
-      sel.innerHTML = '<option value="">— first select company —</option>';
-      sel.disabled = true;
-      return;
+  async function balances(excludeId) {
+    const [inward, outward] = await Promise.all(['inward', 'outward'].map(name => DB.getAll(name)));
+    const totals = new Map();
+    function apply(entry, sign) {
+      const { party_id, company_id, godown_id, commodity_id } = entry;
+      if (!party_id || !company_id || !godown_id || !commodity_id) return;
+      const key = [party_id, company_id, godown_id, commodity_id].join('/');
+      const row = totals.get(key) || { party_id, company_id, godown_id, commodity_id, bags: 0, weight: 0 };
+      row.bags += sign * Number(entry.no_of_bags || 0);
+      row.weight += sign * Number(entry.kanta_weight ?? entry.weight ?? 0);
+      totals.set(key, row);
     }
-    const godowns = await DB.getGodownsForCompany(companyId);
-    if (godowns.length === 0) {
-      sel.innerHTML = '<option value="">— no godowns for this company —</option>';
-      sel.disabled = true;
-      return;
-    }
-    sel.innerHTML = '<option value="">— select godown —</option>';
-    godowns.forEach(g => {
-      const opt = document.createElement('option');
-      opt.value = g.godown_id;
-      opt.textContent = godownLabel(g);
-      if (selectedId && g.godown_id === selectedId) opt.selected = true;
-      sel.appendChild(opt);
+    inward.forEach(row => apply(row, 1));
+    outward.forEach(row => {
+      if (excludeId == null || row.outward_id !== excludeId) apply(row, -1);
     });
-    sel.disabled = false;
+    return [...totals.values()].filter(row => row.bags > 0);
+  }
+
+  // History uses recorded releases, including locations that have since emptied.
+  function cascade(prefix, getParty, original = null) {
+    const history = prefix === 'out-filter-';
+    const fields = ['company', 'godown', 'commodity'];
+    const controls = fields.map(name => document.getElementById(prefix + name));
+    const labels = [c => c.company_name, godownLabel, commodityLabelFull];
+    const hint = document.getElementById(prefix + 'remaining-hint');
+    let rows = [], lists = [[], [], []], generation = 0;
+
+    function render(keep = 3, initial = null) {
+      const party = Number(getParty());
+      let matches = rows.filter(row => row.party_id === party);
+      let ready = !!party;
+      controls.forEach((control, i) => {
+        const key = fields[i] + '_id';
+        const value = initial ? initial[key] : control.value;
+        const ids = new Set(matches.map(row => row[key]));
+        const options = lists[i].filter(item => ids.has(item[key]))
+          .map(item => new Option(labels[i](item), item[key]));
+        const prompt = !ready ? 'Select ' + (fields[i - 1] || 'party') + ' first'
+          : !options.length ? (history ? 'No releases' : 'No stock available')
+          : (history ? 'All' : 'Select') + ' ' + fields[i] + (history ? ' options' : '');
+        control.replaceChildren(new Option(prompt, ''), ...options);
+        control.disabled = !ready || !options.length;
+        if (i < keep && ids.has(Number(value))) control.value = value;
+        ready = ready && !!control.value;
+        matches = matches.filter(row => row[key] === Number(control.value));
+      });
+      const row = matches[0];
+      if (hint) hint.textContent = row ? `Available: ${row.bags} bags (${App.formatNumber(row.weight)} Qtl)` : '';
+    }
+
+    controls.forEach((control, i) => {
+      control.onchange = () => {
+        render(i + 1);
+        if (history) refreshTable();
+      };
+    });
+    render(0);
+    return {
+      reset: () => render(0),
+      async reload() {
+        const request = ++generation;
+        const [entries, ...masters] = await Promise.all([
+          history ? DB.getAll('outward') : balances(original?.outward_id),
+          DB.getAll('warehousing_companies'), DB.getAll('godowns'), DB.getAll('commodities')
+        ]);
+        if (request !== generation) return;
+        rows = entries;
+        lists = masters;
+        render(3, original);
+      }
+    };
+  }
+
+  async function checkStock(entry, original) {
+    const rows = await balances(original?.outward_id);
+    const remaining = rows.find(row => row.party_id === entry.party_id &&
+      row.company_id === entry.company_id && row.godown_id === entry.godown_id &&
+      row.commodity_id === entry.commodity_id);
+    if (!remaining || entry.no_of_bags > remaining.bags) {
+      App.showToast(`Only ${remaining?.bags || 0} bags available at this godown`, 'error');
+      return false;
+    }
+    return true;
+  }
+
+  async function refreshStock() {
+    await Promise.all([stock.reload(), historyFilters.reload()]);
+    await refreshTable();
   }
 
   function recalcAvg() {
@@ -212,7 +282,9 @@
     partyAC = PartyAutocomplete.create(partyWrapper, onPartySelected);
 
     // Populate static dropdowns
-    await App.populateSelect(document.getElementById('out-company'), 'warehousing_companies', 'company_id', 'company_name');
+    stock = cascade('out-', () => selectedParty?.party_id);
+    document.getElementById('out-party').addEventListener('input', () => onPartySelected(null));
+    await stock.reload();
     await App.populateSelect(document.getElementById('out-kanta'), 'kantas', 'kanta_id', 'kanta_name');
     await App.populateSelect(document.getElementById('out-labour'), 'labours', 'labour_name', 'labour_name');
 
@@ -222,14 +294,7 @@
       this.dataset.userEdited = 'true';
     });
 
-    // Company change -> load its godowns
-    document.getElementById('out-company').addEventListener('change', function () {
-      const companyId = parseInt(this.value) || null;
-      populateGodowns(companyId);
-    });
 
-    // Commodity change -> show remaining stock hint
-    document.getElementById('out-commodity').addEventListener('change', onCommodityChanged);
 
     ['out-weight', 'out-kanta-weight', 'out-bags'].forEach(id => {
       document.getElementById(id).addEventListener('input', recalcAvg);
@@ -240,8 +305,14 @@
     document.getElementById('out-reset').addEventListener('click', resetForm);
 
     // Filters
+    const partyFilter = document.getElementById('out-filter-party');
+    historyFilters = cascade('out-filter-', () => partyFilter.value);
+    partyFilter.onchange = () => {
+      historyFilters.reset();
+      refreshTable();
+    };
     await loadFilterOptions();
-    ['out-filter-date-from', 'out-filter-date-to', 'out-filter-godown', 'out-filter-company', 'out-filter-party'].forEach(id => {
+    ['out-filter-date-from', 'out-filter-date-to'].forEach(id => {
       document.getElementById(id).addEventListener('change', refreshTable);
     });
     document.getElementById('out-filter-clear').addEventListener('click', () => {
@@ -250,36 +321,13 @@
       document.getElementById('out-filter-godown').value = '';
       document.getElementById('out-filter-company').value = '';
       document.getElementById('out-filter-party').value = '';
+      historyFilters.reset();
       refreshTable();
     });
   }
 
   async function loadFilterOptions() {
-    const godowns   = await DB.getAll('godowns');
-    const companies = await DB.getAll('warehousing_companies');
-    const parties   = await DB.getAll('parties');
-
-    const gSel = document.getElementById('out-filter-godown');
-    const keepG = gSel.value;
-    gSel.innerHTML = '<option value="">All Godowns</option>';
-    godowns.forEach(g => {
-      const opt = document.createElement('option');
-      opt.value = g.godown_id;
-      opt.textContent = godownLabel(g);
-      gSel.appendChild(opt);
-    });
-    gSel.value = keepG;
-
-    const cSel = document.getElementById('out-filter-company');
-    const keepC = cSel.value;
-    cSel.innerHTML = '<option value="">All Companies</option>';
-    companies.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c.company_id;
-      opt.textContent = c.company_name;
-      cSel.appendChild(opt);
-    });
-    cSel.value = keepC;
+    const parties = await DB.getAll('parties');
 
     const pSel = document.getElementById('out-filter-party');
     const keepP = pSel.value;
@@ -291,10 +339,11 @@
       pSel.appendChild(opt);
     });
     pSel.value = keepP;
+    await historyFilters.reload();
   }
 
   async function show() {
-    await App.populateSelect(document.getElementById('out-company'), 'warehousing_companies', 'company_id', 'company_name');
+    await stock.reload();
     await App.populateSelect(document.getElementById('out-kanta'), 'kantas', 'kanta_id', 'kanta_name');
     await App.populateSelect(document.getElementById('out-labour'), 'labours', 'labour_name', 'labour_name');
     // Recompute the suggested next number every visit — only touch it if the
@@ -308,32 +357,9 @@
     await refreshTable();
   }
 
-  async function onPartySelected(party) {
+  function onPartySelected(party) {
     selectedParty = party;
-    selectedCommodity = null;
-
-    // Load commodities this party has in stock
-    const commodities = await DB.getDistinctCommoditiesForParty(party.party_id);
-    const sel = document.getElementById('out-commodity');
-    sel.innerHTML = '<option value="">— select commodity —</option>';
-    commodities.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c.commodity_id;
-      opt.textContent = c.variety ? `${c.commodity_name} / ${c.variety}` : c.commodity_name;
-      sel.appendChild(opt);
-    });
-    sel.disabled = false;
-    document.getElementById('out-remaining-hint').textContent = '';
-  }
-
-  async function onCommodityChanged() {
-    const commodityId = parseInt(document.getElementById('out-commodity').value);
-    const hint = document.getElementById('out-remaining-hint');
-    if (!commodityId || !selectedParty) { hint.textContent = ''; return; }
-
-    selectedCommodity = commodityId;
-    const remaining = await DB.getRemainingForPartyCommodity(selectedParty.party_id, commodityId);
-    hint.textContent = `Available: ${remaining.bags} bags (${App.formatNumber(remaining.weight)} Qtl)`;
+    stock.reset();
   }
 
   async function save() {
@@ -358,12 +384,6 @@
     if (!labourPrice.reportValidity()) return;
     const pricePerBag = labourPrice.value === '' ? null : labourPrice.valueAsNumber;
 
-    // Excess releases are allowed (e.g. adjustments, weighment differences) —
-    // this is informational only and never blocks saving.
-    const remaining = await DB.getRemainingForPartyCommodity(selectedParty.party_id, commodityId);
-    if (bags > remaining.bags) {
-      App.showToast(`Note: releasing ${bags} bags exceeds the ${remaining.bags} currently on record for this party/commodity`, 'warning');
-    }
 
     const outwardNo = document.getElementById('out-number').value.trim();
     if (!outwardNo) { App.showToast('Please enter Outward No.', 'error'); return; }
@@ -389,30 +409,27 @@
       remarks:      document.getElementById('out-remarks').value.trim(),
     };
 
+    if (!await checkStock(entry)) return;
     await DB.add('outward', entry);
     App.showToast(`Outward ${outwardNo} saved — ${bags} bags released`);
     await resetForm();
-    await refreshTable();
+    await refreshStock();
   }
 
   async function resetForm() {
     partyAC.clear();
-    selectedParty = null;
-    selectedCommodity = null;
+    onPartySelected(null);
     const numberField = document.getElementById('out-number');
     numberField.value = String(await DB.peekNextSequentialNumber('outward', 'outward_no'));
     delete numberField.dataset.userEdited;
     document.getElementById('out-date').value = App.today();
-    document.getElementById('out-commodity').innerHTML = '<option value="">— first select party —</option>';
-    document.getElementById('out-commodity').disabled = true;
-    document.getElementById('out-remaining-hint').textContent = '';
+
     document.getElementById('out-bags').value = '';
     document.getElementById('out-weight').value = '';
     document.getElementById('out-kanta-weight').value = '';
     document.getElementById('out-kanta-charges').value = '0';
     document.getElementById('out-avg').value = '';
-    document.getElementById('out-company').value = '';
-    populateGodowns(null);
+
     document.getElementById('out-kanta').value = '';
     document.getElementById('out-vehicle').value = '';
     document.getElementById('out-labour').value = '';
@@ -443,13 +460,14 @@
     const filterGodown  = parseInt(document.getElementById('out-filter-godown').value) || null;
     const filterCompany = parseInt(document.getElementById('out-filter-company').value) || null;
     const filterParty   = parseInt(document.getElementById('out-filter-party').value) || null;
-
+    const commodity = Number(document.getElementById('out-filter-commodity').value);
     const filtered = outwards.filter(o => {
       if (dateFrom && (o.date || '') < dateFrom) return false;
       if (dateTo && (o.date || '') > dateTo) return false;
       if (filterGodown && o.godown_id !== filterGodown) return false;
       if (filterCompany && o.company_id !== filterCompany) return false;
       if (filterParty && o.party_id !== filterParty) return false;
+      if (commodity && o.commodity_id !== commodity) return false;
       return true;
     });
 
@@ -561,30 +579,6 @@
   }
 
   /* ---------- Edit modal ---------- */
-  async function populateEditGodowns(companyId, selectedId) {
-    const sel = document.getElementById('edit-out-godown');
-    if (!sel) return;
-    if (!companyId) {
-      sel.innerHTML = '<option value="">— first select company —</option>';
-      sel.disabled = true;
-      return;
-    }
-    const godowns = await DB.getGodownsForCompany(companyId);
-    if (godowns.length === 0) {
-      sel.innerHTML = '<option value="">— no godowns for this company —</option>';
-      sel.disabled = true;
-      return;
-    }
-    sel.innerHTML = '<option value="">— select godown —</option>';
-    godowns.forEach(g => {
-      const opt = document.createElement('option');
-      opt.value = g.godown_id;
-      opt.textContent = godownLabel(g);
-      if (selectedId && g.godown_id === selectedId) opt.selected = true;
-      sel.appendChild(opt);
-    });
-    sel.disabled = false;
-  }
 
   function commodityLabelFull(c) {
     return c.variety ? `${c.commodity_name} / ${c.variety}` : c.commodity_name;
@@ -612,12 +606,6 @@
           <select id="edit-out-party"></select>
         </div>
         <div class="form-group">
-          <label>Commodity / Variety</label>
-          <select id="edit-out-commodity"></select>
-        </div>
-      </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
-        <div class="form-group">
           <label>Warehousing Company</label>
           <select id="edit-out-company"></select>
         </div>
@@ -625,6 +613,11 @@
           <label>Godown / Chamber</label>
           <select id="edit-out-godown"></select>
         </div>
+        <div class="form-group">
+          <label>Commodity / Variety</label>
+          <select id="edit-out-commodity"></select>
+        </div>
+        <span id="edit-out-remaining-hint"></span>
         <div class="form-group">
           <label>Bags to Release</label>
           <input type="number" id="edit-out-bags" min="1" value="${entry.no_of_bags || ''}">
@@ -680,18 +673,19 @@
     App.showModal(html);
 
     await App.populateSelect(document.getElementById('edit-out-party'), 'parties', 'party_id', 'name');
-    await App.populateSelect(document.getElementById('edit-out-commodity'), 'commodities', 'commodity_id', commodityLabelFull);
-    await App.populateSelect(document.getElementById('edit-out-company'), 'warehousing_companies', 'company_id', 'company_name');
+
     await App.populateSelect(document.getElementById('edit-out-kanta'), 'kantas', 'kanta_id', 'kanta_name');
     await App.populateSelect(document.getElementById('edit-out-labour'), 'labours', 'labour_name', 'labour_name');
 
     document.getElementById('edit-out-party').value = entry.party_id;
-    document.getElementById('edit-out-commodity').value = entry.commodity_id;
-    document.getElementById('edit-out-company').value = entry.company_id || '';
+
     document.getElementById('edit-out-kanta').value = entry.kanta_id || '';
     document.getElementById('edit-out-labour').value = entry.labour_name || '';
 
-    await populateEditGodowns(entry.company_id, entry.godown_id);
+    const party = document.getElementById('edit-out-party');
+    const edit = cascade('edit-out-', () => party.value, entry);
+    party.onchange = edit.reset;
+    await edit.reload();
 
     function recalcEdit() {
       const kantaWeight = parseFloat(document.getElementById('edit-out-kanta-weight').value) || 0;
@@ -704,9 +698,7 @@
       document.getElementById(id).addEventListener('input', recalcEdit);
     });
 
-    document.getElementById('edit-out-company').addEventListener('change', function () {
-      populateEditGodowns(parseInt(this.value) || null);
-    });
+
 
     document.getElementById('edit-out-close').onclick = App.hideModal;
     document.getElementById('edit-out-cancel').onclick = App.hideModal;
@@ -736,15 +728,6 @@
     if (!labourPrice.reportValidity()) return;
     const pricePerBag = labourPrice.value === '' ? null : labourPrice.valueAsNumber;
 
-    // Excess releases are allowed — informational only, never blocks saving.
-    const remaining = await DB.getRemainingForPartyCommodity(partyId, commodityId);
-    let adjustedRemaining = remaining.bags;
-    if (originalEntry.party_id === partyId && originalEntry.commodity_id === commodityId) {
-      adjustedRemaining += originalEntry.no_of_bags;
-    }
-    if (bags > adjustedRemaining) {
-      App.showToast(`Note: ${bags} bags exceeds the ${adjustedRemaining} currently on record for this party/commodity`, 'warning');
-    }
 
     const avg = bags > 0 ? kantaWeight / bags : 0;
 
@@ -768,10 +751,11 @@
       remarks:      document.getElementById('edit-out-remarks').value.trim(),
     };
 
+    if (!await checkStock(updated, originalEntry)) return;
     await DB.put('outward', updated);
     App.hideModal();
     App.showToast('Outward entry updated');
-    await refreshTable();
+    await refreshStock();
   }
 
   async function deleteEntry(entry) {
@@ -780,7 +764,7 @@
 
     await DB.delete('outward', entry.outward_id);
     App.showToast('Outward entry deleted');
-    await refreshTable();
+    await refreshStock();
   }
 
   App.registerPage(PAGE, { init, show });
