@@ -17,24 +17,7 @@ async function protect(folder) {
     }
   }
   await rejectLinks(folder);
-  const script = `$ErrorActionPreference='Stop'
-    $items=@(Get-Item -LiteralPath $env:WAREHOUSE_ACL_FOLDER)+@(Get-ChildItem -LiteralPath $env:WAREHOUSE_ACL_FOLDER -Recurse -Force)
-    foreach($item in $items) {
-      if($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Linked backup path rejected'}
-      $acl=Get-Acl -LiteralPath $item.FullName
-      $acl.SetAccessRuleProtection($true,$false)
-      foreach($rule in @($acl.Access)) {$acl.RemoveAccessRuleSpecific($rule)}
-      foreach($identity in @($env:WAREHOUSE_ACL_SID,'S-1-5-18')) {
-        $sid=New-Object Security.Principal.SecurityIdentifier($identity)
-        if($item.PSIsContainer) {$rule=New-Object Security.AccessControl.FileSystemAccessRule($sid,'FullControl','ContainerInherit,ObjectInherit','None','Allow')}
-        else {$rule=New-Object Security.AccessControl.FileSystemAccessRule($sid,'FullControl','Allow')}
-        $acl.AddAccessRule($rule)
-      }
-      Set-Acl -LiteralPath $item.FullName -AclObject $acl
-    }`;
-  await run(path.join(system,'WindowsPowerShell','v1.0','powershell.exe'),
-    ['-NoProfile','-NonInteractive','-Command',script],
-    {windowsHide:true,env:{...process.env,WAREHOUSE_ACL_FOLDER:folder,WAREHOUSE_ACL_SID:sid[0]}});
+  await run(path.join(system,'icacls.exe'), [folder,'/inheritance:r','/grant:r',`*${sid[0]}:(OI)(CI)F`,'*S-1-5-18:(OI)(CI)F','/T','/Q'], {windowsHide:true});
   await run(path.join(system,'icacls.exe'), [folder,'/verify','/T','/Q'], {windowsHide:true});
 }
 module.exports = {protect};

@@ -12,7 +12,7 @@ The original audit reported build/test dependencies including tar, unzipper, glo
 
 ## Local files
 
-Excel and JSON backups are plaintext. Windows startup applies Windows ACLs to the backup tree for the current user and SYSTEM, removing previous inherited and explicit grants. It rejects linked paths before changing permissions and verifies the resulting ACL structure with icacls. This intentionally removes shared-folder access to the app's backup tree. Windows administrators can take ownership. Documents may be synchronized by OneDrive or backed up elsewhere. Those copies have their own access policies. The Linux workspace cannot verify Windows ACL enforcement or SmartScreen behavior.
+Excel and JSON backups are plaintext. Windows startup removes inherited grants and grants the current user and SYSTEM access using icacls. It rejects linked paths before changing permissions. Existing explicit grants can remain, so review the result with `icacls "$env:USERPROFILE\Documents\GodownMS"` and remove unwanted grants manually after checking local sharing requirements. Windows administrators can take ownership. Documents may be synchronized by OneDrive or backed up elsewhere. Those copies have their own access policies. The Linux workspace cannot verify Windows ACL enforcement or SmartScreen behavior.
 
 ## Optional encrypted recovery proposal
 
