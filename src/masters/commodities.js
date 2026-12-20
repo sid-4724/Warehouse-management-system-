@@ -1,7 +1,7 @@
 (function () {
   var commoditiesPage = {
     async init() {
-      document.getElementById('page-master-commodities').innerHTML = `
+      SafeHTML.set(document.getElementById('page-master-commodities'), `
         <div class="page-header">
           <span class="page-icon">🌾</span>
           <h2>Commodities</h2>
@@ -34,7 +34,7 @@
           <div class="card-title">All Commodities</div>
           <div id="mc-list"></div>
         </div>
-      `;
+      `);
       document.getElementById('mc-add').addEventListener('click', async function () {
         var name = document.getElementById('mc-name').value.trim();
         if (!name) { App.showToast('Name required', 'error'); return; }
@@ -53,21 +53,21 @@
       var items = await DB.getAll('commodities');
       var el = document.getElementById('mc-list');
       if (items.length === 0) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-icon">🌾</div><p>No commodities yet</p></div>';
+        SafeHTML.set(el, '<div class="empty-state"><div class="empty-icon">🌾</div><p>No commodities yet</p></div>');
         return;
       }
-      el.innerHTML = items.map(function (c) { return `
+      SafeHTML.set(el, items.map(function (c) { return `
         <div class="master-list-item">
           <div class="item-info">
-            <div class="item-name">${c.commodity_name}${c.variety ? ' / ' + c.variety : ''}</div>
-            <div class="item-detail">Unit: ${c.unit || 'bag'}</div>
+            <div class="item-name">${SafeHTML.text(c.commodity_name)}${SafeHTML.text(c.variety ? ' / ' + c.variety : '')}</div>
+            <div class="item-detail">Unit: ${SafeHTML.text(c.unit || 'bag')}</div>
           </div>
           <div class="item-actions no-print">
-            <button class="btn btn-sm btn-secondary edit-comm" data-id="${c.commodity_id}">✏️</button>
-            <button class="btn btn-sm btn-danger del-comm" data-id="${c.commodity_id}">🗑️</button>
+            <button class="btn btn-sm btn-secondary edit-comm" data-id="${SafeHTML.text(c.commodity_id)}">✏️</button>
+            <button class="btn btn-sm btn-danger del-comm" data-id="${SafeHTML.text(c.commodity_id)}">🗑️</button>
           </div>
         </div>
-      `; }).join('');
+      `; }).join(''));
       el.querySelectorAll('.del-comm').forEach(function (btn) {
         btn.addEventListener('click', async function () {
           var ok = await App.confirm('Delete this commodity?');
@@ -90,11 +90,11 @@
             <div class="form-grid" style="grid-template-columns:2fr 2fr 1fr;">
               <div class="form-group">
                 <label>Commodity Name *</label>
-                <input type="text" id="ec-name" value="${item.commodity_name}">
+                <input type="text" id="ec-name" value="${SafeHTML.text(item.commodity_name)}">
               </div>
               <div class="form-group">
                 <label>Variety</label>
-                <input type="text" id="ec-variety" value="${item.variety || ''}">
+                <input type="text" id="ec-variety" value="${SafeHTML.text(item.variety || '')}">
               </div>
               <div class="form-group">
                 <label>Unit</label>

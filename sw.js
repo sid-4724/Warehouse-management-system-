@@ -1,5 +1,5 @@
 const cachePrefix = 'warehouse-ms-shell-' + self.registration.scope + '-';
-const cacheName = cachePrefix + 'c1eb08c5b863e6eb';
+const cacheName = cachePrefix + '8c9671ce72e1d66c';
 const assets = [
   "icons/apple-touch.png",
   "icons/warehouse-192.png",
@@ -9,9 +9,12 @@ const assets = [
   "src/components/party-autocomplete.js",
   "src/core/app.js",
   "src/core/database.js",
+  "src/core/safe-html.js",
+  "src/core/security.js",
   "src/data/backup.js",
   "src/data/browser-backup.js",
   "src/data/desktop-backup.js",
+  "src/data/snapshot-schema.js",
   "src/data/workbook.js",
   "src/install/downloads.js",
   "src/inward/inward.js",
@@ -35,6 +38,7 @@ const assets = [
   "src/reports/stock-summary.js",
   "src/reports/trolley.js",
   "src/stock/stock-summary.js",
+  "src/vendor/purify.js",
   "src/vendor/xlsx.mjs",
   "styles/app.css"
 ];

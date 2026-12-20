@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
 async function run() {
+  await fs.copyFile('node_modules/dompurify/dist/purify.min.js', 'src/vendor/purify.js');
   await build({ stdin: { contents: "export { default } from 'write-excel-file/universal-single-thread';", resolveDir: process.cwd() },
     bundle: true, minify: true, format: 'esm', platform: 'browser', legalComments: 'eof', outfile: 'src/vendor/xlsx.mjs' });
   const files = ['index.html', 'manifest.webmanifest'];

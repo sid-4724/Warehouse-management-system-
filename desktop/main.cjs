@@ -3,6 +3,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { writeBackup, ensureBackupDirectory } = require('./files.cjs');
+const SnapshotSchema = require('../src/data/snapshot-schema.js');
+const {protect} = require('./permissions.cjs');
 
 const home = 'warehouse://app/index.html';
 protocol.registerSchemesAsPrivileged([{ scheme: 'warehouse', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -10,6 +12,7 @@ app.setName('Warehouse MS');
 app.setPath('userData', path.join(app.getPath('appData'), 'GodownMS'));
 let win, folder, closing = false;
 let writes = Promise.resolve();
+let pendingWrites = 0;
 const isMainFrame = event => event.sender === win?.webContents && event.senderFrame === win.webContents.mainFrame
   && event.senderFrame.url.split('#')[0] === home;
 
@@ -33,6 +36,8 @@ function finishClose(ok) {
 
 async function start() {
   folder = path.join(app.getPath('documents'), 'GodownMS');
+  await ensureBackupDirectory(folder);
+  await protect(folder);
   const root = app.getAppPath();
   protocol.handle('warehouse', request => {
     const url = new URL(request.url);
@@ -53,12 +58,16 @@ async function start() {
       await ensureBackupDirectory(folder);
       const filename = path.join(folder, 'GodownMS.json');
       if (!(await fs.lstat(filename)).isFile()) throw new Error('Expected a regular backup file.');
-      return JSON.parse(await fs.readFile(filename, 'utf8'));
+      if ((await fs.stat(filename)).size > SnapshotSchema.MAX_BYTES) throw new Error('Recovery file exceeds size limit.');
+      return SnapshotSchema.parse(await fs.readFile(filename, 'utf8'));
     }
     catch (error) { if (error.code === 'ENOENT') return null; throw error; }
   });
   handle('backup:save', data => {
-    const next = writes.then(() => writeBackup(folder, data));
+    SnapshotSchema.validate(data);
+    if (pendingWrites >= 2) throw new Error('Backup busy. Retry after the current save completes.');
+    pendingWrites++;
+    const next = writes.then(() => writeBackup(folder, data)).finally(() => { pendingWrites--; });
     writes = next.catch(() => {});
     return next;
   });

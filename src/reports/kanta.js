@@ -7,7 +7,7 @@ const KantaReport = (function () {
      Warehousing Company | Godown Name   (Inward + Outward combined)
      ============================================================ */
   async function renderKantaReport(container) {
-    container.innerHTML = `
+    SafeHTML.set(container, `
       <div class="card no-print">
         <div class="card-title">Kanta Report — Filters</div>
         <div class="filter-bar">
@@ -38,7 +38,7 @@ const KantaReport = (function () {
         </div>
       </div>
       <div id="rpk-output"></div>
-    `;
+    `);
 
     await App.populateSelect(document.getElementById('rpk-kanta'), 'kantas', 'kanta_id', 'kanta_name');
     document.getElementById('rpk-generate').addEventListener('click', generateKantaReport);
@@ -73,7 +73,7 @@ const KantaReport = (function () {
     const totalCharges = rows.reduce((s, r) => s + (r.kanta_charges || 0), 0);
 
     const output = document.getElementById('rpk-output');
-    output.innerHTML = `
+    SafeHTML.set(output, `
       <div class="card">
         <div style="padding:0 0 12px;">
           <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">Kanta Report</h1>
@@ -99,14 +99,14 @@ const KantaReport = (function () {
               ${rows.length === 0 ? '<tr><td colspan="8" class="table-empty">No records match the selected filters</td></tr>' :
                 rows.map((r, idx) => `
                   <tr>
-                    <td>${idx + 1}</td>
-                    <td>${App.formatDate(r.date)}</td>
-                    <td>${r.vehicle_no || '—'}</td>
-                    <td>${commodityMap[r.commodity_id] || '—'}</td>
-                    <td>${r._type}</td>
-                    <td>${App.formatNumber(r.kanta_charges)}</td>
-                    <td>${companyMap[r.company_id] || '—'}</td>
-                    <td>${godownMap[r.godown_id] || '—'}</td>
+                    <td>${SafeHTML.text(idx + 1)}</td>
+                    <td>${SafeHTML.text(App.formatDate(r.date))}</td>
+                    <td>${SafeHTML.text(r.vehicle_no || '—')}</td>
+                    <td>${SafeHTML.text(commodityMap[r.commodity_id] || '—')}</td>
+                    <td>${SafeHTML.text(r._type)}</td>
+                    <td>${SafeHTML.text(App.formatNumber(r.kanta_charges))}</td>
+                    <td>${SafeHTML.text(companyMap[r.company_id] || '—')}</td>
+                    <td>${SafeHTML.text(godownMap[r.godown_id] || '—')}</td>
                   </tr>
                 `).join('')
               }
@@ -115,14 +115,14 @@ const KantaReport = (function () {
             <tfoot>
               <tr class="rent-total-row">
                 <td colspan="5"><strong>Total Kanta Charges</strong></td>
-                <td><strong>${App.formatNumber(totalCharges)}</strong></td>
+                <td><strong>${SafeHTML.text(App.formatNumber(totalCharges))}</strong></td>
                 <td colspan="2"></td>
               </tr>
             </tfoot>` : ''}
           </table>
         </div>
       </div>
-    `;
+    `);
   }
 
   return { render: renderKantaReport };

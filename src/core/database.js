@@ -496,6 +496,7 @@ const DB = (function () {
   }
 
   async function importTransaction(data, operation) {
+    SnapshotSchema.validate(data);
     if (!data || (!Array.isArray(data.parties) && !Array.isArray(data.inward))) {
       throw new Error('This file is not a GodownMS backup.');
     }
@@ -542,6 +543,7 @@ const DB = (function () {
     for (const name of ['settings', 'counters']) {
       const store = tx.objectStore(name);
       for (const item of data[name] || []) {
+        if (name === 'settings' && item.key !== 'business_info') continue;
         const local = await readRequest(store.get(item[store.keyPath]));
         if (!local || (name === 'counters' && item.value > local.value)) store.put(item);
       }
@@ -725,15 +727,35 @@ const DB = (function () {
     }
   }
 
-  function importAllReplace(data) {
+  async function importAllReplace(data) {
+    SnapshotSchema.validate(data);
     for (const name of stores) {
       if (!['invoices', 'rent_records'].includes(name) && !Array.isArray(data?.[name])) {
         throw new Error('Incomplete backup. Missing ' + name + '. Use Merge for partial files.');
       }
     }
+    const snapshot = await exportAll();
+    await new Promise((resolve, reject) => {
+      const request = indexedDB.open('WarehouseMS-RestoreRecovery', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('snapshots');
+      request.onerror = () => reject(new Error('Could not save the pre-restore recovery snapshot.'));
+      request.onsuccess = () => {
+        const recovery = request.result;
+        const transaction = recovery.transaction('snapshots', 'readwrite');
+        transaction.objectStore('snapshots').put(snapshot, 'before-restore');
+        transaction.oncomplete = () => { recovery.close(); resolve(); };
+        transaction.onabort = () => { recovery.close(); reject(new Error('Recovery snapshot failed. Restore cancelled.')); };
+      };
+    });
+    // All clears and inserts share one transaction. Failure restores the
+    // original records automatically; the separate recovery copy is retained.
     return importTransaction(data, tx => {
       for (const name of stores) {
         const store = tx.objectStore(name);
+        if (name === 'settings') {
+          for (const item of data.settings || []) if (item.key === 'business_info') store.put(item);
+          continue;
+        }
         store.clear();
         for (const item of data[name] || []) store.add(item);
       }

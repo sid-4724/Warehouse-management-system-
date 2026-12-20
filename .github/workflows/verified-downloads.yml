@@ -1,8 +1,5 @@
 name: Build Windows installer
 on:
-  push:
-    branches: [main]
-    paths: [.github/workflows/verified-downloads.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,18 +9,21 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: windows-2025
     permissions:
-      contents: write
+      contents: read
+    environment: windows-build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
-      - run: npm ci && npm audit --omit=dev --audit-level=high && npm test
+      - run: npm ci --include=dev && npm audit --include=dev --audit-level=high && npm test
       - name: Build Windows Setup
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
         run: npx --no-install electron-builder --win nsis --x64 --publish never
       - name: Scan Setup
         run: |
@@ -48,28 +48,33 @@ jobs:
           if (!(Test-Path "$backup/GodownMS.xlsx") -or !(Test-Path "$backup/GodownMS.json")) { throw 'First launch did not write local backups' }
           $null = Get-Content "$backup/GodownMS.json" -Raw | ConvertFrom-Json
           Get-Process 'Warehouse MS' -ErrorAction SilentlyContinue | Stop-Process
-      - name: Attach Windows download and checksum
+      - name: Generate checksum
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum Warehouse-MS-Windows-x64-Setup.exe > SHA256SUMS.txt
-          bash .github/upload-verified.sh Warehouse-MS-Windows-x64-Setup.exe
-          bash .github/upload-verified.sh SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tested-windows-installer
+          if-no-files-found: error
+          path: |
+            Warehouse-MS-Windows-x64-Setup.exe
+            SHA256SUMS.txt
 
   publish:
     needs: [windows]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.ref_protected
     runs-on: ubuntu-latest
+    environment: windows-release
     permissions:
       contents: write
     steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: tested-windows-installer
       - name: Publish the tested Windows installer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          release=$(gh release view v1.0.6 --repo "$GITHUB_REPOSITORY" --json isDraft,assets)
-          if jq -e '.isDraft and (.assets | length > 0)' <<< "$release" >/dev/null; then
-            gh release edit v1.0.6 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false
-          fi
+          sha256sum --check SHA256SUMS.txt
+          gh release create "build-${GITHUB_SHA}" Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title 'Warehouse MS tested Windows build' --notes 'Tested installer. Review signing status before publishing.'

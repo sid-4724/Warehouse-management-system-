@@ -7,7 +7,7 @@ const LabourReport = (function () {
      Commodity | Bags   (Inward + Outward combined)
      ============================================================ */
   async function renderLabourReport(container) {
-    container.innerHTML = `
+    SafeHTML.set(container, `
       <div class="card no-print">
         <div class="card-title">Labour Report — Filters</div>
         <div class="filter-bar">
@@ -38,7 +38,7 @@ const LabourReport = (function () {
         </div>
       </div>
       <div id="rpl-output"></div>
-    `;
+    `);
 
     await wireCompanyGodownCascade('rpl-company', 'rpl-godown');
     await App.populateSelect(document.getElementById('rpl-labour'), 'labours', 'labour_name', 'labour_name');
@@ -77,7 +77,7 @@ const LabourReport = (function () {
     const totalBags = rows.reduce((s, r) => s + (r.no_of_bags || 0), 0);
 
     const output = document.getElementById('rpl-output');
-    output.innerHTML = `
+    SafeHTML.set(output, `
       <div class="card">
         <div style="padding:0 0 12px;">
           <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">Labour Report</h1>
@@ -105,16 +105,16 @@ const LabourReport = (function () {
               ${rows.length === 0 ? '<tr><td colspan="10" class="table-empty">No records match the selected filters</td></tr>' :
                 rows.map((r, idx) => `
                   <tr>
-                    <td>${idx + 1}</td>
-                    <td>${App.formatDate(r.date)}</td>
-                    <td>${r.labour_name || '—'}</td>
-                    <td>${r._type}</td>
-                    <td>${companyMap[r.company_id] || '—'}</td>
-                    <td>${godownMap[r.godown_id] || '—'}</td>
-                    <td>${commodityMap[r.commodity_id] || '—'}</td>
-                    <td>${r.no_of_bags}</td>
-                    <td>${App.formatNumber(r.labour_price_per_bag)}</td>
-                    <td>${r.labour_price_per_bag == null ? '—' : App.formatNumber(r.labour_price_per_bag * r.no_of_bags)}</td>
+                    <td>${SafeHTML.text(idx + 1)}</td>
+                    <td>${SafeHTML.text(App.formatDate(r.date))}</td>
+                    <td>${SafeHTML.text(r.labour_name || '—')}</td>
+                    <td>${SafeHTML.text(r._type)}</td>
+                    <td>${SafeHTML.text(companyMap[r.company_id] || '—')}</td>
+                    <td>${SafeHTML.text(godownMap[r.godown_id] || '—')}</td>
+                    <td>${SafeHTML.text(commodityMap[r.commodity_id] || '—')}</td>
+                    <td>${SafeHTML.text(r.no_of_bags)}</td>
+                    <td>${SafeHTML.text(App.formatNumber(r.labour_price_per_bag))}</td>
+                    <td>${SafeHTML.text(r.labour_price_per_bag == null ? '—' : App.formatNumber(r.labour_price_per_bag * r.no_of_bags))}</td>
                   </tr>
                 `).join('')
               }
@@ -123,14 +123,14 @@ const LabourReport = (function () {
             <tfoot>
               <tr class="rent-total-row">
                 <td colspan="7"><strong>Total Bags</strong></td>
-                <td><strong>${totalBags}</strong></td>
+                <td><strong>${SafeHTML.text(totalBags)}</strong></td>
                 <td colspan="2"></td>
               </tr>
             </tfoot>` : ''}
           </table>
         </div>
       </div>
-    `;
+    `);
   }
 
   return { render: renderLabourReport };

@@ -1,7 +1,7 @@
 (function () {
   var ratesPage = {
     async init() {
-      document.getElementById('page-master-rates').innerHTML = `
+      SafeHTML.set(document.getElementById('page-master-rates'), `
         <div class="page-header">
           <span class="page-icon">💲</span>
           <h2>Rate Master</h2>
@@ -34,7 +34,7 @@
           <div class="card-title">All Rates</div>
           <div id="mr-list"></div>
         </div>
-      `;
+      `);
       await App.populateSelect(
         document.getElementById('mr-commodity'), 'commodities', 'commodity_id',
         function (c) { return c.variety ? c.commodity_name + ' / ' + c.variety : c.commodity_name; }
@@ -69,22 +69,22 @@
 
       var el = document.getElementById('mr-list');
       if (rates.length === 0) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-icon">💲</div><p>No rates set yet</p></div>';
+        SafeHTML.set(el, '<div class="empty-state"><div class="empty-icon">💲</div><p>No rates set yet</p></div>');
         return;
       }
       rates.sort(function (a, b) { return (b.effective_from || '').localeCompare(a.effective_from || ''); });
-      el.innerHTML = rates.map(function (r) { return `
+      SafeHTML.set(el, rates.map(function (r) { return `
         <div class="master-list-item">
           <div class="item-info">
-            <div class="item-name">${cMap[r.commodity_id] || '—'}</div>
-            <div class="item-detail">₹${App.formatNumber(r.rate_per_quintal_per_month)} / quintal / month · From: ${App.formatDate(r.effective_from)}</div>
+            <div class="item-name">${SafeHTML.text(cMap[r.commodity_id] || '—')}</div>
+            <div class="item-detail">₹${SafeHTML.text(App.formatNumber(r.rate_per_quintal_per_month))} / quintal / month · From: ${SafeHTML.text(App.formatDate(r.effective_from))}</div>
           </div>
           <div class="item-actions no-print">
-            <button class="btn btn-sm btn-secondary edit-rate" data-id="${r.rate_id}">✏️</button>
-            <button class="btn btn-sm btn-danger del-rate" data-id="${r.rate_id}">🗑️</button>
+            <button class="btn btn-sm btn-secondary edit-rate" data-id="${SafeHTML.text(r.rate_id)}">✏️</button>
+            <button class="btn btn-sm btn-danger del-rate" data-id="${SafeHTML.text(r.rate_id)}">🗑️</button>
           </div>
         </div>
-      `; }).join('');
+      `; }).join(''));
       el.querySelectorAll('.del-rate').forEach(function (btn) {
         btn.addEventListener('click', async function () {
           var ok = await App.confirm('Delete this rate?');
@@ -101,7 +101,7 @@
           if (!item) return;
           var commodityOptions = commodities.map(function (c) {
             var label = c.variety ? c.commodity_name + ' / ' + c.variety : c.commodity_name;
-            return '<option value="' + c.commodity_id + '"' + (c.commodity_id === item.commodity_id ? ' selected' : '') + '>' + label + '</option>';
+            return '<option value="' + SafeHTML.text(c.commodity_id) + '"' + (c.commodity_id === item.commodity_id ? ' selected' : '') + '>' + SafeHTML.text(label) + '</option>';
           }).join('');
           var html = `
             <div class="modal-header">
@@ -115,11 +115,11 @@
               </div>
               <div class="form-group">
                 <label>Rate (₹ / quintal / month)</label>
-                <input type="number" id="er-rate" step="0.01" min="0" value="${item.rate_per_quintal_per_month}">
+                <input type="number" id="er-rate" step="0.01" min="0" value="${SafeHTML.text(item.rate_per_quintal_per_month)}">
               </div>
               <div class="form-group">
                 <label>Effective From</label>
-                <input type="date" id="er-from" value="${item.effective_from || ''}">
+                <input type="date" id="er-from" value="${SafeHTML.text(item.effective_from || '')}">
               </div>
             </div>
             <div class="btn-group" style="justify-content:flex-end;">

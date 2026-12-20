@@ -10,42 +10,42 @@ const MovementReport = (function () {
     const prefix = isInward ? 'rpi' : 'rpo';
     const title = isInward ? 'Inward Report' : 'Outward Report';
 
-    container.innerHTML = `
+    SafeHTML.set(container, `
       <div class="card no-print">
-        <div class="card-title">${title} — Filters</div>
+        <div class="card-title">${SafeHTML.text(title)} — Filters</div>
         <div class="filter-bar">
           <div class="form-group">
             <label>Warehousing Company</label>
-            <select id="${prefix}-company"><option value="">All Companies</option></select>
+            <select id="${SafeHTML.text(prefix)}-company"><option value="">All Companies</option></select>
           </div>
           <div class="form-group">
             <label>Godown</label>
-            <select id="${prefix}-godown" disabled><option value="">All Godowns</option></select>
+            <select id="${SafeHTML.text(prefix)}-godown" disabled><option value="">All Godowns</option></select>
           </div>
           <div class="form-group">
             <label>Party</label>
-            <select id="${prefix}-party"><option value="">All Parties</option></select>
+            <select id="${SafeHTML.text(prefix)}-party"><option value="">All Parties</option></select>
           </div>
           <div class="form-group">
             <label>Commodity</label>
-            <select id="${prefix}-commodity"><option value="">All Commodities</option></select>
+            <select id="${SafeHTML.text(prefix)}-commodity"><option value="">All Commodities</option></select>
           </div>
           <div class="form-group">
             <label>From Date</label>
-            <input type="date" id="${prefix}-date-from">
+            <input type="date" id="${SafeHTML.text(prefix)}-date-from">
           </div>
           <div class="form-group">
             <label>To Date</label>
-            <input type="date" id="${prefix}-date-to">
+            <input type="date" id="${SafeHTML.text(prefix)}-date-to">
           </div>
           <div class="form-group" style="justify-content:flex-end;">
             <label>&nbsp;</label>
-            <button class="btn btn-primary" id="${prefix}-generate">📑 Generate Report</button>
+            <button class="btn btn-primary" id="${SafeHTML.text(prefix)}-generate">📑 Generate Report</button>
           </div>
         </div>
       </div>
-      <div id="${prefix}-output"></div>
-    `;
+      <div id="${SafeHTML.text(prefix)}-output"></div>
+    `);
 
     await wireCompanyGodownCascade(`${prefix}-company`, `${prefix}-godown`);
     await App.populateSelect(document.getElementById(`${prefix}-party`), 'parties', 'party_id', 'name');
@@ -93,20 +93,20 @@ const MovementReport = (function () {
     const dateRangeText = (dateFrom || dateTo) ? `${dateFrom ? App.formatDate(dateFrom) : '…'} to ${dateTo ? App.formatDate(dateTo) : '…'}` : 'All Dates';
 
     const output = document.getElementById(`${prefix}-output`);
-    output.innerHTML = `
+    SafeHTML.set(output, `
       <div class="card movement-report-output">
         <div style="padding:0 0 12px;">
-          <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">${isInward ? 'Inward' : 'Outward'} Report</h1>
+          <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">${SafeHTML.text(isInward ? 'Inward' : 'Outward')} Report</h1>
         </div>
         <div style="font-size:0.85rem; line-height:1.9; margin-bottom:16px;">
-          <div><strong>Ware Housing Co:</strong> ${companyName}</div>
-          <div><strong>Godown Name:</strong> ${godownName}</div>
-          <div><strong>Party Name:</strong> ${partyName}</div>
-          <div><strong>Commodity:</strong> ${commodityName}</div>
-          <div><strong>Date Range:</strong> ${dateRangeText}</div>
+          <div><strong>Ware Housing Co:</strong> ${SafeHTML.text(companyName)}</div>
+          <div><strong>Godown Name:</strong> ${SafeHTML.text(godownName)}</div>
+          <div><strong>Party Name:</strong> ${SafeHTML.text(partyName)}</div>
+          <div><strong>Commodity:</strong> ${SafeHTML.text(commodityName)}</div>
+          <div><strong>Date Range:</strong> ${SafeHTML.text(dateRangeText)}</div>
         </div>
         <div class="header-actions no-print" style="margin-bottom:12px;">
-          <button class="btn btn-secondary btn-sm" data-print-report="${isInward ? 'Inward' : 'Outward'} Report">🖨️ Print</button>
+          <button class="btn btn-secondary btn-sm" data-print-report="${SafeHTML.text(isInward ? 'Inward' : 'Outward')} Report">🖨️ Print</button>
         </div>
         <div class="table-wrapper">
           <table>
@@ -116,14 +116,14 @@ const MovementReport = (function () {
             <tbody>
               ${rows.length === 0 ? '<tr><td colspan="5" class="table-empty">No records match the selected filters</td></tr>' :
                 rows.map((r, index) => `
-                  <tr><td>${index + 1}</td><td>${App.formatDate(r.date)}</td><td>${r.vehicle_no || r.truck_no || '—'}</td><td>${App.formatNumber(r.no_of_bags)}</td><td>${App.formatNumber(r.kanta_weight)}</td></tr>
+                  <tr><td>${SafeHTML.text(index + 1)}</td><td>${SafeHTML.text(App.formatDate(r.date))}</td><td>${SafeHTML.text(r.vehicle_no || r.truck_no || '—')}</td><td>${SafeHTML.text(App.formatNumber(r.no_of_bags))}</td><td>${SafeHTML.text(App.formatNumber(r.kanta_weight))}</td></tr>
                 `).join('')
               }
             </tbody>
           </table>
         </div>
       </div>
-    `;
+    `);
   }
 
   return { render: renderMovementReport };

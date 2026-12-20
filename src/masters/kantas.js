@@ -1,7 +1,7 @@
 (function () {
   var kantasPage = {
     async init() {
-      document.getElementById('page-master-kantas').innerHTML = `
+      SafeHTML.set(document.getElementById('page-master-kantas'), `
         <div class="page-header">
           <span class="page-icon">⚖️</span>
           <h2>Kantas (Weighing Scales)</h2>
@@ -22,7 +22,7 @@
           <div class="card-title">All Kantas</div>
           <div id="mk-list"></div>
         </div>
-      `;
+      `);
       document.getElementById('mk-add').addEventListener('click', async function () {
         var name = document.getElementById('mk-name').value.trim();
         if (!name) { App.showToast('Name required', 'error'); return; }
@@ -36,20 +36,20 @@
       var items = await DB.getAll('kantas');
       var el = document.getElementById('mk-list');
       if (items.length === 0) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-icon">⚖️</div><p>No kantas yet</p></div>';
+        SafeHTML.set(el, '<div class="empty-state"><div class="empty-icon">⚖️</div><p>No kantas yet</p></div>');
         return;
       }
-      el.innerHTML = items.map(function (k) { return `
+      SafeHTML.set(el, items.map(function (k) { return `
         <div class="master-list-item">
           <div class="item-info">
-            <div class="item-name">${k.kanta_name}</div>
+            <div class="item-name">${SafeHTML.text(k.kanta_name)}</div>
           </div>
           <div class="item-actions no-print">
-            <button class="btn btn-sm btn-secondary edit-knt" data-id="${k.kanta_id}">✏️</button>
-            <button class="btn btn-sm btn-danger del-knt" data-id="${k.kanta_id}">🗑️</button>
+            <button class="btn btn-sm btn-secondary edit-knt" data-id="${SafeHTML.text(k.kanta_id)}">✏️</button>
+            <button class="btn btn-sm btn-danger del-knt" data-id="${SafeHTML.text(k.kanta_id)}">🗑️</button>
           </div>
         </div>
-      `; }).join('');
+      `; }).join(''));
       el.querySelectorAll('.del-knt').forEach(function (btn) {
         btn.addEventListener('click', async function () {
           var ok = await App.confirm('Delete this kanta?');
@@ -72,7 +72,7 @@
             <div class="form-grid" style="grid-template-columns:1fr;">
               <div class="form-group">
                 <label>Kanta Name *</label>
-                <input type="text" id="ek-name" value="${item.kanta_name}">
+                <input type="text" id="ek-name" value="${SafeHTML.text(item.kanta_name)}">
               </div>
             </div>
             <div class="btn-group" style="justify-content:flex-end;">

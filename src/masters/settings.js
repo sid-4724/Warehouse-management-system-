@@ -1,7 +1,7 @@
 (function () {
   var settingsPage = {
     async init() {
-      document.getElementById('page-master-settings').innerHTML = `
+      SafeHTML.set(document.getElementById('page-master-settings'), `
         <div class="page-header">
           <span class="page-icon">🖨️</span>
           <h2>Print / Letterhead Settings</h2>
@@ -47,6 +47,9 @@
             whenever you tap the 🔒 icon in the sidebar) until the correct password is entered.
           </p>
           <div id="ms-lock-status" style="margin-bottom:14px; font-size:0.85rem;"></div>
+          <label for="ms-lock-current">Current password (required for changes)</label>
+          <input type="password" id="ms-lock-current" autocomplete="current-password">
+          <button class="btn btn-secondary" id="ms-lock-timeout-save">Save timeout</button>
           <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
             <div class="form-group">
               <label>New Password</label>
@@ -71,7 +74,7 @@
             <button class="btn btn-secondary" id="ms-lock-now">Lock App Now</button>
           </div>
         </div>
-      `;
+      `);
       document.getElementById('ms-save').addEventListener('click', async function () {
         var name = document.getElementById('ms-company-name').value.trim();
         if (!name) { App.showToast('Company name is required', 'error'); return; }
@@ -85,11 +88,19 @@
         App.showToast('Print settings saved');
       });
 
+      document.getElementById('ms-lock-timeout-save').onclick = async () => {
+        if (!await Security.authorize()) return;
+        const lock = await DB.getAppLockSettings();
+        if (!lock.enabled) {App.showToast('Set a password first.', 'warning'); return;}
+        await DB.saveAppLockSettings({...lock, idle_minutes:Math.min(480,Math.max(1,Number(document.getElementById('ms-lock-idle-minutes').value)||10))});
+        await Security.refresh(); App.showToast('Timeout updated');
+      };
       document.getElementById('ms-lock-save').addEventListener('click', async function () {
+        if (!await Security.authorize()) return;
         var pw = document.getElementById('ms-lock-password').value;
         var pw2 = document.getElementById('ms-lock-password-confirm').value;
-        if (!pw || pw.length < 4) {
-          App.showToast('Password must be at least 4 characters', 'error');
+        if (!pw || pw.length < 10) {
+          App.showToast('Password must be at least 10 characters', 'error');
           return;
         }
         if (pw !== pw2) {
@@ -111,16 +122,19 @@
         document.getElementById('ms-lock-password').value = '';
         document.getElementById('ms-lock-password-confirm').value = '';
         App.showToast('App lock password set');
+        await Security.refresh();
         await refreshLockStatus();
       });
 
       document.getElementById('ms-lock-remove').addEventListener('click', async function () {
+        if (!await Security.authorize()) return;
         var lock = await DB.getAppLockSettings();
         if (!lock.enabled) { App.showToast('No password is currently set'); return; }
         var ok = await App.confirm('Remove the app lock password? Anyone with access to this computer will be able to open GodownMS without a password.');
         if (!ok) return;
         await DB.saveAppLockSettings({ enabled: false, hash: '', salt: '', hint: '', idle_minutes: 10 });
         App.showToast('App lock password removed');
+        await Security.refresh();
         await refreshLockStatus();
       });
 
@@ -130,9 +144,9 @@
 
       async function refreshLockStatus() {
         var lock = await DB.getAppLockSettings();
-        document.getElementById('ms-lock-status').innerHTML = lock.enabled
+        SafeHTML.set(document.getElementById('ms-lock-status'), lock.enabled
           ? '<span class="badge badge-green">🔒 App lock is ON</span>'
-          : '<span class="badge">App lock is OFF — anyone can open this app</span>';
+          : '<span class="badge">App lock is OFF — anyone can open this app</span>');
       }
       refreshLockStatus();
     },
@@ -145,9 +159,9 @@
       document.getElementById('ms-tin').value = s.tin || '';
 
       var lock = await DB.getAppLockSettings();
-      document.getElementById('ms-lock-status').innerHTML = lock.enabled
+      SafeHTML.set(document.getElementById('ms-lock-status'), lock.enabled
         ? '<span class="badge badge-green">🔒 App lock is ON</span>'
-        : '<span class="badge">App lock is OFF — anyone can open this app</span>';
+        : '<span class="badge">App lock is OFF — anyone can open this app</span>');
         document.getElementById('ms-lock-hint').value = lock.hint || '';
         document.getElementById('ms-lock-idle-minutes').value = lock.idle_minutes || 10;
     }

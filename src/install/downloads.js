@@ -39,6 +39,14 @@
         return li;
       });
       list.replaceChildren(...items);
+      document.getElementById('checksum-help')?.remove();
+      const help = document.createElement('div'); help.id = 'checksum-help';
+      const checksum = document.createElement('a');
+      checksum.href = 'https://github.com/' + repository + '/releases/download/' + tag + '/SHA256SUMS.txt';
+      checksum.textContent = 'Download SHA-256 checksums';
+      const verification = document.createElement('p');
+      verification.textContent = 'In PowerShell, run Get-FileHash .\\Warehouse-MS-Windows-x64-Setup.exe -Algorithm SHA256 and compare it with SHA256SUMS.txt.';
+      help.append(checksum, verification); list.after(help);
       status.textContent = '';
     } catch {
       status.textContent = 'Installer availability could not be checked. Reopen this page online to retry.';

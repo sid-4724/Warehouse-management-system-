@@ -73,7 +73,7 @@
 
   async function init() {
     const pageEl = document.getElementById('page-' + PAGE);
-    pageEl.innerHTML = buildHTML();
+    SafeHTML.set(pageEl, buildHTML());
 
     document.getElementById('ss-refresh').addEventListener('click', refresh);
     document.getElementById('ss-filter-godown').addEventListener('change', applyFilter);
@@ -92,7 +92,7 @@
     // Godowns
     const godowns = await DB.getAll('godowns');
     const gSel = document.getElementById('ss-filter-godown');
-    gSel.innerHTML = '<option value="">All Godowns</option>';
+    SafeHTML.set(gSel, '<option value="">All Godowns</option>');
     godowns.forEach(g => {
       const opt = document.createElement('option');
       opt.value = g.godown_id;
@@ -103,7 +103,7 @@
     // Commodities
     const commodities = await DB.getAll('commodities');
     const cSel = document.getElementById('ss-filter-commodity');
-    cSel.innerHTML = '<option value="">All Commodities</option>';
+    SafeHTML.set(cSel, '<option value="">All Commodities</option>');
     commodities.forEach(c => {
       const opt = document.createElement('option');
       opt.value = c.commodity_id;
@@ -114,7 +114,7 @@
     // Parties
     const parties = await DB.getAll('parties');
     const pSel = document.getElementById('ss-filter-party');
-    pSel.innerHTML = '<option value="">All Parties</option>';
+    SafeHTML.set(pSel, '<option value="">All Parties</option>');
     parties.sort((a, b) => a.name.localeCompare(b.name));
     parties.forEach(p => {
       const opt = document.createElement('option');
@@ -146,33 +146,33 @@
     const totalOutward  = filtered.reduce((s, r) => s + r.outward_bags, 0);
     const uniqueParties = new Set(filtered.map(r => r.party_id)).size;
 
-    document.getElementById('ss-stats').innerHTML = `
+    SafeHTML.set(document.getElementById('ss-stats'), `
       <div class="stat-card">
         <div class="stat-label">Remaining Stock</div>
-        <div class="stat-value" style="color:var(--accent);">${App.formatNumber(totalRemainingBags, 0)}</div>
-        <div class="stat-sub">bags (${App.formatNumber(totalRemainingWeight)} Qtl)</div>
+        <div class="stat-value" style="color:var(--accent);">${SafeHTML.text(App.formatNumber(totalRemainingBags, 0))}</div>
+        <div class="stat-sub">bags (${SafeHTML.text(App.formatNumber(totalRemainingWeight))} Qtl)</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Total Inward</div>
-        <div class="stat-value">${App.formatNumber(totalInward, 0)}</div>
+        <div class="stat-value">${SafeHTML.text(App.formatNumber(totalInward, 0))}</div>
         <div class="stat-sub">bags</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Total Released</div>
-        <div class="stat-value">${App.formatNumber(totalOutward, 0)}</div>
+        <div class="stat-value">${SafeHTML.text(App.formatNumber(totalOutward, 0))}</div>
         <div class="stat-sub">bags</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Active Parties</div>
-        <div class="stat-value">${uniqueParties}</div>
+        <div class="stat-value">${SafeHTML.text(uniqueParties)}</div>
         <div class="stat-sub">with stock</div>
       </div>
-    `;
+    `);
 
     // Table
     const tbody = document.getElementById('ss-table-body');
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No stock found</td></tr>';
+      SafeHTML.set(tbody, '<tr><td colspan="7" class="table-empty">No stock found</td></tr>');
       return;
     }
 
@@ -182,21 +182,21 @@
       return a.commodity_name.localeCompare(b.commodity_name);
     });
 
-    tbody.innerHTML = filtered.map(r => {
+    SafeHTML.set(tbody, filtered.map(r => {
       const locationsText = r.locations.length === 0
         ? '—'
-        : r.locations.map(l => `${l.godown_name} – ${l.company_name} (${l.bags} bags)`).join('<br>');
+        : r.locations.map(l => `${SafeHTML.text(l.godown_name)} – ${SafeHTML.text(l.company_name)} (${SafeHTML.text(l.bags)} bags)`).join('<br>');
       return `
       <tr>
-        <td>${r.party_name}</td>
-        <td>${r.commodity_name}</td>
-        <td>${r.inward_bags}</td>
-        <td>${r.outward_bags}</td>
-        <td><strong style="color:var(--accent)">${r.remaining_bags}</strong></td>
-        <td>${App.formatNumber(r.remaining_kanta_weight)}</td>
+        <td>${SafeHTML.text(r.party_name)}</td>
+        <td>${SafeHTML.text(r.commodity_name)}</td>
+        <td>${SafeHTML.text(r.inward_bags)}</td>
+        <td>${SafeHTML.text(r.outward_bags)}</td>
+        <td><strong style="color:var(--accent)">${SafeHTML.text(r.remaining_bags)}</strong></td>
+        <td>${SafeHTML.text(App.formatNumber(r.remaining_kanta_weight))}</td>
         <td style="font-size:0.82rem;">${locationsText}</td>
       </tr>
-    `; }).join('');
+    `; }).join(''));
   }
 
   App.registerPage(PAGE, { init, show });

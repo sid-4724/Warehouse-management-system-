@@ -16,7 +16,7 @@ const StockSummaryReport = (function () {
   }
 
   async function renderStockSummaryReport(container) {
-    container.innerHTML = `
+    SafeHTML.set(container, `
       <div class="card no-print">
         <div class="card-title">Stock Summary Report — Filters</div>
         <div class="filter-bar">
@@ -51,7 +51,7 @@ const StockSummaryReport = (function () {
         </div>
       </div>
       <div id="rps-output"></div>
-    `;
+    `);
 
     const partyInput = container.querySelector('#rps-party');
     const commodity = container.querySelector('#rps-commodity');
@@ -174,18 +174,18 @@ const StockSummaryReport = (function () {
       });
     }
 
-    output.innerHTML = `
+    SafeHTML.set(output, `
       <div class="card">
         <div style="padding:0 0 12px;">
           <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">Stock Summary Report</h1>
         </div>
         <div style="font-size:0.85rem; line-height:1.9; margin-bottom:16px;">
-          <div><strong>Party:</strong> ${party.name}</div>
-          <div><strong>Commodity:</strong> ${commodityName}</div>
-          <div><strong>Warehousing Company:</strong> ${companyName}</div>
-          <div><strong>Godown:</strong> ${godownName}</div>
-          <div><strong>Date Range:</strong> ${App.formatDate(dateFrom)} to ${App.formatDate(dateTo)}</div>
-          <div><strong>Opening Balance:</strong> ${openingBags} bags (${App.formatNumber(openingWeight)} qtl)</div>
+          <div><strong>Party:</strong> ${SafeHTML.text(party.name)}</div>
+          <div><strong>Commodity:</strong> ${SafeHTML.text(commodityName)}</div>
+          <div><strong>Warehousing Company:</strong> ${SafeHTML.text(companyName)}</div>
+          <div><strong>Godown:</strong> ${SafeHTML.text(godownName)}</div>
+          <div><strong>Date Range:</strong> ${SafeHTML.text(App.formatDate(dateFrom))} to ${SafeHTML.text(App.formatDate(dateTo))}</div>
+          <div><strong>Opening Balance:</strong> ${SafeHTML.text(openingBags)} bags (${SafeHTML.text(App.formatNumber(openingWeight))} qtl)</div>
         </div>
         <div class="header-actions no-print" style="margin-bottom:12px;">
           <button class="btn btn-secondary btn-sm" data-print-report="Stock Summary Report">🖨️ Print</button>
@@ -208,20 +208,20 @@ const StockSummaryReport = (function () {
             <tbody>
               ${rows.map(r => `
                 <tr>
-                  <td>${App.formatDate(r.date)}</td>
-                  <td>${r.inwardBags || ''}</td>
-                  <td>${r.inwardWeight ? App.formatNumber(r.inwardWeight) : ''}</td>
-                  <td>${r.outwardBags || ''}</td>
-                  <td>${r.outwardWeight ? App.formatNumber(r.outwardWeight) : ''}</td>
-                  <td><strong>${r.balanceBags}</strong></td>
-                  <td><strong>${App.formatNumber(r.balanceWeight)}</strong></td>
+                  <td>${SafeHTML.text(App.formatDate(r.date))}</td>
+                  <td>${SafeHTML.text(r.inwardBags || '')}</td>
+                  <td>${SafeHTML.text(r.inwardWeight ? App.formatNumber(r.inwardWeight) : '')}</td>
+                  <td>${SafeHTML.text(r.outwardBags || '')}</td>
+                  <td>${SafeHTML.text(r.outwardWeight ? App.formatNumber(r.outwardWeight) : '')}</td>
+                  <td><strong>${SafeHTML.text(r.balanceBags)}</strong></td>
+                  <td><strong>${SafeHTML.text(App.formatNumber(r.balanceWeight))}</strong></td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         </div>
       </div>
-    `;
+    `);
   }
 
   return { render: renderStockSummaryReport };

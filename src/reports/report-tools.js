@@ -13,12 +13,12 @@ const ReportTools = (function () {
     companySel.addEventListener('change', async function () {
       const companyId = parseInt(this.value) || null;
       if (!companyId) {
-        godownSel.innerHTML = '<option value="">All Godowns</option>';
+        SafeHTML.set(godownSel, '<option value="">All Godowns</option>');
         godownSel.disabled = true;
         return;
       }
       const godowns = await DB.getGodownsForCompany(companyId);
-      godownSel.innerHTML = '<option value="">All Godowns (this company)</option>';
+      SafeHTML.set(godownSel, '<option value="">All Godowns (this company)</option>');
       godowns.forEach(g => {
         const opt = document.createElement('option');
         opt.value = g.godown_id;

@@ -5,6 +5,22 @@ const path = require('node:path');
 const os = require('node:os');
 const Excel = require('exceljs');
 const { writeBackup } = require('./files.cjs');
+const {makeWorkbook} = require('../src/data/workbook.js');
+const writeExcel = require('write-excel-file/node');
+
+test('formula-like input stays text in every exported register row', async () => {
+  const values = ['=1+1','+1+1','-1+1','@SUM(A1)', '\t=1+1', '\r=1+1'];
+  const data={parties:values.map((name,i)=>({party_id:i+1,name})), commodities:[], godowns:[],warehousing_companies:[],kantas:[],outward:[],
+    inward:values.map((value,i)=>({party_id:i+1,gate_pass_no:value,vehicle_no:value,remarks:value}))};
+  const workbook=new Excel.Workbook();
+  await workbook.xlsx.load(await makeWorkbook(data,writeExcel).toBuffer());
+  for(let i=0;i<values.length;i++) for(const column of ['A','C','J','S']) {
+    const cell=workbook.getWorksheet('Inward').getCell(column+(i+2));
+    assert.equal(cell.type,Excel.ValueType.String);
+    // XML readers normalize carriage returns to line feeds; the cell stays text.
+    assert.equal(cell.value,values[i].replace(/\r/g,'\n'));
+  }
+});
 
 test('latest and dated backups preserve amounts, edits, and recovery when the workbook cannot be replaced', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'godown-test-'));
@@ -29,11 +45,14 @@ test('latest and dated backups preserve amounts, edits, and recovery when the wo
   assert.deepEqual(wb.worksheets.map(sheet => sheet.name), ['Inward', 'Outward', 'Rent Report', 'Parties']);
   assert.equal(wb.getWorksheet('Rent Report').getCell('C2').value, '001');
   assert.equal(wb.getWorksheet('Rent Report').getCell('E2').value, 300);
+  const originalJSON = await fs.readFile(path.join(dir, 'GodownMS.json'), 'utf8');
+  await assert.rejects(writeBackup(dir, data, day1, () => ({toBuffer: async () => {throw new Error('Simulated workbook failure');}})), /Simulated workbook failure/);
+  assert.equal(await fs.readFile(path.join(dir, 'GodownMS.json'), 'utf8'), originalJSON);
   data.inward[0].no_of_bags = 9;
   await fs.rename(path.join(dir,'GodownMS.xlsx'),path.join(dir,'older.xlsx'));
   await fs.mkdir(path.join(dir,'GodownMS.xlsx'));
   await assert.rejects(writeBackup(dir,data,day2));
-  assert.deepEqual(JSON.parse(await fs.readFile(path.join(dir,'GodownMS.json'),'utf8')),data);
+  assert.equal(JSON.parse(await fs.readFile(path.join(dir,'GodownMS.json'),'utf8')).inward[0].no_of_bags,8);
   await fs.rmdir(path.join(dir,'GodownMS.xlsx'));
   await writeBackup(dir,data,day2);
   assert.equal(JSON.parse(await fs.readFile(path.join(dir,'Daily','2026-12-01.json'))).inward[0].no_of_bags,8);

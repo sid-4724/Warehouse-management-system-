@@ -76,13 +76,13 @@
                 const m = i + 1;
                 const name = new Date(2024, i).toLocaleString('default', { month: 'long' });
                 const sel = (new Date().getMonth() === i) ? 'selected' : '';
-                return `<option value="${m}" ${sel}>${name}</option>`;
+                return `<option value="${SafeHTML.text(m)}" ${SafeHTML.text(sel)}>${SafeHTML.text(name)}</option>`;
               }).join('')}
             </select>
           </div>
           <div class="form-group">
             <label>Year</label>
-            <input type="number" id="rent-year" value="${new Date().getFullYear()}" min="2020" max="2050">
+            <input type="number" id="rent-year" value="${SafeHTML.text(new Date().getFullYear())}" min="2020" max="2050">
           </div>
           <div class="form-group" style="justify-content:flex-end;">
             <label>&nbsp;</label>
@@ -145,7 +145,7 @@
 
   async function init() {
     const pageEl = document.getElementById('page-' + PAGE);
-    pageEl.innerHTML = buildHTML();
+    SafeHTML.set(pageEl, buildHTML());
 
     // Populate commodity dropdown from all commodities
     await App.populateSelect(
@@ -279,10 +279,10 @@
     selectedParty = null;
     if (partyAC) partyAC.clear();
     const companySel = document.getElementById('rent-company');
-    if (companySel) companySel.innerHTML = '<option value="">All Companies (combined)</option>';
+    if (companySel) SafeHTML.set(companySel, '<option value="">All Companies (combined)</option>');
     const godownSel = document.getElementById('rent-godown');
     if (godownSel) {
-      godownSel.innerHTML = '<option value="">All Godowns (this company)</option>';
+      SafeHTML.set(godownSel, '<option value="">All Godowns (this company)</option>');
       godownSel.disabled = true;
     }
   }
@@ -296,7 +296,7 @@
   async function populateCompanyFilter(partyId, commodityId) {
     const sel = document.getElementById('rent-company');
     if (!sel) return;
-    sel.innerHTML = '<option value="">All Companies (combined)</option>';
+    SafeHTML.set(sel, '<option value="">All Companies (combined)</option>');
     if (!partyId || !commodityId) return;
     const companies = await DB.getCompaniesForPartyCommodity(partyId, commodityId);
     companies.forEach(c => {
@@ -311,17 +311,17 @@
     const sel = document.getElementById('rent-godown');
     if (!sel) return;
     if (!companyId || !selectedParty || !selectedCommodityId) {
-      sel.innerHTML = '<option value="">All Godowns (this company)</option>';
+      SafeHTML.set(sel, '<option value="">All Godowns (this company)</option>');
       sel.disabled = true;
       return;
     }
     const godowns = await DB.getGodownsForPartyCompany(selectedParty.party_id, companyId);
     if (godowns.length === 0) {
-      sel.innerHTML = '<option value="">All Godowns (this company)</option>';
+      SafeHTML.set(sel, '<option value="">All Godowns (this company)</option>');
       sel.disabled = true;
       return;
     }
-    sel.innerHTML = '<option value="">All Godowns (this company)</option>';
+    SafeHTML.set(sel, '<option value="">All Godowns (this company)</option>');
     godowns.forEach(g => {
       const opt = document.createElement('option');
       opt.value = g.godown_id;
@@ -462,56 +462,56 @@
     const monthName = new Date(year, month - 1).toLocaleString('default', { month: 'long' });
     document.getElementById('rent-table-title').textContent = `Daily Rent Breakdown — ${monthName} ${year}`;
 
-    document.getElementById('rent-stats').innerHTML = `
+    SafeHTML.set(document.getElementById('rent-stats'), `
       <div class="stat-card">
         <div class="stat-label">Party</div>
-        <div class="stat-value" style="font-size:1.2rem;">${selectedParty.name}</div>
+        <div class="stat-value" style="font-size:1.2rem;">${SafeHTML.text(selectedParty.name)}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Jeans (Commodity)</div>
-        <div class="stat-value" style="font-size:1.2rem;">${commodityName}</div>
+        <div class="stat-value" style="font-size:1.2rem;">${SafeHTML.text(commodityName)}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Warehousing Company</div>
-        <div class="stat-value" style="font-size:1.2rem;">${companyName}</div>
+        <div class="stat-value" style="font-size:1.2rem;">${SafeHTML.text(companyName)}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Godown</div>
-        <div class="stat-value" style="font-size:1.2rem;">${godownName}</div>
+        <div class="stat-value" style="font-size:1.2rem;">${SafeHTML.text(godownName)}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Rate</div>
-        <div class="stat-value" style="font-size:1.2rem;">₹${App.formatNumber(rate)}</div>
+        <div class="stat-value" style="font-size:1.2rem;">₹${SafeHTML.text(App.formatNumber(rate))}</div>
         <div class="stat-sub">per quintal / month</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Total Rent — ${monthName}</div>
-        <div class="stat-value" style="color:var(--accent);">₹${App.formatNumber(totalRent)}</div>
+        <div class="stat-label">Total Rent — ${SafeHTML.text(monthName)}</div>
+        <div class="stat-value" style="color:var(--accent);">₹${SafeHTML.text(App.formatNumber(totalRent))}</div>
       </div>
-    `;
+    `);
 
     const tbody = document.getElementById('rent-table-body');
-    tbody.innerHTML = rows.map(r => `
+    SafeHTML.set(tbody, rows.map(r => `
       <tr>
-        <td>${r.displayDate}</td>
-        <td>${r.commodityName}</td>
-        <td>${r.opening_bags}</td>
-        <td>${App.formatNumber(r.opening_weight_qtl)}</td>
-        <td>${r.inward_bags || '0'}</td>
-        <td>${App.formatNumber(r.inward_weight_qtl)}</td>
-        <td>${r.outward_bags || '0'}</td>
-        <td>${App.formatNumber(r.outward_weight_qtl)}</td>
-        <td>${r.closing_bags}</td>
-        <td>${App.formatNumber(r.closing_weight_qtl)}</td>
-        <td>${App.formatNumber(r.rate)}</td>
-        <td>${App.formatNumber(r.dailyRent)}</td>
+        <td>${SafeHTML.text(r.displayDate)}</td>
+        <td>${SafeHTML.text(r.commodityName)}</td>
+        <td>${SafeHTML.text(r.opening_bags)}</td>
+        <td>${SafeHTML.text(App.formatNumber(r.opening_weight_qtl))}</td>
+        <td>${SafeHTML.text(r.inward_bags || '0')}</td>
+        <td>${SafeHTML.text(App.formatNumber(r.inward_weight_qtl))}</td>
+        <td>${SafeHTML.text(r.outward_bags || '0')}</td>
+        <td>${SafeHTML.text(App.formatNumber(r.outward_weight_qtl))}</td>
+        <td>${SafeHTML.text(r.closing_bags)}</td>
+        <td>${SafeHTML.text(App.formatNumber(r.closing_weight_qtl))}</td>
+        <td>${SafeHTML.text(App.formatNumber(r.rate))}</td>
+        <td>${SafeHTML.text(App.formatNumber(r.dailyRent))}</td>
       </tr>
     `).join('') + `
       <tr class="rent-total-row">
-        <td colspan="11" style="text-align:right;">Total Rent for ${monthName} ${year}</td>
-        <td>₹${App.formatNumber(totalRent)}</td>
+        <td colspan="11" style="text-align:right;">Total Rent for ${SafeHTML.text(monthName)} ${SafeHTML.text(year)}</td>
+        <td>₹${SafeHTML.text(App.formatNumber(totalRent))}</td>
       </tr>
-    `;
+    `);
     if (offerSave) {
       const answer = App.confirm('Do you want to save this rent?');
       document.getElementById('confirm-ok').textContent = 'Yes';

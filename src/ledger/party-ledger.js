@@ -73,7 +73,7 @@
 
   async function init() {
     const pageEl = document.getElementById('page-' + PAGE);
-    pageEl.innerHTML = buildHTML();
+    SafeHTML.set(pageEl, buildHTML());
 
     const wrapper = document.getElementById('pl-party-wrapper');
     partyAC = PartyAutocomplete.create(wrapper, onPartySelected);
@@ -99,17 +99,17 @@
   async function populateGodownFilter(companyId) {
     const sel = document.getElementById('pl-filter-godown');
     if (!companyId) {
-      sel.innerHTML = '<option value="">— select company first —</option>';
+      SafeHTML.set(sel, '<option value="">— select company first —</option>');
       sel.disabled = true;
       return;
     }
     const godowns = await DB.getGodownsForCompany(companyId);
     if (godowns.length === 0) {
-      sel.innerHTML = '<option value="">— no godowns for this company —</option>';
+      SafeHTML.set(sel, '<option value="">— no godowns for this company —</option>');
       sel.disabled = true;
       return;
     }
-    sel.innerHTML = '<option value="">All Godowns (this company)</option>';
+    SafeHTML.set(sel, '<option value="">All Godowns (this company)</option>');
     godowns.forEach(g => {
       const opt = document.createElement('option');
       opt.value = g.godown_id;
@@ -194,34 +194,34 @@
     }
 
     // Stats
-    document.getElementById('pl-stats').innerHTML = `
+    SafeHTML.set(document.getElementById('pl-stats'), `
       <div class="stat-card">
         <div class="stat-label">Party</div>
-        <div class="stat-value" style="font-size:1.3rem;">${party.name}</div>
-        <div class="stat-sub">${[party.village, party.phone].filter(Boolean).join(' · ')}</div>
+        <div class="stat-value" style="font-size:1.3rem;">${SafeHTML.text(party.name)}</div>
+        <div class="stat-sub">${SafeHTML.text([party.village, party.phone].filter(Boolean).join(' · '))}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Total Inward Bags${locationFilterActive ? ' (this location)' : ''}</div>
-        <div class="stat-value">${App.formatNumber(totalInwardBags, 0)}</div>
+        <div class="stat-label">Total Inward Bags${SafeHTML.text(locationFilterActive ? ' (this location)' : '')}</div>
+        <div class="stat-value">${SafeHTML.text(App.formatNumber(totalInwardBags, 0))}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Total Released Bags${locationFilterActive ? ' (this location)' : ''}</div>
-        <div class="stat-value">${App.formatNumber(totalOutwardBags, 0)}</div>
+        <div class="stat-label">Total Released Bags${SafeHTML.text(locationFilterActive ? ' (this location)' : '')}</div>
+        <div class="stat-value">${SafeHTML.text(App.formatNumber(totalOutwardBags, 0))}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Current Stock (Bags)${locationFilterActive ? ' (this location)' : ''}</div>
-        <div class="stat-value" style="color:var(--accent);">${App.formatNumber(totalRemainingBags, 0)}</div>
+        <div class="stat-label">Current Stock (Bags)${SafeHTML.text(locationFilterActive ? ' (this location)' : '')}</div>
+        <div class="stat-value" style="color:var(--accent);">${SafeHTML.text(App.formatNumber(totalRemainingBags, 0))}</div>
       </div>
-    `;
+    `);
 
     if (commodityData.length === 0) {
-      document.getElementById('pl-tabs').innerHTML = '';
-      document.getElementById('pl-tab-content').innerHTML = `
+      SafeHTML.set(document.getElementById('pl-tabs'), '');
+      SafeHTML.set(document.getElementById('pl-tab-content'), `
         <div class="empty-state" style="margin-top:20px;">
           <div class="empty-icon">📦</div>
-          <p>${locationFilterActive ? 'This party has no stock or transactions at the selected location' : 'No transactions found for this party'}</p>
+          <p>${SafeHTML.text(locationFilterActive ? 'This party has no stock or transactions at the selected location' : 'No transactions found for this party')}</p>
         </div>
-      `;
+      `);
       return;
     }
 
@@ -229,18 +229,18 @@
 
     // Tabs
     const tabsEl = document.getElementById('pl-tabs');
-    tabsEl.innerHTML = commodityData.map((cd, idx) => `
-      <button class="tab-btn ${idx === activeTabIdx ? 'active' : ''}" data-idx="${idx}">
-        ${cd.commodity.commodity_name}${cd.commodity.variety ? ' / ' + cd.commodity.variety : ''}
-        <span class="badge badge-green" style="margin-left:6px;">${cd.remaining}</span>
+    SafeHTML.set(tabsEl, commodityData.map((cd, idx) => `
+      <button class="tab-btn ${SafeHTML.text(idx === activeTabIdx ? 'active' : '')}" data-idx="${SafeHTML.text(idx)}">
+        ${SafeHTML.text(cd.commodity.commodity_name)}${SafeHTML.text(cd.commodity.variety ? ' / ' + cd.commodity.variety : '')}
+        <span class="badge badge-green" style="margin-left:6px;">${SafeHTML.text(cd.remaining)}</span>
       </button>
-    `).join('');
+    `).join(''));
 
     // Tab content
     const contentEl = document.getElementById('pl-tab-content');
-    contentEl.innerHTML = commodityData.map((cd, idx) =>
-      `<div class="tab-content ${idx === activeTabIdx ? 'active' : ''}" data-idx="${idx}">${renderCommoditySection(cd)}</div>`
-    ).join('');
+    SafeHTML.set(contentEl, commodityData.map((cd, idx) =>
+      `<div class="tab-content ${SafeHTML.text(idx === activeTabIdx ? 'active' : '')}" data-idx="${SafeHTML.text(idx)}">${renderCommoditySection(cd)}</div>`
+    ).join(''));
 
     // Tab switching
     tabsEl.querySelectorAll('.tab-btn').forEach(btn => {
@@ -260,7 +260,7 @@
     function records(title, entries, numberKey) {
       return `
         <div class="card">
-          <div class="card-title">${title} Records — ${label}</div>
+          <div class="card-title">${SafeHTML.text(title)} Records — ${SafeHTML.text(label)}</div>
           <div class="table-wrapper">
             <table>
               <thead><tr>
@@ -270,12 +270,12 @@
               <tbody>
                 ${entries.length ? entries.map(entry => `
                   <tr>
-                    <td><strong>${entry.gate_pass_no || entry[numberKey] || '—'}</strong></td>
-                    <td>${App.formatDate(entry.date)}</td>
-                    <td>${entry.no_of_bags}</td>
-                    <td>${App.formatNumber(entry.weight)}</td>
-                    <td>${App.formatNumber(entry.kanta_weight)}</td>
-                  </tr>`).join('') : `<tr><td colspan="5" class="table-empty">No ${title.toLowerCase()} records match the current filter</td></tr>`}
+                    <td><strong>${SafeHTML.text(entry.gate_pass_no || entry[numberKey] || '—')}</strong></td>
+                    <td>${SafeHTML.text(App.formatDate(entry.date))}</td>
+                    <td>${SafeHTML.text(entry.no_of_bags)}</td>
+                    <td>${SafeHTML.text(App.formatNumber(entry.weight))}</td>
+                    <td>${SafeHTML.text(App.formatNumber(entry.kanta_weight))}</td>
+                  </tr>`).join('') : `<tr><td colspan="5" class="table-empty">No ${SafeHTML.text(title.toLowerCase())} records match the current filter</td></tr>`}
               </tbody>
             </table>
           </div>

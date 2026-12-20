@@ -14,7 +14,7 @@ const TrolleyReport = (function () {
      same convention as the rest of the app).
      ============================================================ */
   async function renderTrolleyReport(container) {
-    container.innerHTML = `
+    SafeHTML.set(container, `
       <div class="card no-print">
         <div class="card-title">Trolley Report — Filters</div>
         <div class="filter-bar">
@@ -57,7 +57,7 @@ const TrolleyReport = (function () {
         </div>
       </div>
       <div id="rpt-output"></div>
-    `;
+    `);
 
     await refreshTrolleyFilterOptions();
     document.getElementById('rpt-generate').addEventListener('click', generateTrolleyReport);
@@ -70,7 +70,7 @@ const TrolleyReport = (function () {
 
     const keepGodown = gSel.value;
     const godowns = await DB.getAll('godowns');
-    gSel.innerHTML = '<option value="">All Godowns</option>';
+    SafeHTML.set(gSel, '<option value="">All Godowns</option>');
     godowns.forEach(g => {
       const opt = document.createElement('option');
       opt.value = g.godown_id;
@@ -81,7 +81,7 @@ const TrolleyReport = (function () {
 
     const keepCommodity = cSel.value;
     const commodities = await DB.getAll('commodities');
-    cSel.innerHTML = '<option value="">All Commodities</option>';
+    SafeHTML.set(cSel, '<option value="">All Commodities</option>');
     commodities.forEach(c => {
       const opt = document.createElement('option');
       opt.value = c.commodity_id;
@@ -151,17 +151,17 @@ const TrolleyReport = (function () {
     const commodityName = commodityId ? (commodityMap[commodityId] || '—') : 'All Commodities';
 
     const output = document.getElementById('rpt-output');
-    output.innerHTML = `
+    SafeHTML.set(output, `
       <div class="card">
         <div style="padding:0 0 12px;">
           <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">Trolley Report</h1>
         </div>
         <div style="font-size:0.85rem; line-height:1.9; margin-bottom:16px;">
-          <div><strong>Stock Type:</strong> ${typeLabel}</div>
-          <div><strong>Date Range:</strong> ${dateRangeText}</div>
-          <div><strong>Godown:</strong> ${godownName}</div>
-          <div><strong>Commodity:</strong> ${commodityName}</div>
-          <div><strong>Rate (₹/Qtl):</strong> ${App.formatNumber(rate)}</div>
+          <div><strong>Stock Type:</strong> ${SafeHTML.text(typeLabel)}</div>
+          <div><strong>Date Range:</strong> ${SafeHTML.text(dateRangeText)}</div>
+          <div><strong>Godown:</strong> ${SafeHTML.text(godownName)}</div>
+          <div><strong>Commodity:</strong> ${SafeHTML.text(commodityName)}</div>
+          <div><strong>Rate (₹/Qtl):</strong> ${SafeHTML.text(App.formatNumber(rate))}</div>
         </div>
         <div class="header-actions no-print" style="margin-bottom:12px;">
           <button class="btn btn-secondary btn-sm" data-print-report="Trolley Report">🖨️ Print</button>
@@ -187,23 +187,23 @@ const TrolleyReport = (function () {
               </tr>
             </thead>
             <tbody>
-              ${rows.length === 0 ? `<tr><td colspan="${type === 'both' ? 13 : 12}" class="table-empty">No records match the selected filters</td></tr>` :
+              ${rows.length === 0 ? `<tr><td colspan="${SafeHTML.text(type === 'both' ? 13 : 12)}" class="table-empty">No records match the selected filters</td></tr>` :
                 rows.map(r => `
                   <tr>
-                    <td>${App.formatDate(r.date)}</td>
-                    <td>${r._ref || '—'}</td>
-                    ${type === 'both' ? `<td>${r._type}</td>` : ''}
-                    <td>${commodityMap[r.commodity_id] || '—'}</td>
-                    <td>${r.vehicle_no || '—'}</td>
-                    <td>${r.no_of_bags}</td>
-                    <td>${App.formatNumber(r.weight)}</td>
-                    <td>${App.formatNumber(rate)}</td>
-                    <td>${App.formatNumber(r._freight)}</td>
-                    <td>${godownMap[r.godown_id] || '—'}</td>
-                    <td>${companyMap[r.company_id] || '—'}</td>
-                    <td>${partyMap[r.party_id] || '—'}</td>
-                    <td>${App.formatNumber(r.kanta_weight)}</td>
-                    <td>${App.formatNumber(r._avg, 3)}</td>
+                    <td>${SafeHTML.text(App.formatDate(r.date))}</td>
+                    <td>${SafeHTML.text(r._ref || '—')}</td>
+                    ${type === 'both' ? `<td>${SafeHTML.text(r._type)}</td>` : ''}
+                    <td>${SafeHTML.text(commodityMap[r.commodity_id] || '—')}</td>
+                    <td>${SafeHTML.text(r.vehicle_no || '—')}</td>
+                    <td>${SafeHTML.text(r.no_of_bags)}</td>
+                    <td>${SafeHTML.text(App.formatNumber(r.weight))}</td>
+                    <td>${SafeHTML.text(App.formatNumber(rate))}</td>
+                    <td>${SafeHTML.text(App.formatNumber(r._freight))}</td>
+                    <td>${SafeHTML.text(godownMap[r.godown_id] || '—')}</td>
+                    <td>${SafeHTML.text(companyMap[r.company_id] || '—')}</td>
+                    <td>${SafeHTML.text(partyMap[r.party_id] || '—')}</td>
+                    <td>${SafeHTML.text(App.formatNumber(r.kanta_weight))}</td>
+                    <td>${SafeHTML.text(App.formatNumber(r._avg, 3))}</td>
                   </tr>
                 `).join('')
               }
@@ -211,20 +211,20 @@ const TrolleyReport = (function () {
             ${rows.length > 0 ? `
             <tfoot>
               <tr class="rent-total-row">
-                <td colspan="${type === 'both' ? 5 : 4}"><strong>Total</strong></td>
-                <td><strong>${totalBags}</strong></td>
-                <td><strong>${App.formatNumber(totalWeight)}</strong></td>
+                <td colspan="${SafeHTML.text(type === 'both' ? 5 : 4)}"><strong>Total</strong></td>
+                <td><strong>${SafeHTML.text(totalBags)}</strong></td>
+                <td><strong>${SafeHTML.text(App.formatNumber(totalWeight))}</strong></td>
                 <td></td>
-                <td><strong>${App.formatNumber(totalFreight)}</strong></td>
+                <td><strong>${SafeHTML.text(App.formatNumber(totalFreight))}</strong></td>
                 <td colspan="3"></td>
-                <td><strong>${App.formatNumber(totalKantaWeight)}</strong></td>
+                <td><strong>${SafeHTML.text(App.formatNumber(totalKantaWeight))}</strong></td>
                 <td></td>
               </tr>
             </tfoot>` : ''}
           </table>
         </div>
       </div>
-    `;
+    `);
   }
 
   return { render: renderTrolleyReport };

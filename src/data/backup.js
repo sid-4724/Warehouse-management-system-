@@ -66,7 +66,7 @@
 
       <hr class="section-divider">
 
-      <div class="card" ${window.warehouseDesktop || !['localhost','127.0.0.1'].includes(location.hostname) ? 'hidden' : ''}>
+      <div class="card" ${SafeHTML.text(window.warehouseDesktop || !['localhost','127.0.0.1'].includes(location.hostname) ? 'hidden' : '')}>
         <div class="card-title">🔄 Automatic Backup Folder</div>
         <p style="color:var(--text-dim); margin-bottom:16px; font-size:0.88rem;">
           Enter a folder path on this computer. Once set, GodownMS will automatically save a
@@ -115,7 +115,7 @@
 
       <hr class="section-divider">
 
-      <div class="card" ${window.warehouseDesktop ? 'hidden' : ''}>
+      <div class="card" ${SafeHTML.text(window.warehouseDesktop ? 'hidden' : '')}>
         <div class="card-title">Where is my data actually stored?</div>
         <div style="font-size:0.85rem; line-height:1.7; color:var(--text-dim);">
           <p style="margin-bottom:10px;">
@@ -152,7 +152,7 @@
 
   async function init() {
     const pageEl = document.getElementById('page-' + PAGE);
-    pageEl.innerHTML = buildHTML();
+    SafeHTML.set(pageEl, buildHTML());
     if (window.warehouseDesktop) {
       document.getElementById('native-backup-folder').textContent = await window.warehouseDesktop.folder();
       document.getElementById('native-open-folder').onclick = () =>
@@ -169,8 +169,7 @@
 
     document.getElementById('data-desktop-save-now').addEventListener('click', async () => {
       await App.saveToDesktopFile();
-      document.getElementById('data-desktop-save-info').innerHTML =
-        `<span style="color:var(--success)">✓ Saved at ${new Date().toLocaleTimeString()}</span>`;
+      SafeHTML.set(document.getElementById('data-desktop-save-info'), `<span style="color:var(--success)">✓ Saved at ${SafeHTML.text(new Date().toLocaleTimeString())}</span>`);
     });
 
     const desktopPath = App.getDesktopDataFilePath();
@@ -187,8 +186,7 @@
       }
       await DB.saveBackupSettings({ enabled: true, folder });
       App.showToast('Auto-backup enabled');
-      document.getElementById('data-backup-info').innerHTML =
-        '<span style="color:var(--text-muted)">Saving a first backup…</span>';
+      SafeHTML.set(document.getElementById('data-backup-info'), '<span style="color:var(--text-muted)">Saving a first backup…</span>');
       const status = await App.backupNow();
       renderBackupStatus(status);
     });
@@ -197,13 +195,11 @@
       const cfg = await DB.getBackupSettings();
       await DB.saveBackupSettings({ enabled: false, folder: cfg.folder || '' });
       App.showToast('Auto-backup disabled');
-      document.getElementById('data-backup-info').innerHTML =
-        '<span style="color:var(--text-muted)">Auto-backup is off</span>';
+      SafeHTML.set(document.getElementById('data-backup-info'), '<span style="color:var(--text-muted)">Auto-backup is off</span>');
     });
 
     document.getElementById('data-backup-now').addEventListener('click', async () => {
-      document.getElementById('data-backup-info').innerHTML =
-        '<span style="color:var(--text-muted)">Backing up…</span>';
+      SafeHTML.set(document.getElementById('data-backup-info'), '<span style="color:var(--text-muted)">Backing up…</span>');
       const status = await App.backupNow();
       renderBackupStatus(status);
     });
@@ -211,11 +207,11 @@
     function renderBackupStatus(status) {
       const el = document.getElementById('data-backup-info');
       if (!status || status.ok === null) {
-        el.innerHTML = '<span style="color:var(--text-muted)">No backup yet.</span>';
+        SafeHTML.set(el, '<span style="color:var(--text-muted)">No backup yet.</span>');
       } else if (status.ok) {
-        el.innerHTML = `<span style="color:var(--success)">✓ ${status.message} at ${status.time.toLocaleTimeString()}</span>`;
+        SafeHTML.set(el, `<span style="color:var(--success)">✓ ${SafeHTML.text(status.message)} at ${SafeHTML.text(status.time.toLocaleTimeString())}</span>`);
       } else {
-        el.innerHTML = `<span style="color:var(--danger)">✗ ${status.message}</span>`;
+        SafeHTML.set(el, `<span style="color:var(--danger)">✗ ${SafeHTML.text(status.message)}</span>`);
       }
     }
 
@@ -243,8 +239,7 @@
       a.click();
       URL.revokeObjectURL(url);
 
-      document.getElementById('data-export-info').innerHTML =
-        `<span style="color:var(--success)">✓ Backup downloaded at ${new Date().toLocaleTimeString()}</span>`;
+      SafeHTML.set(document.getElementById('data-export-info'), `<span style="color:var(--success)">✓ Backup downloaded at ${SafeHTML.text(new Date().toLocaleTimeString())}</span>`);
       App.showToast('Backup exported successfully');
     } catch (err) {
       App.showToast('Export failed: ' + err.message, 'error');
@@ -254,6 +249,11 @@
   async function importData(e) {
     const file = e.target.files[0];
     if (!file) return;
+    if (file.size > SnapshotSchema.MAX_BYTES) {
+      App.showToast('Backup exceeds the 32 MiB import limit.', 'error');
+      e.target.value = '';
+      return;
+    }
 
     const fullRestore = document.getElementById('data-import-replace').checked;
 
@@ -269,7 +269,7 @@
 
     try {
       const text = await file.text();
-      const data = JSON.parse(text.replace(/^\uFEFF/, ''));
+      const data = SnapshotSchema.parse(text);
 
       if (!data.parties && !data.inward) {
         App.showToast('Invalid backup file format', 'error');
@@ -306,42 +306,42 @@
     const outward     = await DB.getAll('outward');
     const rates       = await DB.getAll('rates');
 
-    document.getElementById('data-info').innerHTML = `
+    SafeHTML.set(document.getElementById('data-info'), `
       <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px;">
         <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
           <span class="label">Parties</span>
-          <span class="value">${parties.length}</span>
+          <span class="value">${SafeHTML.text(parties.length)}</span>
         </div>
         <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
           <span class="label">Commodities</span>
-          <span class="value">${commodities.length}</span>
+          <span class="value">${SafeHTML.text(commodities.length)}</span>
         </div>
         <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
           <span class="label">Godowns</span>
-          <span class="value">${godowns.length}</span>
+          <span class="value">${SafeHTML.text(godowns.length)}</span>
         </div>
         <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
           <span class="label">Warehousing Companies</span>
-          <span class="value">${companies.length}</span>
+          <span class="value">${SafeHTML.text(companies.length)}</span>
         </div>
         <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
           <span class="label">Kantas</span>
-          <span class="value">${kantas.length}</span>
+          <span class="value">${SafeHTML.text(kantas.length)}</span>
         </div>
         <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
           <span class="label">Inward Entries</span>
-          <span class="value">${inward.length}</span>
+          <span class="value">${SafeHTML.text(inward.length)}</span>
         </div>
         <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
           <span class="label">Outward Entries</span>
-          <span class="value">${outward.length}</span>
+          <span class="value">${SafeHTML.text(outward.length)}</span>
         </div>
         <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
           <span class="label">Rates</span>
-          <span class="value">${rates.length}</span>
+          <span class="value">${SafeHTML.text(rates.length)}</span>
         </div>
       </div>
-    `;
+    `);
   }
 
   App.registerPage(PAGE, { init, show });

@@ -120,6 +120,8 @@ a:hover { color: var(--accent-hover); }
   z-index: 5000;
 }
 .lock-overlay.show { display: flex; }
+body.lock-active #app, body.lock-active #modal-overlay, body.lock-active #print-slip-container { visibility: hidden !important; }
+@media print { body.lock-active * { visibility: hidden !important; } }
 body.lock-active .main-content,
 body.lock-active .sidebar {
   filter: blur(4px);

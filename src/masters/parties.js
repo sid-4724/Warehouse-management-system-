@@ -1,7 +1,7 @@
 (function () {
   var partiesPage = {
     async init() {
-      document.getElementById('page-master-parties').innerHTML = `
+      SafeHTML.set(document.getElementById('page-master-parties'), `
         <div class="page-header">
           <span class="page-icon">👤</span>
           <h2>Parties</h2>
@@ -37,7 +37,7 @@
           <div class="card-title">All Parties</div>
           <div id="mp-list"></div>
         </div>
-      `;
+      `);
       document.getElementById('mp-add').addEventListener('click', async function () {
         var name = document.getElementById('mp-name').value.trim();
         if (!name) { App.showToast('Name is required', 'error'); return; }
@@ -59,21 +59,21 @@
       var parties = await DB.getAll('parties');
       var el = document.getElementById('mp-list');
       if (parties.length === 0) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><p>No parties added yet</p></div>';
+        SafeHTML.set(el, '<div class="empty-state"><div class="empty-icon">👤</div><p>No parties added yet</p></div>');
         return;
       }
-      el.innerHTML = parties.map(function (p) { return `
-        <div class="master-list-item" data-id="${p.party_id}">
+      SafeHTML.set(el, parties.map(function (p) { return `
+        <div class="master-list-item" data-id="${SafeHTML.text(p.party_id)}">
           <div class="item-info">
-            <div class="item-name">${p.name}</div>
-            <div class="item-detail">${[p.village, p.phone, p.address].filter(Boolean).join(' · ')}</div>
+            <div class="item-name">${SafeHTML.text(p.name)}</div>
+            <div class="item-detail">${SafeHTML.text([p.village, p.phone, p.address].filter(Boolean).join(' · '))}</div>
           </div>
           <div class="item-actions no-print">
-            <button class="btn btn-sm btn-secondary edit-party" data-id="${p.party_id}">✏️</button>
-            <button class="btn btn-sm btn-danger del-party" data-id="${p.party_id}">🗑️</button>
+            <button class="btn btn-sm btn-secondary edit-party" data-id="${SafeHTML.text(p.party_id)}">✏️</button>
+            <button class="btn btn-sm btn-danger del-party" data-id="${SafeHTML.text(p.party_id)}">🗑️</button>
           </div>
         </div>
-      `; }).join('');
+      `; }).join(''));
 
       el.querySelectorAll('.del-party').forEach(function (btn) {
         btn.addEventListener('click', async function () {
@@ -97,19 +97,19 @@
             <div class="form-grid" style="grid-template-columns:1fr 1fr;">
               <div class="form-group span-2">
                 <label>Name *</label>
-                <input type="text" id="ep-name" value="${party.name}">
+                <input type="text" id="ep-name" value="${SafeHTML.text(party.name)}">
               </div>
               <div class="form-group span-2">
                 <label>Address</label>
-                <input type="text" id="ep-address" value="${party.address || ''}">
+                <input type="text" id="ep-address" value="${SafeHTML.text(party.address || '')}">
               </div>
               <div class="form-group">
                 <label>Phone</label>
-                <input type="tel" id="ep-phone" value="${party.phone || ''}">
+                <input type="tel" id="ep-phone" value="${SafeHTML.text(party.phone || '')}">
               </div>
               <div class="form-group">
                 <label>Village</label>
-                <input type="text" id="ep-village" value="${party.village || ''}">
+                <input type="text" id="ep-village" value="${SafeHTML.text(party.village || '')}">
               </div>
             </div>
             <div class="btn-group" style="justify-content:flex-end;">

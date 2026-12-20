@@ -20,7 +20,7 @@
       </div>
 
       <div class="tabs no-print" id="rp-tabs">
-        ${TABS.map(t => `<button class="tab-btn" data-tab="${t.id}">${t.label}</button>`).join('')}
+        ${TABS.map(t => `<button class="tab-btn" data-tab="${SafeHTML.text(t.id)}">${SafeHTML.text(t.label)}</button>`).join('')}
       </div>
 
       <div id="rp-tab-content"></div>
@@ -28,7 +28,7 @@
   }
 
   async function init() {
-    document.getElementById('page-' + PAGE).innerHTML = buildHTML();
+    SafeHTML.set(document.getElementById('page-' + PAGE), buildHTML());
     document.getElementById('rp-tabs').querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });

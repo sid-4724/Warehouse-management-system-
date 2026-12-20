@@ -13,6 +13,7 @@ const App = (function () {
 
   /* ---------- navigation ---------- */
   function navigate(pageName) {
+    if (Security.locked) return;
     const reportTab = pageName === 'trolley-report' ? 'trolley-report' : undefined;
     if (reportTab) pageName = 'reports';
     if (!pages[pageName]) pageName = 'inward';
@@ -53,7 +54,7 @@ const App = (function () {
   function showModal(html) {
     const overlay = document.getElementById('modal-overlay');
     const content = document.getElementById('modal-content');
-    content.innerHTML = html;
+    SafeHTML.set(content, html);
     overlay.classList.add('show');
     overlay.onclick = function (e) {
       if (e.target === overlay) hideModal();
@@ -88,113 +89,11 @@ const App = (function () {
   /* ============================================================
      APP LOCK — single shared PIN/password gate shown on startup
      ============================================================ */
-  var UNLOCK_SESSION_KEY = 'godownms_unlocked';
-  var idleTimer = null;
-  var IDLE_LIMIT_MS = 10 * 60 * 1000;
-
-  function randomHex(len) {
-    var bytes = new Uint8Array(len);
-    (window.crypto || window.msCrypto).getRandomValues(bytes);
-    return Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-  }
-
-  async function hashPassword(password, salt) {
-    var text = salt + ':' + password;
-    // Web Crypto (SHA-256) is used whenever available — it requires a
-    // "secure context", which http://localhost (how this app is normally
-    // run) satisfies. Falls back to a simple hash otherwise so the lock
-    // still works even if crypto.subtle isn't available for some reason.
-    if (window.crypto && window.crypto.subtle && window.isSecureContext) {
-      try {
-        var enc = new TextEncoder().encode(text);
-        var digest = await window.crypto.subtle.digest('SHA-256', enc);
-        return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-      } catch (e) { /* fall through */ }
-    }
-    var hash = 0;
-    for (var i = 0; i < text.length; i++) {
-      hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
-    }
-    return 'w' + Math.abs(hash).toString(16);
-  }
-
-  function buildLockScreenHTML(hint, showError) {
-    return (
-      '<div class="lock-screen-card">' +
-        '<div class="lock-screen-icon">🔒</div>' +
-        '<h2>GodownMS is Locked</h2>' +
-        '<p>This contains confidential business data. Enter the password to continue.</p>' +
-        '<input type="password" id="lock-input" placeholder="Enter password" autocomplete="off">' +
-        (showError ? '<p class="lock-error">Incorrect password. Try again.</p>' : '') +
-        (hint ? '<p class="lock-hint">Hint: ' + String(hint).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') + '</p>' : '') +
-        '<button class="btn btn-primary" id="lock-submit" style="width:100%;margin-top:14px;">Unlock</button>' +
-      '</div>'
-    );
-  }
-
-  function checkAppLock() {
-    return DB.getAppLockSettings().then(function (lock) {
-      if (!lock.enabled || !lock.hash) return true;
-      if (sessionStorage.getItem(UNLOCK_SESSION_KEY) === '1') return true;
-
-      return new Promise(function (resolve) {
-        var overlay = document.getElementById('lock-overlay');
-
-        function render(showError) {
-          overlay.innerHTML = buildLockScreenHTML(lock.hint, showError);
-          overlay.classList.add('show');
-          document.body.classList.add('lock-active');
-          var input = document.getElementById('lock-input');
-          input.focus();
-
-          function attempt() {
-            var val = input.value;
-            hashPassword(val, lock.salt).then(function (h) {
-              if (h === lock.hash) {
-                sessionStorage.setItem(UNLOCK_SESSION_KEY, '1');
-                overlay.classList.remove('show');
-                overlay.innerHTML = '';
-                document.body.classList.remove('lock-active');
-                resolve(true);
-              } else {
-                render(true);
-              }
-            });
-          }
-
-          document.getElementById('lock-submit').onclick = attempt;
-          input.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') attempt();
-          });
-        }
-
-        render(false);
-      });
-    });
-  }
-
-  function lockNow() {
-    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
-    sessionStorage.removeItem(UNLOCK_SESSION_KEY);
-    location.reload();
-  }
-
-  async function startIdleLock() {
-    var settings = await DB.getAppLockSettings();
-    var minutes = Number(settings.idle_minutes);
-    IDLE_LIMIT_MS = (Number.isFinite(minutes) ? Math.min(480, Math.max(1, minutes)) : 10) * 60 * 1000;
-    if (idleTimer) clearTimeout(idleTimer);
-    var reset = function () {
-      clearTimeout(idleTimer);
-      if (sessionStorage.getItem(UNLOCK_SESSION_KEY) === '1') {
-        idleTimer = setTimeout(lockNow, IDLE_LIMIT_MS);
-      }
-    };
-    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove'].forEach(function (eventName) {
-      document.addEventListener(eventName, reset, { passive: true });
-    });
-    reset();
-  }
+  const randomHex = len => Array.from(crypto.getRandomValues(new Uint8Array(len)), b => b.toString(16).padStart(2,"0")).join("");
+  const hashPassword = (password, salt) => Security.hashPassword(password, salt);
+  const checkAppLock = () => Security.lockNow(true);
+  const lockNow = () => Security.lockNow();
+  const startIdleLock = () => Security.refresh();
 
   /* ============================================================
      AUTOMATIC BACKUP TO A LOCAL FOLDER
@@ -271,7 +170,7 @@ const App = (function () {
   async function populateSelect(selectEl, storeName, valueKey, labelFn, addBlank) {
     if (addBlank === undefined) addBlank = true;
     var items = await DB.getAll(storeName);
-    selectEl.innerHTML = '';
+    SafeHTML.set(selectEl, '');
     if (addBlank) {
       var opt = document.createElement('option');
       opt.value = '';
@@ -288,6 +187,7 @@ const App = (function () {
 
   /* ---------- PRINT ---------- */
   async function printCurrentPage(title) {
+    if (Security.locked) return;
     var printTitle = title || document.querySelector('.page.active .page-header h2');
     var titleText = (typeof printTitle === 'string') ? printTitle : (printTitle ? printTitle.textContent : '');
 
@@ -302,12 +202,11 @@ const App = (function () {
       var active = document.querySelector('.page.active');
       if (active) active.insertBefore(header, active.firstChild);
     }
-    header.innerHTML =
-      '<h1>' + settings.company_name + '</h1>' +
-      (settings.address ? '<p style="font-size:12px;">' + settings.address + '</p>' : '') +
-      (contactLine ? '<p style="font-size:11px;">' + contactLine + '</p>' : '') +
-      (titleText ? '<p style="font-weight:600; margin-top:6px;">' + titleText + '</p>' : '') +
-      '<p>Printed on ' + new Date().toLocaleString('en-IN') + '</p>';
+    SafeHTML.set(header, '<h1>' + SafeHTML.text(settings.company_name) + '</h1>' +
+      (settings.address ? '<p style="font-size:12px;">' + SafeHTML.text(settings.address) + '</p>' : '') +
+      (contactLine ? '<p style="font-size:11px;">' + SafeHTML.text(contactLine) + '</p>' : '') +
+      (titleText ? '<p style="font-weight:600; margin-top:6px;">' + SafeHTML.text(titleText) + '</p>' : '') +
+      '<p>Printed on ' + new Date().toLocaleString('en-IN') + '</p>');
 
     window.print();
   }
@@ -315,13 +214,14 @@ const App = (function () {
   /* Print a single standalone document (e.g. a gate-pass / outward slip)
      instead of the whole page — used when printing one specific entry. */
   function printSlip(html) {
+    if (Security.locked) return;
     var container = document.getElementById('print-slip-container');
     if (!container) {
       container = document.createElement('div');
       container.id = 'print-slip-container';
       document.body.appendChild(container);
     }
-    container.innerHTML = html;
+    SafeHTML.set(container, html);
     document.body.classList.add('print-slip-active');
     window.print();
   }
@@ -461,16 +361,15 @@ const App = (function () {
   function showStartupError(err) {
     var isFileProtocol = location.protocol === 'file:';
     var main = document.querySelector('.main-content') || document.body;
-    main.innerHTML =
-      '<div style="max-width:640px;margin:60px auto;padding:24px;font-family:system-ui,sans-serif;">' +
+    SafeHTML.set(main, '<div style="max-width:640px;margin:60px auto;padding:24px;font-family:system-ui,sans-serif;">' +
       '<h2 style="margin-bottom:12px;">⚠️ Could not start GodownMS</h2>' +
-      '<p style="margin-bottom:12px;color:#a33;">' + (err && err.message ? err.message : String(err)) + '</p>' +
+      '<p style="margin-bottom:12px;color:#a33;">' + SafeHTML.text(err && err.message ? err.message : String(err)) + '</p>' +
       (isFileProtocol
         ? '<p style="margin-bottom:12px;">This usually happens because the browser blocks local storage (IndexedDB) when a page is opened directly as a file (<code>file://...</code>), which some browsers — especially Safari — do not allow.</p>' +
           '<p><strong>Fix:</strong> run this app through a local web server instead of double-clicking the file. See the included <code>serve.py</code> / <code>start_server</code> script, or open it in Chrome or Edge, which usually allow this.</p>'
         : '<p>Please refresh the page. If this keeps happening, try a different browser (Chrome or Edge recommended).</p>'
       ) +
-      '</div>';
+      '</div>');
   }
 
   document.addEventListener('DOMContentLoaded', init);

@@ -1,7 +1,7 @@
 (function () {
   var companiesPage = {
     async init() {
-      document.getElementById('page-master-companies').innerHTML = `
+      SafeHTML.set(document.getElementById('page-master-companies'), `
         <div class="page-header">
           <span class="page-icon">🏬</span>
           <h2>Warehousing Companies</h2>
@@ -22,7 +22,7 @@
           <div class="card-title">All Warehousing Companies</div>
           <div id="mc2-list"></div>
         </div>
-      `;
+      `);
       document.getElementById('mc2-add').addEventListener('click', async function () {
         var name = document.getElementById('mc2-name').value.trim();
         if (!name) { App.showToast('Name required', 'error'); return; }
@@ -37,22 +37,22 @@
       var allGodowns = await DB.getAll('godowns');
       var el = document.getElementById('mc2-list');
       if (companies.length === 0) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-icon">🏬</div><p>No warehousing companies yet</p></div>';
+        SafeHTML.set(el, '<div class="empty-state"><div class="empty-icon">🏬</div><p>No warehousing companies yet</p></div>');
         return;
       }
-      el.innerHTML = companies.map(function (c) {
+      SafeHTML.set(el, companies.map(function (c) {
         var godowns = allGodowns.filter(function (g) { return g.company_id === c.company_id; });
         var godownsHtml = godowns.length === 0
           ? '<div style="color:var(--text-muted); font-size:0.8rem; padding:4px 0;">No godowns added yet</div>'
           : godowns.map(function (g) { return `
               <div class="master-list-item" style="padding:6px 0; border-bottom:1px dashed var(--border);">
                 <div class="item-info">
-                  <div class="item-name" style="font-size:0.88rem;">🏢 ${g.godown_name}${g.chamber_no ? ' – Ch.' + g.chamber_no : ''}</div>
-                  <div class="item-detail">Capacity: ${g.capacity_bags || '—'} bags</div>
+                  <div class="item-name" style="font-size:0.88rem;">🏢 ${SafeHTML.text(g.godown_name)}${SafeHTML.text(g.chamber_no ? ' – Ch.' + g.chamber_no : '')}</div>
+                  <div class="item-detail">Capacity: ${SafeHTML.text(g.capacity_bags || '—')} bags</div>
                 </div>
                 <div class="item-actions no-print">
-                  <button class="btn btn-sm btn-secondary edit-godown" data-id="${g.godown_id}">✏️</button>
-                  <button class="btn btn-sm btn-danger del-godown" data-id="${g.godown_id}">🗑️</button>
+                  <button class="btn btn-sm btn-secondary edit-godown" data-id="${SafeHTML.text(g.godown_id)}">✏️</button>
+                  <button class="btn btn-sm btn-danger del-godown" data-id="${SafeHTML.text(g.godown_id)}">🗑️</button>
                 </div>
               </div>
             `; }).join('');
@@ -61,25 +61,25 @@
         <div class="master-list-item" style="flex-direction:column; align-items:stretch; gap:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
             <div class="item-info">
-              <div class="item-name">${c.company_name}</div>
+              <div class="item-name">${SafeHTML.text(c.company_name)}</div>
             </div>
             <div class="item-actions no-print">
-              <button class="btn btn-sm btn-secondary edit-company2" data-id="${c.company_id}">✏️</button>
-              <button class="btn btn-sm btn-danger del-company2" data-id="${c.company_id}">🗑️</button>
+              <button class="btn btn-sm btn-secondary edit-company2" data-id="${SafeHTML.text(c.company_id)}">✏️</button>
+              <button class="btn btn-sm btn-danger del-company2" data-id="${SafeHTML.text(c.company_id)}">🗑️</button>
             </div>
           </div>
           <div class="no-print" style="background:var(--bg-active); border-radius:var(--radius); border:1px solid var(--border); padding:10px 12px;">
             <div style="font-size:0.78rem; color:var(--text-dim); font-weight:600; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.03em;">Godowns operated by this Company</div>
             ${godownsHtml}
             <div class="form-grid" style="grid-template-columns: 2fr 1fr 1fr auto; margin-top:8px;">
-              <input type="text" class="new-godown-name" data-company-id="${c.company_id}" placeholder="Godown name...">
-              <input type="text" class="new-godown-chamber" data-company-id="${c.company_id}" placeholder="Chamber no.">
-              <input type="number" class="new-godown-capacity" data-company-id="${c.company_id}" placeholder="Capacity (bags)" min="0">
-              <button class="btn btn-sm btn-primary add-godown-btn" data-company-id="${c.company_id}">＋ Add</button>
+              <input type="text" class="new-godown-name" data-company-id="${SafeHTML.text(c.company_id)}" placeholder="Godown name...">
+              <input type="text" class="new-godown-chamber" data-company-id="${SafeHTML.text(c.company_id)}" placeholder="Chamber no.">
+              <input type="number" class="new-godown-capacity" data-company-id="${SafeHTML.text(c.company_id)}" placeholder="Capacity (bags)" min="0">
+              <button class="btn btn-sm btn-primary add-godown-btn" data-company-id="${SafeHTML.text(c.company_id)}">＋ Add</button>
             </div>
           </div>
         </div>
-      `; }).join('');
+      `; }).join(''));
 
       el.querySelectorAll('.del-company2').forEach(function (btn) {
         btn.addEventListener('click', async function () {
@@ -108,7 +108,7 @@
             <div class="form-grid" style="grid-template-columns:1fr;">
               <div class="form-group">
                 <label>Warehousing Company Name *</label>
-                <input type="text" id="ecm-name" value="${item.company_name}">
+                <input type="text" id="ecm-name" value="${SafeHTML.text(item.company_name)}">
               </div>
             </div>
             <div class="btn-group" style="justify-content:flex-end;">
@@ -147,7 +147,7 @@
           if (!godown) return;
           var allCompanies = await DB.getAll('warehousing_companies');
           var companyOptions = allCompanies.map(function (c) {
-            return '<option value="' + c.company_id + '"' + (c.company_id === godown.company_id ? ' selected' : '') + '>' + c.company_name + '</option>';
+            return '<option value="' + SafeHTML.text(c.company_id) + '"' + (c.company_id === godown.company_id ? ' selected' : '') + '>' + SafeHTML.text(c.company_name) + '</option>';
           }).join('');
           var html = `
             <div class="modal-header">
@@ -164,15 +164,15 @@
             <div class="form-grid" style="grid-template-columns:2fr 1fr 1fr; margin-top:12px;">
               <div class="form-group">
                 <label>Godown Name *</label>
-                <input type="text" id="egd-name" value="${godown.godown_name}">
+                <input type="text" id="egd-name" value="${SafeHTML.text(godown.godown_name)}">
               </div>
               <div class="form-group">
                 <label>Chamber No.</label>
-                <input type="text" id="egd-chamber" value="${godown.chamber_no || ''}">
+                <input type="text" id="egd-chamber" value="${SafeHTML.text(godown.chamber_no || '')}">
               </div>
               <div class="form-group">
                 <label>Capacity (bags)</label>
-                <input type="number" id="egd-capacity" min="0" value="${godown.capacity_bags || ''}">
+                <input type="number" id="egd-capacity" min="0" value="${SafeHTML.text(godown.capacity_bags || '')}">
               </div>
             </div>
             <div class="btn-group" style="justify-content:flex-end;">

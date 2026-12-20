@@ -4,16 +4,7 @@ const { randomUUID } = require('node:crypto');
 const writeExcel = require('write-excel-file/node');
 
 const { makeWorkbook } = require('../src/data/workbook.js');
-
-async function atomicWrite(filename, content) {
-  const temporary = path.join(path.dirname(filename), '.' + randomUUID() + '.tmp');
-  try {
-    await fs.writeFile(temporary, content, { flag: 'wx', mode: 0o600, flush: true });
-    await fs.rename(temporary, filename);
-  } finally {
-    await fs.rm(temporary, { force: true });
-  }
-}
+const SnapshotSchema = require('../src/data/snapshot-schema.js');
 
 async function ensureBackupDirectory(folder) {
   await fs.mkdir(folder, { recursive: true, mode: 0o700 });
@@ -22,20 +13,30 @@ async function ensureBackupDirectory(folder) {
   }
 }
 
-async function writeBackup(folder, data, now = new Date()) {
+async function writeBackup(folder, data, now = new Date(), workbookFactory = makeWorkbook) {
   const day = [now.getFullYear(), String(now.getMonth() + 1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
   const daily = path.join(folder, 'Daily');
   await ensureBackupDirectory(folder);
   await ensureBackupDirectory(daily);
+  SnapshotSchema.validate(data);
   const json = JSON.stringify(data);
-  await atomicWrite(path.join(folder, 'GodownMS.json'), json);
-  await atomicWrite(path.join(daily, day + '.json'), json);
   const complete = path.join(folder, 'Complete Backup');
   await ensureBackupDirectory(complete);
-  await atomicWrite(path.join(complete, day + '.json'), json);
-  const bytes = await makeWorkbook(data, writeExcel).toBuffer();
-  await atomicWrite(path.join(daily, day + '.xlsx'), bytes);
-  await atomicWrite(path.join(folder, 'GodownMS.xlsx'), bytes);
+  const bytes = await workbookFactory(data, writeExcel).toBuffer();
+  const outputs = [[path.join(daily, day + '.xlsx'), bytes], [path.join(folder, 'GodownMS.xlsx'), bytes],
+    [path.join(daily, day + '.json'), json], [path.join(complete, day + '.json'), json],
+    [path.join(folder, 'GodownMS.json'), json]];
+  const staged = [];
+  try {
+    for (const [target, content] of outputs) {
+      const temporary = path.join(path.dirname(target), '.' + randomUUID() + '.tmp');
+      staged.push([temporary, target]);
+      await fs.writeFile(temporary, content, {flag:'wx', mode:0o600, flush:true});
+    }
+    for (const [temporary, target] of staged) await fs.rename(temporary, target);
+  } finally {
+    await Promise.all(staged.map(([temporary]) => fs.rm(temporary, {force:true})));
+  }
   return { folder, savedAt: now.toISOString() };
 }
 

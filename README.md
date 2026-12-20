@@ -2,6 +2,8 @@
 
 Warehouse MS records each delivery and release once. The same entry updates the party ledger, stock balance, and printable registers. At closing time, staff can check how many bags each party holds at each warehouse. The desktop edition also writes the records to Excel after each save.
 
+Backups are ordinary, unencrypted Excel and JSON files in Documents. The app applies Windows permissions for the current user and SYSTEM, but administrators and software running as that user can still read them. OneDrive and other backup services may keep additional copies under their own access rules. The app password protects the screen, not those files. See [security and deployment notes](docs/security-hardening.md) and the [verification record](docs/security-verification.md) before deploying the local security changes.
+
 ## Install on Windows
 
 The desktop edition supports Windows laptops and PCs with a 64-bit Intel or AMD processor. The Windows installer is unsigned, so Windows may display an unknown-publisher warning. The release workflow tests installation and local backups and scans Setup with Microsoft Defender. [Windows download page](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
@@ -67,7 +69,7 @@ Install Node.js 24 and run `npm ci`, then `npm test`. Use `npm start` for develo
 With Python 3 installed, run this command from the project folder to use the browser edition locally.
 
 ```sh
-python3 -m http.server 3000 --bind 127.0.0.1
+python3 scripts/serve.py
 ```
 
 Open <http://127.0.0.1:3000/> in your browser. No package installation or build step is required. To keep using existing records, use the same browser profile and web address, including the port. When moving to a different address or computer, export a backup from the old copy first and import it into the new one.

@@ -78,13 +78,13 @@ const PartyAutocomplete = (function () {
       const parties = await DB.searchParties(query);
       if (request !== searchRequest) return;
       items = parties;
-      list.innerHTML = '';
+      SafeHTML.set(list, '');
       highlightIdx = -1;
 
       if (parties.length === 0 && query.length > 0) {
         const addItem = document.createElement('div');
         addItem.className = 'autocomplete-item add-new';
-        addItem.innerHTML = `<span>＋</span> Add New Party "${escapeHTML(query)}"`;
+        SafeHTML.set(addItem, `<span>＋</span> Add New Party "${escapeHTML(query)}"`);
         addItem.addEventListener('mousedown', (e) => {
           e.preventDefault();
           showAddPartyModal(query);
@@ -95,10 +95,10 @@ const PartyAutocomplete = (function () {
         parties.forEach((p, idx) => {
           const item = document.createElement('div');
           item.className = 'autocomplete-item';
-          item.innerHTML = `
+          SafeHTML.set(item, `
             <div>${highlightMatch(p.name, query)}</div>
             <div class="sub">${escapeHTML([p.village, p.phone].filter(Boolean).join(' · '))}</div>
-          `;
+          `);
           item.addEventListener('mousedown', (e) => {
             e.preventDefault();
             selectParty(p);
@@ -109,7 +109,7 @@ const PartyAutocomplete = (function () {
         if (query.length > 0) {
           const addItem = document.createElement('div');
           addItem.className = 'autocomplete-item add-new';
-          addItem.innerHTML = `<span>＋</span> Add New Party`;
+          SafeHTML.set(addItem, `<span>＋</span> Add New Party`);
           addItem.addEventListener('mousedown', (e) => {
             e.preventDefault();
             showAddPartyModal(query);

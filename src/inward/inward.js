@@ -211,17 +211,17 @@
   async function populateGodowns(companyId, selectedId) {
     var sel = document.getElementById('inw-godown');
     if (!companyId) {
-      sel.innerHTML = '<option value="">— first select company —</option>';
+      SafeHTML.set(sel, '<option value="">— first select company —</option>');
       sel.disabled = true;
       return;
     }
     var godowns = await DB.getGodownsForCompany(companyId);
     if (godowns.length === 0) {
-      sel.innerHTML = '<option value="">— no godowns for this company —</option>';
+      SafeHTML.set(sel, '<option value="">— no godowns for this company —</option>');
       sel.disabled = true;
       return;
     }
-    sel.innerHTML = '<option value="">— select godown —</option>';
+    SafeHTML.set(sel, '<option value="">— select godown —</option>');
     godowns.forEach(function (g) {
       var opt = document.createElement('option');
       opt.value = g.godown_id;
@@ -246,7 +246,7 @@
   }
 
   async function init() {
-    document.getElementById('page-' + PAGE).innerHTML = buildHTML();
+    SafeHTML.set(document.getElementById('page-' + PAGE), buildHTML());
 
     // Party autocomplete
     var partyWrapper = document.querySelector('#page-inward .autocomplete-wrapper');
@@ -298,7 +298,7 @@
 
     var gSel = document.getElementById('inw-filter-godown');
     var keepG = gSel.value;
-    gSel.innerHTML = '<option value="">All Godowns</option>';
+    SafeHTML.set(gSel, '<option value="">All Godowns</option>');
     godowns.forEach(function (g) {
       var opt = document.createElement('option');
       opt.value = g.godown_id;
@@ -309,7 +309,7 @@
 
     var cSel = document.getElementById('inw-filter-company');
     var keepC = cSel.value;
-    cSel.innerHTML = '<option value="">All Companies</option>';
+    SafeHTML.set(cSel, '<option value="">All Companies</option>');
     companies.forEach(function (c) {
       var opt = document.createElement('option');
       opt.value = c.company_id;
@@ -320,7 +320,7 @@
 
     var pSel = document.getElementById('inw-filter-party');
     var keepP = pSel.value;
-    pSel.innerHTML = '<option value="">All Parties</option>';
+    SafeHTML.set(pSel, '<option value="">All Parties</option>');
     parties.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (p) {
       var opt = document.createElement('option');
       opt.value = p.party_id;
@@ -461,7 +461,7 @@
     });
 
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="18" class="table-empty">' + (inwards.length === 0 ? 'No entries yet' : 'No entries match the selected filters') + '</td></tr>';
+      SafeHTML.set(tbody, '<tr><td colspan="18" class="table-empty">' + (inwards.length === 0 ? 'No entries yet' : 'No entries match the selected filters') + '</td></tr>');
       inwardEntriesById = {};
       return;
     }
@@ -474,32 +474,32 @@
     inwardEntriesById = {};
     filtered.forEach(function (i) { inwardEntriesById[i.inward_id] = i; });
 
-    tbody.innerHTML = filtered.map(function (i) { return `
+    SafeHTML.set(tbody, filtered.map(function (i) { return `
       <tr>
-        <td><strong>${i.gate_pass_no || '—'}</strong></td>
-        <td>${App.formatDate(i.date)}</td>
-        <td>${partyMap[i.party_id] || '—'}</td>
-        <td>${commodityMap[i.commodity_id] || '—'}</td>
-        <td>${i.no_of_bags}</td>
-        <td>${App.formatNumber(i.weight)}</td>
-        <td>${App.formatNumber(i.kanta_weight)}</td>
-        <td>${App.formatNumber(i.rate)}</td>
-        <td>${App.formatNumber(i.freight)}</td>
-        <td>${App.formatNumber(i.avg, 3)}</td>
-        <td>${App.formatNumber(i.kanta_charges)}</td>
-        <td>${godownMap[i.godown_id] || '—'}</td>
-        <td>${companyMap[i.company_id] || '—'}</td>
-        <td>${kantaMap[i.kanta_id] || '—'}</td>
-        <td>${i.vehicle_no || '—'}</td>
-        <td>${i.driver_name || '—'}</td>
-        <td>${i.labour_name || '—'}</td>
+        <td><strong>${SafeHTML.text(i.gate_pass_no || '—')}</strong></td>
+        <td>${SafeHTML.text(App.formatDate(i.date))}</td>
+        <td>${SafeHTML.text(partyMap[i.party_id] || '—')}</td>
+        <td>${SafeHTML.text(commodityMap[i.commodity_id] || '—')}</td>
+        <td>${SafeHTML.text(i.no_of_bags)}</td>
+        <td>${SafeHTML.text(App.formatNumber(i.weight))}</td>
+        <td>${SafeHTML.text(App.formatNumber(i.kanta_weight))}</td>
+        <td>${SafeHTML.text(App.formatNumber(i.rate))}</td>
+        <td>${SafeHTML.text(App.formatNumber(i.freight))}</td>
+        <td>${SafeHTML.text(App.formatNumber(i.avg, 3))}</td>
+        <td>${SafeHTML.text(App.formatNumber(i.kanta_charges))}</td>
+        <td>${SafeHTML.text(godownMap[i.godown_id] || '—')}</td>
+        <td>${SafeHTML.text(companyMap[i.company_id] || '—')}</td>
+        <td>${SafeHTML.text(kantaMap[i.kanta_id] || '—')}</td>
+        <td>${SafeHTML.text(i.vehicle_no || '—')}</td>
+        <td>${SafeHTML.text(i.driver_name || '—')}</td>
+        <td>${SafeHTML.text(i.labour_name || '—')}</td>
         <td class="no-print">
-          <button class="btn btn-sm btn-secondary print-inw-btn" data-id="${i.inward_id}" title="Print Slip">🖨️</button>
-          <button class="btn btn-sm btn-secondary edit-inw-btn" data-id="${i.inward_id}" title="Edit">✏️</button>
-          <button class="btn btn-sm btn-danger del-inw-btn" data-id="${i.inward_id}" title="Delete">🗑️</button>
+          <button class="btn btn-sm btn-secondary print-inw-btn" data-id="${SafeHTML.text(i.inward_id)}" title="Print Slip">🖨️</button>
+          <button class="btn btn-sm btn-secondary edit-inw-btn" data-id="${SafeHTML.text(i.inward_id)}" title="Edit">✏️</button>
+          <button class="btn btn-sm btn-danger del-inw-btn" data-id="${SafeHTML.text(i.inward_id)}" title="Delete">🗑️</button>
         </td>
       </tr>
-    `; }).join('');
+    `; }).join(''));
 
     tbody.querySelectorAll('.print-inw-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -533,28 +533,28 @@
     var html = `
       <div class="slip">
         <div class="slip-header">
-          <h1>${biz.company_name}</h1>
-          ${biz.address ? `<div class="slip-meta">${biz.address}</div>` : ''}
-          ${bizContact ? `<div class="slip-meta">${bizContact}</div>` : ''}
+          <h1>${SafeHTML.text(biz.company_name)}</h1>
+          ${biz.address ? `<div class="slip-meta">${SafeHTML.text(biz.address)}</div>` : ''}
+          ${bizContact ? `<div class="slip-meta">${SafeHTML.text(bizContact)}</div>` : ''}
           <div class="slip-subtitle">GOODS INWARD SLIP (GATE PASS)</div>
-          <div class="slip-meta">Printed on ${new Date().toLocaleString('en-IN')}</div>
+          <div class="slip-meta">Printed on ${SafeHTML.text(new Date().toLocaleString('en-IN'))}</div>
         </div>
         <table class="slip-table">
           <tr>
-            <td class="slip-label">Gate Pass No.</td><td>${entry.gate_pass_no || '—'}</td>
-            <td class="slip-label">Date</td><td>${App.formatDate(entry.date)}</td>
+            <td class="slip-label">Gate Pass No.</td><td>${SafeHTML.text(entry.gate_pass_no || '—')}</td>
+            <td class="slip-label">Date</td><td>${SafeHTML.text(App.formatDate(entry.date))}</td>
           </tr>
           <tr>
-            <td class="slip-label">Truck No.</td><td>${entry.vehicle_no || '—'}</td>
-            <td class="slip-label">Driver Name</td><td>${entry.driver_name || '—'}</td>
+            <td class="slip-label">Truck No.</td><td>${SafeHTML.text(entry.vehicle_no || '—')}</td>
+            <td class="slip-label">Driver Name</td><td>${SafeHTML.text(entry.driver_name || '—')}</td>
           </tr>
           <tr>
-            <td class="slip-label">Jeans</td><td>${commodity ? commodityLabel(commodity) : '—'}</td>
-            <td class="slip-label">Bags</td><td>${entry.no_of_bags}</td>
+            <td class="slip-label">Jeans</td><td>${SafeHTML.text(commodity ? commodityLabel(commodity) : '—')}</td>
+            <td class="slip-label">Bags</td><td>${SafeHTML.text(entry.no_of_bags)}</td>
           </tr>
           <tr>
-            <td class="slip-label">Warehousing Company</td><td>${company ? company.company_name : '—'}</td>
-            <td class="slip-label">Godown Name</td><td>${godown ? godownLabel(godown) : '—'}</td>
+            <td class="slip-label">Warehousing Company</td><td>${SafeHTML.text(company ? company.company_name : '—')}</td>
+            <td class="slip-label">Godown Name</td><td>${SafeHTML.text(godown ? godownLabel(godown) : '—')}</td>
           </tr>
         </table>
         <div class="slip-signatures">
@@ -572,17 +572,17 @@
     var sel = document.getElementById('edit-inw-godown');
     if (!sel) return;
     if (!companyId) {
-      sel.innerHTML = '<option value="">— first select company —</option>';
+      SafeHTML.set(sel, '<option value="">— first select company —</option>');
       sel.disabled = true;
       return;
     }
     var godowns = await DB.getGodownsForCompany(companyId);
     if (godowns.length === 0) {
-      sel.innerHTML = '<option value="">— no godowns for this company —</option>';
+      SafeHTML.set(sel, '<option value="">— no godowns for this company —</option>');
       sel.disabled = true;
       return;
     }
-    sel.innerHTML = '<option value="">— select godown —</option>';
+    SafeHTML.set(sel, '<option value="">— select godown —</option>');
     godowns.forEach(function (g) {
       var opt = document.createElement('option');
       opt.value = g.godown_id;
@@ -602,11 +602,11 @@
       <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
         <div class="form-group">
           <label>Gate Pass No.</label>
-          <input type="text" id="edit-inw-gate-pass" value="${entry.gate_pass_no || ''}">
+          <input type="text" id="edit-inw-gate-pass" value="${SafeHTML.text(entry.gate_pass_no || '')}">
         </div>
         <div class="form-group">
           <label>Date</label>
-          <input type="date" id="edit-inw-date" value="${entry.date || ''}">
+          <input type="date" id="edit-inw-date" value="${SafeHTML.text(entry.date || '')}">
         </div>
       </div>
       <div class="form-grid" style="grid-template-columns: 1fr 1fr; margin-top:12px;">
@@ -630,17 +630,17 @@
         </div>
         <div class="form-group">
           <label>No. of Bags</label>
-          <input type="number" id="edit-inw-bags" min="1" value="${entry.no_of_bags || ''}">
+          <input type="number" id="edit-inw-bags" min="1" value="${SafeHTML.text(entry.no_of_bags || '')}">
         </div>
       </div>
       <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr; margin-top:12px;">
         <div class="form-group">
           <label>Weight (Qtl)</label>
-          <input type="number" id="edit-inw-weight" step="0.01" min="0" value="${entry.weight || ''}">
+          <input type="number" id="edit-inw-weight" step="0.01" min="0" value="${SafeHTML.text(entry.weight || '')}">
         </div>
         <div class="form-group">
           <label>Kanta Weight (Qtl)</label>
-          <input type="number" id="edit-inw-kanta-weight" step="0.01" min="0" value="${entry.kanta_weight || ''}">
+          <input type="number" id="edit-inw-kanta-weight" step="0.01" min="0" value="${SafeHTML.text(entry.kanta_weight || '')}">
         </div>
         <div class="form-group">
           <label>Kanta</label>
@@ -648,13 +648,13 @@
         </div>
         <div class="form-group">
           <label>Kanta Charges (₹)</label>
-          <input type="number" id="edit-inw-kanta-charges" step="0.01" min="0" value="${entry.kanta_charges != null ? entry.kanta_charges : 0}">
+          <input type="number" id="edit-inw-kanta-charges" step="0.01" min="0" value="${SafeHTML.text(entry.kanta_charges != null ? entry.kanta_charges : 0)}">
         </div>
       </div>
       <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
         <div class="form-group">
           <label>Rate (₹ / Qtl)</label>
-          <input type="number" id="edit-inw-rate" step="0.01" min="0" value="${entry.rate || ''}">
+          <input type="number" id="edit-inw-rate" step="0.01" min="0" value="${SafeHTML.text(entry.rate || '')}">
         </div>
         <div class="form-group">
           <label>Freight (₹)</label>
@@ -668,11 +668,11 @@
       <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
         <div class="form-group">
           <label>Vehicle No.</label>
-          <input type="text" id="edit-inw-vehicle" value="${entry.vehicle_no || ''}">
+          <input type="text" id="edit-inw-vehicle" value="${SafeHTML.text(entry.vehicle_no || '')}">
         </div>
         <div class="form-group">
           <label>Driver Name</label>
-          <input type="text" id="edit-inw-driver" value="${entry.driver_name || ''}">
+          <input type="text" id="edit-inw-driver" value="${SafeHTML.text(entry.driver_name || '')}">
         </div>
         <div class="form-group">
           <label>Labour Name</label>
@@ -680,13 +680,13 @@
         </div>
         <div class="form-group">
           <label for="edit-inw-labour-price">Labour price per bag (₹)</label>
-          <input type="number" id="edit-inw-labour-price" min="0" step="0.01" value="${entry.labour_price_per_bag ?? ''}">
+          <input type="number" id="edit-inw-labour-price" min="0" step="0.01" value="${SafeHTML.text(entry.labour_price_per_bag ?? '')}">
         </div>
       </div>
       <div class="form-grid" style="grid-template-columns: 1fr; margin-top:12px;">
         <div class="form-group">
           <label>Remarks</label>
-          <input type="text" id="edit-inw-remarks" value="${entry.remarks || ''}">
+          <input type="text" id="edit-inw-remarks" value="${SafeHTML.text(entry.remarks || '')}">
         </div>
       </div>
       <div class="btn-group" style="justify-content:flex-end;">

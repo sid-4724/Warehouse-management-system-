@@ -1,7 +1,7 @@
 (function () {
   var laboursPage = {
     async init() {
-      document.getElementById('page-master-labours').innerHTML = `
+      SafeHTML.set(document.getElementById('page-master-labours'), `
         <div class="page-header">
           <span class="page-icon">👷</span>
           <h2>Labour</h2>
@@ -22,7 +22,7 @@
           <div class="card-title">All Labour</div>
           <div id="ml-list"></div>
         </div>
-      `;
+      `);
       document.getElementById('ml-add').addEventListener('click', async function () {
         var name = document.getElementById('ml-name').value.trim();
         if (!name) { App.showToast('Name required', 'error'); return; }
@@ -36,20 +36,20 @@
       var items = await DB.getAll('labours');
       var el = document.getElementById('ml-list');
       if (items.length === 0) {
-        el.innerHTML = '<div class="empty-state"><div class="empty-icon">👷</div><p>No labour added yet</p></div>';
+        SafeHTML.set(el, '<div class="empty-state"><div class="empty-icon">👷</div><p>No labour added yet</p></div>');
         return;
       }
-      el.innerHTML = items.map(function (l) { return `
+      SafeHTML.set(el, items.map(function (l) { return `
         <div class="master-list-item">
           <div class="item-info">
-            <div class="item-name">${l.labour_name}</div>
+            <div class="item-name">${SafeHTML.text(l.labour_name)}</div>
           </div>
           <div class="item-actions no-print">
-            <button class="btn btn-sm btn-secondary edit-lbr" data-id="${l.labour_id}">✏️</button>
-            <button class="btn btn-sm btn-danger del-lbr" data-id="${l.labour_id}">🗑️</button>
+            <button class="btn btn-sm btn-secondary edit-lbr" data-id="${SafeHTML.text(l.labour_id)}">✏️</button>
+            <button class="btn btn-sm btn-danger del-lbr" data-id="${SafeHTML.text(l.labour_id)}">🗑️</button>
           </div>
         </div>
-      `; }).join('');
+      `; }).join(''));
       el.querySelectorAll('.del-lbr').forEach(function (btn) {
         btn.addEventListener('click', async function () {
           var ok = await App.confirm('Delete this labour entry?');
@@ -72,7 +72,7 @@
             <div class="form-grid" style="grid-template-columns:1fr;">
               <div class="form-group">
                 <label>Labour Name *</label>
-                <input type="text" id="el-name" value="${item.labour_name}">
+                <input type="text" id="el-name" value="${SafeHTML.text(item.labour_name)}">
               </div>
             </div>
             <div class="btn-group" style="justify-content:flex-end;">
