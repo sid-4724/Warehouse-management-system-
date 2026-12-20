@@ -31,7 +31,8 @@ jobs:
           if ($installer.Count -ne 1) { throw 'Expected one installer' }
           $target = 'Warehouse-MS-Windows-x64-Setup.exe'
           Copy-Item $installer[0].FullName $target
-          Update-MpSignature
+          try { Update-MpSignature -ErrorAction Stop }
+          catch { Write-Warning 'Signature update unavailable on this runner. Scanning with installed signatures.' }
           if (!(Get-MpComputerStatus).AntivirusEnabled) { throw 'Microsoft Defender unavailable' }
           & "$env:ProgramFiles/Windows Defender/MpCmdRun.exe" -Scan -ScanType 3 -File (Resolve-Path $target) -DisableRemediation
           if ($LASTEXITCODE -ne 0) { throw 'Microsoft Defender scan failed' }
