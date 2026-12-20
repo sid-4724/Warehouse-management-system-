@@ -36,6 +36,7 @@ jobs:
           if (!(Test-Path $app)) { throw 'Installed application missing' }
           $process = Start-Process -FilePath $app -PassThru
           $backup = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'GodownMS'
+          New-Item -ItemType Directory -Force -Path $backup | Out-Null
           node -e "const p=require('./desktop/permissions.cjs');p.protect(process.argv[1]).then(()=>console.log('Backup ACL setup passed'),e=>{console.error(e.message);process.exitCode=1})" $backup
           $deadline = (Get-Date).AddSeconds(60)
           while (!(Test-Path "$backup/GodownMS.xlsx") -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
