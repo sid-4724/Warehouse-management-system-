@@ -94,7 +94,7 @@ const MovementReport = (function () {
 
     const output = document.getElementById(`${prefix}-output`);
     output.innerHTML = `
-      <div class="card">
+      <div class="card movement-report-output">
         <div style="padding:0 0 12px;">
           <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">${isInward ? 'Inward' : 'Outward'} Report</h1>
         </div>
@@ -111,24 +111,12 @@ const MovementReport = (function () {
         <div class="table-wrapper">
           <table>
             <thead>
-              <tr>
-                <th>Party Name</th>
-                <th>Commodity</th>
-                <th>Warehousing Company</th>
-                <th>Godown</th>
-                <th>Date</th>
-              </tr>
+              <tr><th>SR NO.</th><th>DATE</th><th>TRUCK NO.</th><th>BAGS</th><th>WEIGHT (KANTA)</th></tr>
             </thead>
             <tbody>
               ${rows.length === 0 ? '<tr><td colspan="5" class="table-empty">No records match the selected filters</td></tr>' :
-                rows.map(r => `
-                  <tr>
-                    <td>${partyMap[r.party_id] || '—'}</td>
-                    <td>${commodityMap[r.commodity_id] || '—'}</td>
-                    <td>${companyMap[r.company_id] || '—'}</td>
-                    <td>${godownMap[r.godown_id] || '—'}</td>
-                    <td>${App.formatDate(r.date)}</td>
-                  </tr>
+                rows.map((r, index) => `
+                  <tr><td>${index + 1}</td><td>${App.formatDate(r.date)}</td><td>${r.vehicle_no || r.truck_no || '—'}</td><td>${App.formatNumber(r.no_of_bags)}</td><td>${App.formatNumber(r.kanta_weight)}</td></tr>
                 `).join('')
               }
             </tbody>

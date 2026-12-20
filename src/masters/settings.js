@@ -60,6 +60,10 @@
               <label>Hint (optional, shown on the lock screen)</label>
               <input type="text" id="ms-lock-hint" placeholder="e.g. Same as office door code">
             </div>
+            <div class="form-group span-2">
+              <label>Auto-lock after inactivity (minutes)</label>
+              <input type="number" id="ms-lock-idle-minutes" min="1" max="480" value="10">
+            </div>
           </div>
           <div class="btn-group">
             <button class="btn btn-primary" id="ms-lock-save">🔒 Set / Change Password</button>
@@ -101,7 +105,8 @@
           enabled: true,
           hash: hash,
           salt: salt,
-          hint: document.getElementById('ms-lock-hint').value.trim()
+          hint: document.getElementById('ms-lock-hint').value.trim(),
+          idle_minutes: Math.min(480, Math.max(1, Number(document.getElementById('ms-lock-idle-minutes').value) || 10))
         });
         document.getElementById('ms-lock-password').value = '';
         document.getElementById('ms-lock-password-confirm').value = '';
@@ -114,7 +119,7 @@
         if (!lock.enabled) { App.showToast('No password is currently set'); return; }
         var ok = await App.confirm('Remove the app lock password? Anyone with access to this computer will be able to open GodownMS without a password.');
         if (!ok) return;
-        await DB.saveAppLockSettings({ enabled: false, hash: '', salt: '', hint: '' });
+        await DB.saveAppLockSettings({ enabled: false, hash: '', salt: '', hint: '', idle_minutes: 10 });
         App.showToast('App lock password removed');
         await refreshLockStatus();
       });
@@ -143,7 +148,8 @@
       document.getElementById('ms-lock-status').innerHTML = lock.enabled
         ? '<span class="badge badge-green">🔒 App lock is ON</span>'
         : '<span class="badge">App lock is OFF — anyone can open this app</span>';
-      document.getElementById('ms-lock-hint').value = lock.hint || '';
+        document.getElementById('ms-lock-hint').value = lock.hint || '';
+        document.getElementById('ms-lock-idle-minutes').value = lock.idle_minutes || 10;
     }
   };
   App.registerPage('master-settings', settingsPage);

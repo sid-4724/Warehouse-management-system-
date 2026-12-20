@@ -69,7 +69,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          release=$(gh release view v1.0.5 --repo "$GITHUB_REPOSITORY" --json isDraft,assets)
+          release=$(gh release view v1.0.6 --repo "$GITHUB_REPOSITORY" --json isDraft,assets)
           if jq -e '.isDraft and (.assets | length > 0)' <<< "$release" >/dev/null; then
-            gh release edit v1.0.5 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false
+            gh release edit v1.0.6 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false
           fi

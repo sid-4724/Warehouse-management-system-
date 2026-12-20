@@ -458,7 +458,7 @@ const DB = (function () {
   /* ---------- app lock (PIN / password gate shown on startup) ---------- */
   async function getAppLockSettings() {
     const s = await get('settings', 'app_lock');
-    return s || { key: 'app_lock', enabled: false, hash: '', salt: '', hint: '' };
+    return s || { key: 'app_lock', enabled: false, hash: '', salt: '', hint: '', idle_minutes: 10 };
   }
 
   async function saveAppLockSettings(info) {

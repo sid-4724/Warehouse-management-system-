@@ -89,6 +89,8 @@ const App = (function () {
      APP LOCK — single shared PIN/password gate shown on startup
      ============================================================ */
   var UNLOCK_SESSION_KEY = 'godownms_unlocked';
+  var idleTimer = null;
+  var IDLE_LIMIT_MS = 10 * 60 * 1000;
 
   function randomHex(len) {
     var bytes = new Uint8Array(len);
@@ -172,8 +174,26 @@ const App = (function () {
   }
 
   function lockNow() {
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
     sessionStorage.removeItem(UNLOCK_SESSION_KEY);
     location.reload();
+  }
+
+  async function startIdleLock() {
+    var settings = await DB.getAppLockSettings();
+    var minutes = Number(settings.idle_minutes);
+    IDLE_LIMIT_MS = (Number.isFinite(minutes) ? Math.min(480, Math.max(1, minutes)) : 10) * 60 * 1000;
+    if (idleTimer) clearTimeout(idleTimer);
+    var reset = function () {
+      clearTimeout(idleTimer);
+      if (sessionStorage.getItem(UNLOCK_SESSION_KEY) === '1') {
+        idleTimer = setTimeout(lockNow, IDLE_LIMIT_MS);
+      }
+    };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove'].forEach(function (eventName) {
+      document.addEventListener(eventName, reset, { passive: true });
+    });
+    reset();
   }
 
   /* ============================================================
@@ -393,6 +413,7 @@ const App = (function () {
     }
 
     await checkAppLock();
+    await startIdleLock();
     if (!window.warehouseDesktop) await BrowserBackup.initialize();
 
     document.addEventListener('click', event => {

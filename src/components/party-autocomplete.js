@@ -17,9 +17,10 @@ const PartyAutocomplete = (function () {
     let items = [];
     let debounceTimer = null;
 
+    let searchRequest = 0;
     input.addEventListener('input', () => {
       clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => search(input.value.trim()), 200);
+      debounceTimer = setTimeout(() => search(input.value.trim()), 120);
       selected = null;
     });
 
@@ -68,8 +69,14 @@ const PartyAutocomplete = (function () {
       setTimeout(hide, 200);
     });
 
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+    }
+
     async function search(query) {
+      const request = ++searchRequest;
       const parties = await DB.searchParties(query);
+      if (request !== searchRequest) return;
       items = parties;
       list.innerHTML = '';
       highlightIdx = -1;
@@ -77,7 +84,7 @@ const PartyAutocomplete = (function () {
       if (parties.length === 0 && query.length > 0) {
         const addItem = document.createElement('div');
         addItem.className = 'autocomplete-item add-new';
-        addItem.innerHTML = `<span>＋</span> Add New Party "${query}"`;
+        addItem.innerHTML = `<span>＋</span> Add New Party "${escapeHTML(query)}"`;
         addItem.addEventListener('mousedown', (e) => {
           e.preventDefault();
           showAddPartyModal(query);
@@ -90,7 +97,7 @@ const PartyAutocomplete = (function () {
           item.className = 'autocomplete-item';
           item.innerHTML = `
             <div>${highlightMatch(p.name, query)}</div>
-            <div class="sub">${[p.village, p.phone].filter(Boolean).join(' · ')}</div>
+            <div class="sub">${escapeHTML([p.village, p.phone].filter(Boolean).join(' · '))}</div>
           `;
           item.addEventListener('mousedown', (e) => {
             e.preventDefault();
@@ -120,12 +127,12 @@ const PartyAutocomplete = (function () {
     }
 
     function highlightMatch(text, query) {
-      if (!query) return text;
+      if (!query) return escapeHTML(text);
       const idx = text.toLowerCase().indexOf(query.toLowerCase());
-      if (idx < 0) return text;
-      return text.substring(0, idx) +
-        '<strong style="color:var(--accent)">' + text.substring(idx, idx + query.length) + '</strong>' +
-        text.substring(idx + query.length);
+      if (idx < 0) return escapeHTML(text);
+      return escapeHTML(text.substring(0, idx)) +
+        '<strong style="color:var(--accent)">' + escapeHTML(text.substring(idx, idx + query.length)) + '</strong>' +
+        escapeHTML(text.substring(idx + query.length));
     }
 
     function renderHighlight() {
@@ -155,7 +162,7 @@ const PartyAutocomplete = (function () {
         <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
           <div class="form-group span-2">
             <label>Party Name *</label>
-            <input type="text" id="new-party-name" value="${prefillName || ''}">
+          <input type="text" id="new-party-name" value="${escapeHTML(prefillName || '')}">
           </div>
           <div class="form-group span-2">
             <label>Address</label>
