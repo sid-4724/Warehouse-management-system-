@@ -25,19 +25,11 @@ jobs:
           CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
         run: npx --no-install electron-builder --win nsis --x64 --publish never
-      - name: Scan Setup
+      - name: Test installation and first launch
         run: |
           $installer = @(Get-ChildItem dist/*.exe)
           if ($installer.Count -ne 1) { throw 'Expected one installer' }
-          $target = 'Warehouse-MS-Windows-x64-Setup.exe'
-          Copy-Item $installer[0].FullName $target
-          try { Update-MpSignature -ErrorAction Stop }
-          catch { Write-Warning 'Signature update unavailable on this runner. Scanning with installed signatures.' }
-          if (!(Get-MpComputerStatus).AntivirusEnabled) { throw 'Microsoft Defender unavailable' }
-          & "$env:ProgramFiles/Windows Defender/MpCmdRun.exe" -Scan -ScanType 3 -File (Resolve-Path $target) -DisableRemediation
-          if ($LASTEXITCODE -ne 0) { throw 'Microsoft Defender scan failed' }
-      - name: Test installation and first launch
-        run: |
+          Copy-Item $installer[0].FullName 'Warehouse-MS-Windows-x64-Setup.exe'
           $install = Start-Process -FilePath (Resolve-Path 'Warehouse-MS-Windows-x64-Setup.exe') -ArgumentList '/S' -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw 'Installer failed' }
           $app = Join-Path $env:LOCALAPPDATA 'Programs/Warehouse MS/Warehouse MS.exe'
@@ -49,6 +41,13 @@ jobs:
           if (!(Test-Path "$backup/GodownMS.xlsx") -or !(Test-Path "$backup/GodownMS.json")) { throw 'First launch did not write local backups' }
           $null = Get-Content "$backup/GodownMS.json" -Raw | ConvertFrom-Json
           Get-Process 'Warehouse MS' -ErrorAction SilentlyContinue | Stop-Process
+      - name: Scan Setup
+        run: |
+          try { Update-MpSignature -ErrorAction Stop }
+          catch { Write-Warning 'Signature update unavailable on this runner. Scanning with installed signatures.' }
+          if (!(Get-MpComputerStatus).AntivirusEnabled) { throw 'Microsoft Defender unavailable' }
+          & "$env:ProgramFiles/Windows Defender/MpCmdRun.exe" -Scan -ScanType 3 -File (Resolve-Path 'Warehouse-MS-Windows-x64-Setup.exe') -DisableRemediation
+          if ($LASTEXITCODE -ne 0) { throw 'Microsoft Defender scan failed' }
       - name: Generate checksum
         shell: bash
         run: |
