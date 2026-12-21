@@ -80,4 +80,4 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS.txt
-          gh release create v1.0.7 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Warehouse MS 1.0.7 for Windows' --notes 'Security and backup updates. Windows installation and backup creation tested. This installer is unsigned. Microsoft Defender was unavailable on the hosted runner, so this build has not received an antivirus scan.'
+          gh release create v1.0.8 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Warehouse MS 1.0.8 for Windows' --notes 'Updated the printed inward gate pass to match the shop form. Windows installation and backup creation tested by the release workflow. This installer is unsigned. The workflow attempts a Microsoft Defender scan; availability depends on the hosted runner.'

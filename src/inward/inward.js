@@ -525,43 +525,32 @@
   async function printSlipForEntry(entry) {
     var commodity = entry.commodity_id ? await DB.get('commodities', entry.commodity_id) : null;
     var godown    = entry.godown_id ? await DB.get('godowns', entry.godown_id) : null;
-    var company   = entry.company_id ? await DB.get('warehousing_companies', entry.company_id) : null;
     var biz       = await DB.getBusinessSettings();
-    var bizContact = [biz.phone ? 'Ph: ' + biz.phone : '', biz.fax ? 'Fax: ' + biz.fax : '', biz.tin ? 'TIN: ' + biz.tin : '']
-      .filter(Boolean).join(' &nbsp;|&nbsp; ');
+    // The sample form is for Amit Trading Company. Keep Print Settings useful for
+    // other installations while showing the requested details on a fresh install.
+    var shopName = biz.company_name && biz.company_name !== 'Warehouse' ? biz.company_name : 'Amit Trading Company';
+    var shopAddress = biz.address || '109-B, New Dhan Mandi, Hanumangarh Town - 335513 (Raj.)';
+    var bags = Number(entry.no_of_bags) || 0;
 
     var html = `
-      <div class="slip">
-        <div class="slip-header">
-          <h1>${SafeHTML.text(biz.company_name)}</h1>
-          ${biz.address ? `<div class="slip-meta">${SafeHTML.text(biz.address)}</div>` : ''}
-          ${bizContact ? `<div class="slip-meta">${SafeHTML.text(bizContact)}</div>` : ''}
-          <div class="slip-subtitle">GOODS INWARD SLIP (GATE PASS)</div>
-          <div class="slip-meta">Printed on ${SafeHTML.text(new Date().toLocaleString('en-IN'))}</div>
+      <div class="slip gate-pass-slip">
+        <div class="gate-pass-header">
+          <div class="gate-pass-title">GATE PASS</div>
+          <h1>${SafeHTML.text(shopName)}</h1>
+          <div class="gate-pass-address">${SafeHTML.text(shopAddress)}</div>
         </div>
-        <table class="slip-table">
-          <tr>
-            <td class="slip-label">Gate Pass No.</td><td>${SafeHTML.text(entry.gate_pass_no || '—')}</td>
-            <td class="slip-label">Date</td><td>${SafeHTML.text(App.formatDate(entry.date))}</td>
-          </tr>
-          <tr>
-            <td class="slip-label">Truck No.</td><td>${SafeHTML.text(entry.vehicle_no || '—')}</td>
-            <td class="slip-label">Driver Name</td><td>${SafeHTML.text(entry.driver_name || '—')}</td>
-          </tr>
-          <tr>
-            <td class="slip-label">Jeans</td><td>${SafeHTML.text(commodity ? commodityLabel(commodity) : '—')}</td>
-            <td class="slip-label">Bags</td><td>${SafeHTML.text(entry.no_of_bags)}</td>
-          </tr>
-          <tr>
-            <td class="slip-label">Warehousing Company</td><td>${SafeHTML.text(company ? company.company_name : '—')}</td>
-            <td class="slip-label">Godown Name</td><td>${SafeHTML.text(godown ? godownLabel(godown) : '—')}</td>
-          </tr>
+        <div class="gate-pass-details">
+          <div class="gate-pass-line gate-pass-sr"><span><strong>Sr. No.</strong> ${SafeHTML.text(entry.gate_pass_no || '—')}</span><span><strong>Date:</strong> ${SafeHTML.text(App.formatDate(entry.date))}</span></div>
+          <div class="gate-pass-line"><strong>Truck No./Trolley No.</strong><span>${SafeHTML.text(entry.vehicle_no || '—')}</span></div>
+          <div class="gate-pass-line gate-pass-pair"><div><strong>Driver Name</strong><span>${SafeHTML.text(entry.driver_name || '—')}</span></div><div><strong>Jeans</strong><span>${SafeHTML.text(commodity ? commodityLabel(commodity) : '—')}</span></div></div>
+          <div class="gate-pass-line gate-pass-triplet"><div><strong>No. of Bags</strong><span>${SafeHTML.text(bags)}</span></div><div><strong>Godown</strong><span>${SafeHTML.text(godown ? godownLabel(godown) : '—')}</span></div><div><strong>Labour</strong><span>${SafeHTML.text(entry.labour_name || '—')}</span></div></div>
+        </div>
+        <table class="gate-pass-items">
+          <thead><tr><th>Sr. No.</th><th>Particulars</th><th>Nag</th></tr></thead>
+          <tbody><tr><td>1</td><td>${SafeHTML.text(commodity ? commodityLabel(commodity) : '—')}</td><td>${SafeHTML.text(bags)}</td></tr></tbody>
+          <tfoot><tr><td></td><td class="gate-pass-total-label">Total</td><td>${SafeHTML.text(bags)}</td></tr></tfoot>
         </table>
-        <div class="slip-signatures">
-          <div>Received By</div>
-          <div>Authorized Signatory</div>
-        </div>
-        <div class="slip-footer">This is a system-generated inward slip.</div>
+        <div class="gate-pass-signature">Signature</div>
       </div>
     `;
     App.printSlip(html);
