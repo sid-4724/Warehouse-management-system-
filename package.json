@@ -1,7 +1,7 @@
 {
   "name": "godownms",
   "productName": "Warehouse MS",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Offline warehouse register with local Excel and daily backups",
   "author": "sid-4724",
   "private": true,
@@ -25,7 +25,11 @@
     ],
     "win": {
       "target": "nsis",
-      "signtoolOptions": { "signingHashAlgorithms": ["sha256"] }
+      "signtoolOptions": {
+        "signingHashAlgorithms": [
+          "sha256"
+        ]
+      }
     },
     "nsis": {
       "oneClick": false,
