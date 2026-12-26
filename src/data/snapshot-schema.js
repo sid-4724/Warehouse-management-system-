@@ -13,9 +13,9 @@ const SnapshotSchema = (() => {
     rates: 'rate_id commodity_id rate_per_quintal_per_month effective_from',
     inward: movement + ' inward_id gate_pass_no', outward: movement + ' outward_id outward_no inward_id',
     counters: 'name value',
-    rent_records: 'company_id company_name party_id commodity_id godown_id period rate amount_paise invoice_number saved_date saved_at',
+    rent_records: 'company_id company_name party_id party_name commodity_id godown_id period rate amount_paise invoice_number saved_date saved_at',
     invoices: 'number date party_id party_name address phone gstin items subtotal_paise tax_paise total_paise notes created_at',
-    settings: 'key company_name address phone fax tin enabled hash salt hint idle_minutes folder'
+    settings: 'key company_name address phone fax tin gstin enabled hash salt hint idle_minutes folder'
   };
   const numeric = new Set('no_of_bags weight kanta_weight avg rate freight kanta_charges labour_price_per_bag rate_per_quintal_per_month value idle_minutes capacity_bags quantity'.split(' '));
   function fail(where) { throw new Error('Invalid backup field or limit at ' + where); }

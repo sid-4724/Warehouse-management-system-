@@ -532,12 +532,14 @@
     var shopAddress = biz.address || '109-B, New Dhan Mandi, Hanumangarh Town - 335513 (Raj.)';
     var bags = Number(entry.no_of_bags) || 0;
 
-    var html = `
+    function copy(label) { return `
       <div class="slip gate-pass-slip">
+        <div class="gate-pass-copy-label">${SafeHTML.text(label)}</div>
         <div class="gate-pass-header">
           <div class="gate-pass-title">GATE PASS</div>
           <h1>${SafeHTML.text(shopName)}</h1>
           <div class="gate-pass-address">${SafeHTML.text(shopAddress)}</div>
+          <div class="gate-pass-gstin"><strong>GSTIN:</strong> ${SafeHTML.text(biz.gstin || '____________________')}</div>
         </div>
         <div class="gate-pass-details">
           <div class="gate-pass-line gate-pass-sr"><span><strong>Sr. No.</strong> ${SafeHTML.text(entry.gate_pass_no || '—')}</span><span><strong>Date:</strong> ${SafeHTML.text(App.formatDate(entry.date))}</span></div>
@@ -552,8 +554,8 @@
         </table>
         <div class="gate-pass-signature">Signature</div>
       </div>
-    `;
-    App.printSlip(html);
+    `; }
+    App.printSlip('<div class="gate-pass-sheet">' + copy('WAREHOUSE COPY') + copy('OWNER COPY') + '</div>');
   }
 
   /* ---------- Edit modal ---------- */

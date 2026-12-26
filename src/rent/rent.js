@@ -15,6 +15,15 @@
   let selectedParty = null;
   let selectedCommodityId = null;
   let confirmedRate = 0;
+  let lastCalculation = null;
+
+  function invalidateCalculation() {
+    lastCalculation = null;
+    const button = document.getElementById('rent-save-calculated');
+    const hint = document.getElementById('rent-save-hint');
+    if (button) button.disabled = true;
+    if (hint) hint.textContent = 'Recalculate after changing inputs.';
+  }
 
   function buildHTML() {
     return `
@@ -133,6 +142,10 @@
               <tbody id="rent-table-body"></tbody>
             </table>
           </div>
+          <div class="btn-group no-print" style="margin-top:16px; align-items:center;">
+            <button class="btn btn-primary" id="rent-save-calculated" disabled>Save calculated rent</button>
+            <span id="rent-save-hint" role="status"></span>
+          </div>
         </div>
       </div>
 
@@ -166,14 +179,22 @@
     const wrapper = document.getElementById('rent-party-wrapper');
     partyAC = PartyAutocomplete.create(wrapper, onPartySelected);
 
-    // Calculate
-    // Calculate
+    // Calculate first; saving is offered below the completed breakdown.
     document.getElementById('rent-calc').addEventListener('click', async event => {
-      event.currentTarget.disabled = true;
-      try { await calculate(true); }
+      const button = event.currentTarget;
+      button.disabled = true;
+      try { await calculate(); }
       catch (error) { App.showToast(error.message, 'error'); }
-      finally { document.getElementById('rent-calc').disabled = false; }
+      finally { button.disabled = false; }
     });
+    document.getElementById('rent-save-calculated').addEventListener('click', () => {
+      if (lastCalculation) RentSave.open(lastCalculation);
+    });
+    for (const id of ['rent-commodity', 'rent-rate', 'rent-party', 'rent-month', 'rent-year', 'rent-company', 'rent-godown']) {
+      const field = document.getElementById(id);
+      field.addEventListener('input', invalidateCalculation);
+      field.addEventListener('change', invalidateCalculation);
+    }
 
     // Warehousing Company change -> load its godowns (scoped to this party's stock)
     document.getElementById('rent-company').addEventListener('change', function () {
@@ -268,6 +289,7 @@
   }
 
   function goBackToStep1() {
+    invalidateCalculation();
     // Reset step 2
     document.getElementById('rent-step1').style.opacity = '1';
     document.getElementById('rent-step1').style.pointerEvents = 'auto';
@@ -288,6 +310,7 @@
   }
 
   async function onPartySelected(party) {
+    invalidateCalculation();
     selectedParty = party;
     await populateCompanyFilter(party.party_id, selectedCommodityId);
     await populateGodownFilter(null);
@@ -331,7 +354,8 @@
     sel.disabled = false;
   }
 
-  async function calculate(offerSave = false) {
+  async function calculate() {
+    invalidateCalculation();
     if (!selectedCommodityId || confirmedRate <= 0) {
       App.showToast('Please confirm jeans and rate first (Step 1)', 'error');
       return;
@@ -512,32 +536,25 @@
         <td>₹${SafeHTML.text(App.formatNumber(totalRent))}</td>
       </tr>
     `);
-    if (offerSave) {
-      const answer = App.confirm('Do you want to save this rent?');
-      document.getElementById('confirm-ok').textContent = 'Yes';
-      document.getElementById('confirm-cancel').textContent = 'No';
-      if (await answer) {
-        let saveCompanyId = companyId;
-        if (!saveCompanyId) {
-          const ids = new Set([...data.inwards, ...data.outwards, ...data.priorInwards, ...data.priorOutwards]
-            .map(row => row.company_id).filter(Boolean));
-          if (ids.size === 1) saveCompanyId = [...ids][0];
-        }
-        if (!saveCompanyId) {
-          App.showToast('Select one warehousing company and calculate again to save its rent.', 'error');
-          document.getElementById('rent-company').focus();
-          return;
-        }
-        const company = await DB.get('warehousing_companies', saveCompanyId);
-        const amount = Math.round((totalRent + Number.EPSILON) * 100);
-        if (!company || !Number.isSafeInteger(amount) || amount < 0) {
-          App.showToast('Check the company and stock balance before saving this rent.', 'error');
-          return;
-        }
-        RentSave.open({ company_id: saveCompanyId, company_name: company.company_name,
-          party_id: party.party_id, party_name: party.name, commodity_id: commodityId,
-          godown_id: godownId, period: startDate.slice(0, 7), rate, amount_paise: amount });
-      }
+    let saveCompanyId = companyId;
+    if (!saveCompanyId) {
+      const ids = new Set([...data.inwards, ...data.outwards, ...data.priorInwards, ...data.priorOutwards]
+        .map(row => row.company_id).filter(Boolean));
+      if (ids.size === 1) saveCompanyId = [...ids][0];
+    }
+    const company = saveCompanyId ? await DB.get('warehousing_companies', saveCompanyId) : null;
+    const amount = Math.round((totalRent + Number.EPSILON) * 100);
+    const hint = document.getElementById('rent-save-hint');
+    if (!company) {
+      hint.textContent = 'Select one warehousing company and recalculate to save this rent.';
+    } else if (!Number.isSafeInteger(amount) || amount < 0) {
+      hint.textContent = 'Check the balance and rate before saving.';
+    } else {
+      lastCalculation = { company_id: saveCompanyId, company_name: company.company_name,
+        party_id: party.party_id, party_name: party.name, commodity_id: commodityId,
+        godown_id: godownId, period: startDate.slice(0, 7), rate, amount_paise: amount };
+      document.getElementById('rent-save-calculated').disabled = false;
+      hint.textContent = 'Review the breakdown, then save when ready.';
     }
 
   }

@@ -28,8 +28,8 @@
               <input type="text" id="ms-fax" placeholder="Fax number">
             </div>
             <div class="form-group">
-              <label>TIN / GST No.</label>
-              <input type="text" id="ms-tin" placeholder="Registration number">
+              <label>GSTIN</label>
+              <input type="text" id="ms-gstin" placeholder="GST identification number">
             </div>
           </div>
           <div class="btn-group">
@@ -78,12 +78,14 @@
       document.getElementById('ms-save').addEventListener('click', async function () {
         var name = document.getElementById('ms-company-name').value.trim();
         if (!name) { App.showToast('Company name is required', 'error'); return; }
+        var current = await DB.getBusinessSettings();
         await DB.saveBusinessSettings({
+          ...current,
           company_name: name,
           address: document.getElementById('ms-address').value.trim(),
           phone:   document.getElementById('ms-phone').value.trim(),
           fax:     document.getElementById('ms-fax').value.trim(),
-          tin:     document.getElementById('ms-tin').value.trim(),
+          gstin:   document.getElementById('ms-gstin').value.trim(),
         });
         App.showToast('Print settings saved');
       });
@@ -156,7 +158,7 @@
       document.getElementById('ms-address').value = s.address || '';
       document.getElementById('ms-phone').value = s.phone || '';
       document.getElementById('ms-fax').value = s.fax || '';
-      document.getElementById('ms-tin').value = s.tin || '';
+      document.getElementById('ms-gstin').value = s.gstin || '';
 
       var lock = await DB.getAppLockSettings();
       SafeHTML.set(document.getElementById('ms-lock-status'), lock.enabled

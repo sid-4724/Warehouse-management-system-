@@ -447,6 +447,7 @@ const DB = (function () {
       phone: '',
       fax: '',
       tin: '',
+      gstin: '',
     };
   }
 

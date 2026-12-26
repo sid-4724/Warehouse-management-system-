@@ -121,6 +121,15 @@ a:hover { color: var(--accent-hover); }
 }
 .lock-overlay.show { display: flex; }
 body.lock-active #app, body.lock-active #modal-overlay, body.lock-active #print-slip-container { visibility: hidden !important; }
+body.license-active #app, body.license-active #modal-overlay, body.license-active #print-slip-container, body.license-active #lock-overlay { visibility: hidden !important; }
+.license-overlay { display: none; position: fixed; inset: 0; z-index: 10001; align-items: center; justify-content: center; background: #eef5f1; padding: 20px; }
+.license-overlay.show { display: flex; }
+.license-card { background: #fff; color: #17392e; border: 1px solid #b8d4c9; border-radius: 12px; box-shadow: 0 14px 45px #193c2e26; width: min(100%, 540px); padding: 28px; }
+.license-card h2 { margin: 0 0 12px; }
+.license-card input { width: 100%; box-sizing: border-box; margin: 12px 0; padding: 11px; }
+.license-card button { margin: 4px 6px 4px 0; }
+.license-note { margin-top: 18px; font-size: 13px; color: #4e655b; }
+@media print { body.license-active * { visibility: hidden !important; } }
 @media print { body.lock-active * { visibility: hidden !important; } }
 body.lock-active .main-content,
 body.lock-active .sidebar {
@@ -890,41 +899,47 @@ td, input[type="number"], .stat-value { font-variant-numeric: tabular-nums; }
 }
 
 /* Printed inward gate pass, based on the paper form used at the shop. */
+.gate-pass-sheet { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 4mm; }
 .gate-pass-slip {
   font-family: Arial, sans-serif;
-  border: 2px solid #111;
-  max-width: 760px;
-  min-height: 950px;
+  border: 2px solid #000;
+  box-sizing: border-box;
+  height: 130mm;
   display: flex;
   flex-direction: column;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
 }
-.gate-pass-header { text-align: center; padding: 16px 12px 14px; border-bottom: 2px solid #111; }
-.gate-pass-title { font-size: 25px; font-weight: 800; letter-spacing: 0.04em; }
-.gate-pass-header h1 { font-family: Georgia, serif; font-size: 36px; margin: 6px 0; }
-.gate-pass-address { font-size: 17px; }
-.gate-pass-details { padding: 10px 14px 14px; border-bottom: 2px solid #111; }
-.gate-pass-line { display: flex; align-items: baseline; gap: 8px; min-height: 39px; }
+.gate-pass-copy-label { text-align: right; padding: 5px 8px 0; font-size: 11px; font-weight: 800; letter-spacing: .05em; }
+.gate-pass-header { text-align: center; padding: 0 8px 6px; border-bottom: 2px solid #000; }
+.gate-pass-title { font-size: 22px; font-weight: 900; letter-spacing: 0.04em; }
+.gate-pass-header h1 { font-family: Georgia, serif; font-size: 40px; font-weight: 900; margin: 2px 0; line-height: 1.06; color: #000; }
+.gate-pass-address { font-size: 15px; font-weight: 700; }
+.gate-pass-gstin { margin-top: 3px; font-size: 12px; font-weight: 700; }
+.gate-pass-details { padding: 7px 10px 5px; border-bottom: 2px solid #000; }
+.gate-pass-line { display: flex; align-items: baseline; gap: 8px; min-height: 28px; }
 .gate-pass-line > span { flex: 1; border-bottom: 1px dotted #555; padding: 0 3px 4px; }
-.gate-pass-sr { justify-content: space-between; font-size: 19px; }
+.gate-pass-sr { justify-content: space-between; font-size: 16px; font-weight: 700; }
 .gate-pass-sr > span { flex: none; min-width: 35%; }
 .gate-pass-pair > div, .gate-pass-triplet > div { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
 .gate-pass-pair > div { width: 50%; }
 .gate-pass-triplet > div { width: 33.333%; }
 .gate-pass-pair span, .gate-pass-triplet span { flex: 1; border-bottom: 1px dotted #555; padding-bottom: 4px; min-width: 0; overflow-wrap: anywhere; }
-.gate-pass-items { width: 100%; border-collapse: collapse; table-layout: fixed; flex: 1; margin: 0; }
-.gate-pass-items th, .gate-pass-items td { border: 1px solid #111; padding: 8px; vertical-align: top; color: #111; }
+.gate-pass-items { width: 100%; border-collapse: collapse; table-layout: fixed; flex: 1; margin: 0; font-size: 13px !important; }
+.gate-pass-items th, .gate-pass-items td { border: 1px solid #000 !important; padding: 5px 8px; vertical-align: top; color: #000 !important; }
 .gate-pass-items th:first-child, .gate-pass-items td:first-child { width: 13%; }
 .gate-pass-items th:last-child, .gate-pass-items td:last-child { width: 16%; text-align: center; }
 .gate-pass-items th { text-align: center; background: transparent; font-weight: 700; }
 .gate-pass-items tbody tr { height: 100%; }
-.gate-pass-items tfoot td { height: 36px; font-weight: 700; }
+.gate-pass-items tfoot td { height: 28px; font-weight: 800; }
 .gate-pass-total-label { text-align: right; }
-.gate-pass-signature { text-align: right; padding: 24px 20px 12px; min-height: 40px; }
+.gate-pass-signature { text-align: right; padding: 12px 16px 7px; min-height: 20px; font-weight: 700; }
+@page gatepass { size: A4 portrait; margin: 9mm; }
 @media print {
-  .gate-pass-slip { min-height: 255mm; max-width: none; margin: 0; break-inside: avoid; }
+  .gate-pass-sheet { page: gatepass; max-width: none; margin: 0; }
+  .gate-pass-slip { margin: 0; break-inside: avoid; }
   .gate-pass-items th { background: transparent !important; }
-  .gate-pass-items tbody tr { height: auto; }
 }
 
 /* ---------- Print Header (hidden on screen) ---------- */

@@ -1,12 +1,14 @@
 name: Build Windows installer
 on:
   workflow_dispatch:
+  push:
+    branches: [review/rent-fix]
 permissions:
   contents: read
 concurrency: verified-desktop-downloads
 jobs:
   windows:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/review/rent-fix'
     runs-on: windows-2025
     permissions:
       contents: read
@@ -65,7 +67,7 @@ jobs:
 
   publish:
     needs: [windows]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/review/rent-fix'
     runs-on: ubuntu-latest
     environment: windows-release
     permissions:
@@ -80,4 +82,4 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS.txt
-          gh release create v1.0.8 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Warehouse MS 1.0.8 for Windows' --notes 'Updated the printed inward gate pass to match the shop form. Windows installation and backup creation tested by the release workflow. This installer is unsigned. The workflow attempts a Microsoft Defender scan; availability depends on the hosted runner.'
+          gh release create v1.0.9-rc.1 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Warehouse MS 1.0.9 rent review for Windows' --notes 'Review build for rent calculation and save flow, backup validation, and two-copy inward gate pass. Main branch is unchanged. Windows installation and first backup are tested by this workflow. This installer is unsigned; check the workflow log for the Microsoft Defender scan result.'

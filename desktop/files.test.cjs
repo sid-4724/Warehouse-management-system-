@@ -28,7 +28,9 @@ test('latest and dated backups preserve amounts, edits, and recovery when the wo
   const data = { parties: [{ party_id: 1, name: '=Trading Co' }], commodities: [], godowns: [],
     warehousing_companies: [], kantas: [], labours: [], counters: [], settings: [], rates: [],
     inward: [{ gate_pass_no: '001', party_id: 1, no_of_bags: 8, labour_price_per_bag: 2.75 }], outward: [],
-    rent_records: [{company_id:1,company_name:'Company',saved_date:'2026-12-10',invoice_number:'001',amount_paise:30000}],
+    rent_records: [{company_id:1,company_name:'Company',party_id:1,party_name:'Party',commodity_id:1,
+      godown_id:null,period:'2026-12',rate:10,saved_date:'2026-12-10',saved_at:'2026-12-10T10:00:00.000Z',
+      invoice_number:'001',amount_paise:30000}],
     invoices: [{ number: 'I-01', date: '2026-12-01', party_name: '=Trading Co', total_paise: 2250,
       items: [{ description: 'Handling', quantity: 3, rate_paise: 750, amount_paise: 2250 }] }] };
   const day1 = new Date(2026,11,1,16);
