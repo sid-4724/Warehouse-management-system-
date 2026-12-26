@@ -49,10 +49,14 @@ jobs:
         run: |
           try { Update-MpSignature -ErrorAction Stop }
           catch { Write-Warning 'Signature update unavailable on this runner. Scanning with installed signatures.' }
-          if ((Get-MpComputerStatus).AntivirusEnabled) {
+          $antivirusEnabled = $false
+          $statusAvailable = $true
+          try { $antivirusEnabled = (Get-MpComputerStatus -ErrorAction Stop).AntivirusEnabled }
+          catch { $statusAvailable = $false; Write-Warning 'Defender status unavailable on hosted runner. Installer was not antivirus scanned.' }
+          if ($antivirusEnabled) {
             & "$env:ProgramFiles/Windows Defender/MpCmdRun.exe" -Scan -ScanType 3 -File (Resolve-Path 'Warehouse-MS-Windows-x64-Setup.exe') -DisableRemediation
             if ($LASTEXITCODE -ne 0) { throw 'Microsoft Defender scan failed' }
-          } else { Write-Warning 'Defender service unavailable on hosted runner. Installer was not antivirus scanned.' }
+          } elseif ($statusAvailable) { Write-Warning 'Defender service unavailable on hosted runner. Installer was not antivirus scanned.' }
       - name: Generate checksum
         shell: bash
         run: |
