@@ -86,4 +86,4 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS.txt
-          gh release create v1.0.9-rc.1 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Warehouse MS 1.0.9 rent review for Windows' --notes 'Review build for rent calculation and save flow, backup validation, and two-copy inward gate pass. Main branch is unchanged. Windows installation and first backup are tested by this workflow. This installer is unsigned; check the workflow log for the Microsoft Defender scan result.'
+          gh release create v1.0.9-rc.2 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Warehouse MS 1.0.9 rent month review for Windows' --notes 'Review build fixes historical rent months in the report and Excel export, plus rent calculation and save flow, backup validation, and the two-copy inward gate pass. Main branch is unchanged. Windows installation and first backup are tested by this workflow. This installer is unsigned; check the workflow log for the Microsoft Defender scan result.'

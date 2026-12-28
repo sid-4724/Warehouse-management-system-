@@ -45,7 +45,8 @@ function makeWorkbook(data, writeExcel) {
   }
   sheet(book, 'Rent Report', ['Warehousing company', 'Saved date', 'Invoice number', 'Month', 'Invoice value (₹)'],
     (data.rent_records || []).map(row => [row.company_name, row.saved_date, row.invoice_number,
-      row.saved_date.slice(0, 7), row.amount_paise / 100]), [5]);
+      /^\d{4}-(0[1-9]|1[0-2])$/.test(row.period || '') ? row.period : row.saved_date.slice(0, 7),
+      row.amount_paise / 100]), [5]);
   sheet(book, 'Parties', ['Party', 'Village', 'Phone'], data.parties.map(p => [p.name,p.village,p.phone]));
   return writeExcel(book, { features: [registerFilters] });
 }

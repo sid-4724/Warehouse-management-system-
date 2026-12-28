@@ -1,5 +1,5 @@
 const cachePrefix = 'warehouse-ms-shell-' + self.registration.scope + '-';
-const cacheName = cachePrefix + '32cd2b6f65c42a44';
+const cacheName = cachePrefix + '9d1cc76f8fab33c6';
 const assets = [
   "icons/apple-touch.png",
   "icons/warehouse-192.png",
