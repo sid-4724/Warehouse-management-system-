@@ -775,6 +775,10 @@
       remarks:      document.getElementById('edit-inw-remarks').value.trim(),
     };
 
+    if (await DB.isInwardOnReceipt(inwardId)) {
+      App.showToast('This inward entry is linked to a warehouse receipt and cannot be edited.', 'error');
+      return;
+    }
     await DB.put('inward', updated);
     App.hideModal();
     App.showToast('Inward entry updated');
@@ -784,6 +788,11 @@
   async function deleteEntry(entry) {
     var ok = await App.confirm('Delete this inward entry (Gate Pass ' + (entry.gate_pass_no || '—') + ')? This cannot be undone.');
     if (!ok) return;
+
+    if (await DB.isInwardOnReceipt(entry.inward_id)) {
+      App.showToast('This inward entry is linked to a warehouse receipt and cannot be deleted.', 'error');
+      return;
+    }
 
     await DB.delete('inward', entry.inward_id);
 

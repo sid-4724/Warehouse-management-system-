@@ -6,7 +6,7 @@ Backups are ordinary, unencrypted Excel and JSON files in Documents. The app app
 
 ## Install on Windows
 
-The desktop edition supports Windows laptops and PCs with a 64-bit Intel or AMD processor. The Windows installer is unsigned, so Windows may display an unknown-publisher warning. The release workflow tests installation and local backups and scans Setup with Microsoft Defender. [Windows download page](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
+The desktop edition supports Windows laptops and PCs with a 64-bit Intel or AMD processor. The Windows installer is unsigned, so Windows may display an unknown-publisher warning. The release workflow tests installation and local backups. It attempts a Microsoft Defender scan when Defender is available on the build runner. [Windows download page](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
 
 1. Download and run Windows Setup, then open **Warehouse MS** from Start.
 2. Enter the company details in **Masters → Print Settings**.
@@ -22,7 +22,9 @@ Each PC and Windows account has its own register. To transfer existing browser e
 1. Set up the parties, commodities, warehousing companies, and their storage locations under Masters. Add weighing scales and labour names as needed.
 2. When a load arrives, open **Stock Inward**. Record its gate pass, party, commodity, location, bag count, and weights. Save the entry and print the gate pass if the driver needs a copy.
 3. Use **Stock Outward** when goods leave. Record the release against the party and commodity. The ledger shows both movements so the remaining bags can be checked against stock on site.
-4. At closing time, open **Reports**. Set From Date and To Date to the same day to print that day's inward or outward register. Use Stock Summary to follow the opening balance, receipts, releases, and closing balance over a longer period.
+4. If stock is pledged to a bank, add the bank under **Masters → Banks**, then open **Warehouse Receipt**. Choose the commodity, company, and godown; select the inward entries; enter the receipt number, WHR amount, and disbursement. A receipt covers one commodity at one company and godown. Each inward entry can belong to only one active receipt.
+5. To release a receipt, choose its number under **Warehouse Receipt → Outward**, then select Full or Partial. For a partial release, enter bags and weight. The release amount is the original disbursement divided by the original receipt weight, multiplied by the released weight. Stock Outward protects bags and weight still covered by an active receipt.
+6. At closing time, open **Reports**. Set From Date and To Date to the same day to print that day's inward or outward register. Use Stock Summary to follow the opening balance, receipts, releases, and closing balance over a longer period.
 
 ## Reading the reports
 
@@ -42,9 +44,9 @@ Customers can run the installers without Python, Node.js, or Microsoft Excel. On
 
 ## Save rent and view the Rent Report
 
-After calculating rent, choose **Yes** to save it, enter the invoice number, and press **Save rent**. The invoice number is unique within each warehousing company. For a combined calculation spanning several companies, select one company and calculate its rent before saving.
+After calculating rent, use **Save calculated rent** below the result, enter the invoice number, and press **Save rent**. The invoice number is unique within each warehousing company. For a combined calculation spanning several companies, select one company and calculate its rent before saving.
 
-Open **Reports → Rent Report**, choose a warehousing company and a date range, then generate the report. It lists Serial Number, Invoice Number, Month, and Invoice Value. Dates and the displayed month use the local save date. The calculated rental period is also stored with the record. Saved rent is included in Excel and JSON backups.
+Open **Reports → Rent Report**, choose a warehousing company and a date range, then generate the report. It lists Serial Number, Invoice Number, Month, and Invoice Value. The date range and displayed month use the calculated rent period, even if the invoice was saved later. The actual save date remains in the Excel backup. Saved rent is included in Excel and JSON backups.
 
 ## Excel and backups
 
@@ -52,7 +54,7 @@ In the desktop edition, saving an entry, editing it, or restoring data automatic
 
 | File | Use |
 | --- | --- |
-| Current Excel workbook (`.xlsx`) | Read the inward register, outward register, and party directory in Excel. |
+| Current Excel workbook (`.xlsx`) | Read inward, outward, rent, warehouse receipt, release, and party records in Excel. |
 | Full recovery file (`.json`) | Restore the entire database, including masters, settings, and records. |
 | `Daily/YYYY-MM-DD.xlsx` and `.json` | The latest snapshot written during that local calendar day. Previous days remain available. |
 
@@ -83,7 +85,7 @@ Open <http://127.0.0.1:3000/> in your browser. No package installation or build 
 | `src/core/` | IndexedDB, application startup, navigation, printing, and backup coordination |
 | `src/components/` | Shared party search and selection |
 | `src/inward/` and `src/outward/` | Entry forms, validation, saved records, and printable slips |
-| `src/ledger/` and `src/stock/` | Party history and stock balances |
+| `src/ledger/`, `src/stock/`, and `src/receipts/` | Party history, stock balances, warehouse receipts, and releases |
 | `src/reports/` | Movement, labour, weighing, stock, and trolley reports |
 | `src/masters/` | Party, commodity, company, storage location, labour, rate, and print settings |
 | `src/rent/` and `src/data/` | Rent calculations and data export and restore |

@@ -176,22 +176,32 @@
   }
 
   async function balances(excludeId) {
-    const [inward, outward] = await Promise.all(['inward', 'outward'].map(name => DB.getAll(name)));
+    const [inward, outward, receipts, releases] = await Promise.all(
+      ['inward', 'outward', 'warehouse_receipts', 'warehouse_receipt_releases'].map(name => DB.getAll(name)));
     const totals = new Map();
+    const unpledged = new Map();
     function apply(entry, sign) {
       const { party_id, company_id, godown_id, commodity_id } = entry;
       if (!party_id || !company_id || !godown_id || !commodity_id) return;
       const key = [party_id, company_id, godown_id, commodity_id].join('/');
+      const place = [commodity_id, company_id, godown_id].join('/');
       const row = totals.get(key) || { party_id, company_id, godown_id, commodity_id, bags: 0, weight: 0 };
       row.bags += sign * Number(entry.no_of_bags || 0);
       row.weight += sign * Number(entry.kanta_weight ?? entry.weight ?? 0);
       totals.set(key, row);
+      unpledged.set(place, (unpledged.get(place) || 0) + sign * Number(entry.no_of_bags || 0));
     }
     inward.forEach(row => apply(row, 1));
     outward.forEach(row => {
       if (excludeId == null || row.outward_id !== excludeId) apply(row, -1);
     });
-    return [...totals.values()].filter(row => row.bags > 0);
+    for (const receipt of receipts) {
+      const place = [receipt.commodity_id, receipt.company_id, receipt.godown_id].join('/');
+      unpledged.set(place, (unpledged.get(place) || 0) - WarehouseReceiptRules.balance(receipt, releases).bags);
+    }
+    return [...totals.values()].map(row => ({ ...row, bags: Math.min(row.bags,
+      Math.max(0, unpledged.get([row.commodity_id, row.company_id, row.godown_id].join('/')) || 0)) }))
+      .filter(row => row.bags > 0);
   }
 
   // History uses recorded releases, including locations that have since emptied.
@@ -410,7 +420,8 @@
     };
 
     if (!await checkStock(entry)) return;
-    await DB.add('outward', entry);
+    try { await DB.saveOutwardChecked(entry); }
+    catch (error) { App.showToast(error.message, 'error'); return; }
     App.showToast(`Outward ${outwardNo} saved — ${bags} bags released`);
     await resetForm();
     await refreshStock();
@@ -752,7 +763,8 @@
     };
 
     if (!await checkStock(updated, originalEntry)) return;
-    await DB.put('outward', updated);
+    try { await DB.saveOutwardChecked(updated, originalEntry.outward_id); }
+    catch (error) { App.showToast(error.message, 'error'); return; }
     App.hideModal();
     App.showToast('Outward entry updated');
     await refreshStock();

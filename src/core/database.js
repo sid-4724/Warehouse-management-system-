@@ -4,7 +4,7 @@
    ============================================================ */
 const DB = (function () {
   const DB_NAME = 'GodownMS';
-  const DB_VERSION = 5;
+  const DB_VERSION = 6;
   let db = null;
 
   /* ---------- change notification (used to trigger auto-backup) ----------
@@ -77,6 +77,15 @@ const DB = (function () {
         if (!d.objectStoreNames.contains('rent_records')) {
           d.createObjectStore('rent_records', { keyPath: ['company_id', 'invoice_number'] });
         }
+        if (!d.objectStoreNames.contains('banks')) {
+          d.createObjectStore('banks', { keyPath: 'bank_id', autoIncrement: true });
+        }
+        if (!d.objectStoreNames.contains('warehouse_receipts')) {
+          d.createObjectStore('warehouse_receipts', { keyPath: 'receipt_no' });
+        }
+        if (!d.objectStoreNames.contains('warehouse_receipt_releases')) {
+          d.createObjectStore('warehouse_receipt_releases', { keyPath: 'release_id', autoIncrement: true });
+        }
         if (!d.objectStoreNames.contains('counters')) {
           d.createObjectStore('counters', { keyPath: 'name' });
         }
@@ -144,6 +153,125 @@ const DB = (function () {
       tx.onabort = () => reject(tx.error);
       r.onerror   = () => reject(r.error);
     });
+  }
+
+  async function createWarehouseReceipt(input) {
+    const ids = input.inward_ids;
+    if (!input.receipt_no || input.receipt_no.length > 100 || !Array.isArray(ids) || !ids.length ||
+        ids.length > 1000 || new Set(ids).size !== ids.length ||
+        ids.some(id => !Number.isSafeInteger(id) || id <= 0) ||
+        !Number.isSafeInteger(input.amount_paise) || input.amount_paise < 0 ||
+        !Number.isSafeInteger(input.disbursement_paise) || input.disbursement_paise < 0) {
+      throw new Error('Complete the receipt number, selected inward entries, and amounts.');
+    }
+    const names = ['banks', 'inward', 'outward', 'warehouse_receipts', 'warehouse_receipt_releases'];
+    const tx = db.transaction(names, 'readwrite');
+    const done = new Promise((resolve, reject) => {
+      tx.oncomplete = () => { notifyChange('warehouse_receipts'); resolve(); };
+      tx.onabort = () => reject(tx.error || new Error('Receipt save cancelled.'));
+    });
+    try {
+      const [bank, inwards, outwards, receipts, releases] = await Promise.all([
+        readRequest(tx.objectStore('banks').get(input.bank_id)),
+        ...names.slice(1).map(name => readRequest(tx.objectStore(name).getAll()))
+      ]);
+      if (!bank) throw new Error('Select a saved bank.');
+      if (receipts.some(row => row.receipt_no.toLowerCase() === input.receipt_no.toLowerCase()))
+        throw new Error('This warehouse receipt number already exists.');
+      const selectable = WarehouseReceiptRules.selectable(inwards, outwards, receipts, releases);
+      const selected = ids.map(id => selectable.find(row => row.inward_id === id));
+      if (selected.some(row => !row)) throw new Error('Selected inward entries are no longer available. Refresh and select again.');
+      if (selected.some(row => row.commodity_id !== input.commodity_id || row.company_id !== input.company_id ||
+          row.godown_id !== input.godown_id)) throw new Error('Selected entries must share the chosen commodity, company, and godown.');
+      const totals = WarehouseReceiptRules.totals(selected);
+      const key = WarehouseReceiptRules.location(input);
+      const atLocation = rows => rows.filter(row => WarehouseReceiptRules.location(row) === key);
+      const reserved = atLocation(receipts).map(row => WarehouseReceiptRules.balance(row, releases));
+      const availableBags = atLocation(inwards).reduce((n, row) => n + Number(row.no_of_bags || 0), 0) -
+        atLocation(outwards).reduce((n, row) => n + Number(row.no_of_bags || 0), 0) -
+        reserved.reduce((n, row) => n + row.bags, 0);
+      const availableWeight = atLocation(inwards).reduce((n, row) => n + Number(row.weight || 0), 0) -
+        atLocation(outwards).reduce((n, row) => n + Number(row.weight || 0), 0) -
+        reserved.reduce((n, row) => n + row.weight, 0);
+      if (totals.bags > availableBags || totals.weight > availableWeight + 0.0001)
+        throw new Error('Selected bags or weight exceed unpledged stock at this godown.');
+      tx.objectStore('warehouse_receipts').add({
+        receipt_no: input.receipt_no, commodity_id: input.commodity_id, company_id: input.company_id,
+        godown_id: input.godown_id, bank_id: input.bank_id, inward_ids: ids,
+        bags: totals.bags, weight: totals.weight, amount_paise: input.amount_paise,
+        disbursement_paise: input.disbursement_paise, created_at: new Date().toISOString()
+      });
+      await done;
+    } catch (error) {
+      try { tx.abort(); } catch { /* transaction already finished */ }
+      await done.catch(() => {});
+      throw error;
+    }
+  }
+
+  async function releaseWarehouseReceipt(input) {
+    const tx = db.transaction(['warehouse_receipts', 'warehouse_receipt_releases'], 'readwrite');
+    const done = new Promise((resolve, reject) => {
+      tx.oncomplete = () => { notifyChange('warehouse_receipt_releases'); resolve(); };
+      tx.onabort = () => reject(tx.error || new Error('Release cancelled.'));
+    });
+    try {
+      const receipt = await readRequest(tx.objectStore('warehouse_receipts').get(input.receipt_no));
+      if (!receipt) throw new Error('Warehouse receipt number not found.');
+      const releases = await readRequest(tx.objectStore('warehouse_receipt_releases').getAll());
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !Number.isFinite(Date.parse(input.date)))
+        throw new Error('Enter a valid release date.');
+      const values = WarehouseReceiptRules.release(receipt, releases, input.mode, input.bags, input.weight);
+      tx.objectStore('warehouse_receipt_releases').add({ receipt_no: receipt.receipt_no, date: input.date,
+        mode: input.mode, ...values, created_at: new Date().toISOString() });
+      await done;
+      return values;
+    } catch (error) {
+      try { tx.abort(); } catch { /* transaction already finished */ }
+      await done.catch(() => {});
+      throw error;
+    }
+  }
+
+  async function saveOutwardChecked(entry, originalId = null) {
+    const names = ['inward', 'outward', 'warehouse_receipts', 'warehouse_receipt_releases'];
+    const tx = db.transaction(names, 'readwrite');
+    const done = new Promise((resolve, reject) => {
+      tx.oncomplete = () => { notifyChange('outward'); resolve(); };
+      tx.onabort = () => reject(tx.error || new Error('Outward save cancelled.'));
+    });
+    try {
+      const [inwards, outwards, receipts, releases] = await Promise.all(
+        names.map(name => readRequest(tx.objectStore(name).getAll())));
+      const prior = originalId == null ? null : outwards.find(row => row.outward_id === originalId);
+      if (originalId != null && !prior) throw new Error('This outward entry no longer exists.');
+      const remainingOutwards = outwards.filter(row => row.outward_id !== originalId);
+      const samePlace = row => WarehouseReceiptRules.location(row) === WarehouseReceiptRules.location(entry);
+      const availableBags = inwards.filter(row => samePlace(row) && row.party_id === entry.party_id)
+        .reduce((n, row) => n + Number(row.no_of_bags || 0), 0) -
+        remainingOutwards.filter(row => samePlace(row) && row.party_id === entry.party_id)
+          .reduce((n, row) => n + Number(row.no_of_bags || 0), 0);
+      if (entry.no_of_bags > availableBags) throw new Error('Insufficient party stock at this godown.');
+      const groupBags = inwards.filter(samePlace).reduce((n, row) => n + Number(row.no_of_bags || 0), 0) -
+        remainingOutwards.filter(samePlace).reduce((n, row) => n + Number(row.no_of_bags || 0), 0) -
+        receipts.filter(samePlace).reduce((n, row) => n + WarehouseReceiptRules.balance(row, releases).bags, 0);
+      const groupWeight = inwards.filter(samePlace).reduce((n, row) => n + Number(row.weight || 0), 0) -
+        remainingOutwards.filter(samePlace).reduce((n, row) => n + Number(row.weight || 0), 0) -
+        receipts.filter(samePlace).reduce((n, row) => n + WarehouseReceiptRules.balance(row, releases).weight, 0);
+      if (entry.no_of_bags > groupBags || Number(entry.weight || 0) > groupWeight + 0.0001)
+        throw new Error('This stock is covered by an active warehouse receipt. Release the receipt first.');
+      if (originalId == null) tx.objectStore('outward').add(entry);
+      else tx.objectStore('outward').put(entry);
+      await done;
+    } catch (error) {
+      try { tx.abort(); } catch { /* transaction already finished */ }
+      await done.catch(() => {});
+      throw error;
+    }
+  }
+
+  async function isInwardOnReceipt(inwardId) {
+    return (await getAll('warehouse_receipts')).some(row => row.inward_ids.includes(inwardId));
   }
 
   /* ---------- warehousing companies now own godowns (not the reverse) ---------- */
@@ -480,7 +608,8 @@ const DB = (function () {
 
   /* ---------- export / import ---------- */
   const stores = ['parties', 'commodities', 'godowns', 'warehousing_companies', 'kantas',
-    'labours', 'settings', 'rates', 'inward', 'outward', 'counters', 'invoices', 'rent_records'];
+    'labours', 'banks', 'settings', 'rates', 'inward', 'outward', 'counters', 'invoices', 'rent_records',
+    'warehouse_receipts', 'warehouse_receipt_releases'];
 
   function readRequest(request) {
     return new Promise((resolve, reject) => {
@@ -585,6 +714,7 @@ const DB = (function () {
       commodities:            item => normStr(item.commodity_name) + '::' + normStr(item.variety),
       kantas:                 item => normStr(item.kanta_name),
       labours:                item => normStr(item.labour_name),
+      banks:                  item => normStr(item.bank_name),
       godowns:                item => normStr(item.godown_name) + '::' + normStr(item.chamber_no) + '::' + (item.company_id != null ? item.company_id : ''),
       rates:                  item => (item.commodity_id != null ? item.commodity_id : '') + '::' + normStr(item.effective_from) + '::' + normStr(item.rate_per_quintal_per_month),
     };
@@ -595,10 +725,12 @@ const DB = (function () {
       commodities:            { key: 'commodity_id' },
       kantas:                 { key: 'kanta_id' },
       labours:                { key: 'labour_id' },
+      banks:                  { key: 'bank_id' },
       godowns:                { key: 'godown_id', fks: { company_id: 'warehousing_companies' } },
       rates:                  { key: 'rate_id', fks: { commodity_id: 'commodities' } },
       inward:                 { key: 'inward_id', fks: { party_id: 'parties', commodity_id: 'commodities', godown_id: 'godowns', company_id: 'warehousing_companies', kanta_id: 'kantas' } },
       outward:                { key: 'outward_id', fks: { inward_id: 'inward', party_id: 'parties', commodity_id: 'commodities', godown_id: 'godowns', company_id: 'warehousing_companies', kanta_id: 'kantas' } },
+      warehouse_receipt_releases: { key: 'release_id' },
     };
 
     const idMaps = {}; // storeName -> { oldId -> newId } for every remapped record
@@ -706,6 +838,19 @@ const DB = (function () {
       for (const item of toInsert) store.put(item);
     }
     const rents = tx.objectStore('rent_records');
+    const receipts = tx.objectStore('warehouse_receipts');
+    for (const incoming of data.warehouse_receipts || []) {
+      const record = { ...incoming, inward_ids: incoming.inward_ids.map(id => idMaps.inward?.[id] ?? id) };
+      for (const [field, table] of [['company_id','warehousing_companies'], ['commodity_id','commodities'],
+        ['godown_id','godowns'], ['bank_id','banks']]) {
+        record[field] = idMaps[table]?.[record[field]] ?? record[field];
+      }
+      const existing = await readRequest(receipts.get(record.receipt_no));
+      if (existing && JSON.stringify(existing) !== JSON.stringify(record)) {
+        throw new Error('Conflicting warehouse receipt number: ' + record.receipt_no + '. No records were merged.');
+      }
+      if (!existing) receipts.add(record);
+    }
     for (const incoming of data.rent_records || []) {
       const record = { ...incoming };
       for (const [field, table] of [['company_id','warehousing_companies'], ['party_id','parties'],
@@ -731,7 +876,7 @@ const DB = (function () {
   async function importAllReplace(data) {
     SnapshotSchema.validate(data);
     for (const name of stores) {
-      if (!['invoices', 'rent_records'].includes(name) && !Array.isArray(data?.[name])) {
+      if (!['invoices', 'rent_records', 'banks', 'warehouse_receipts', 'warehouse_receipt_releases'].includes(name) && !Array.isArray(data?.[name])) {
         throw new Error('Incomplete backup. Missing ' + name + '. Use Merge for partial files.');
       }
     }
@@ -780,5 +925,8 @@ const DB = (function () {
     getRemainingForPartyCommodity,
     getRateForCommodity, getTransactionsInRange,
     getStockSummary, exportAll, importAll, importAllReplace,
+    createWarehouseReceipt, releaseWarehouseReceipt,
+    saveOutwardChecked,
+    isInwardOnReceipt,
   };
 })();

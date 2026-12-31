@@ -44,7 +44,7 @@ test('latest and dated backups preserve amounts, edits, and recovery when the wo
   assert.equal(wb.getWorksheet('Inward').getCell('A2').value,'001');
   assert.equal(wb.getWorksheet('Inward').getCell('C2').value,'=Trading Co');
   assert.equal(wb.getWorksheet('Inward').getCell('M2').value,22);
-  assert.deepEqual(wb.worksheets.map(sheet => sheet.name), ['Inward', 'Outward', 'Rent Report', 'Parties']);
+  assert.deepEqual(wb.worksheets.map(sheet => sheet.name), ['Inward', 'Outward', 'Rent Report', 'Warehouse Receipts', 'WHR Releases', 'Parties']);
   assert.equal(wb.getWorksheet('Rent Report').getCell('C2').value, '001');
   assert.equal(wb.getWorksheet('Rent Report').getCell('E2').value, 300);
   const originalJSON = await fs.readFile(path.join(dir, 'GodownMS.json'), 'utf8');

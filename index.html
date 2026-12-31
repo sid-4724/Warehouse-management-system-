@@ -23,6 +23,7 @@
         <ul class="sidebar-nav">
             <li><a href="#inward" data-page="inward">Stock Inward</a></li>
             <li><a href="#outward" data-page="outward">Stock Outward</a></li>
+            <li><a href="#warehouse-receipt" data-page="warehouse-receipt">Warehouse Receipt</a></li>
             <li><a href="#party-ledger" data-page="party-ledger">Party Ledger</a></li>
             <li><a href="#stock-summary" data-page="stock-summary">Stock Summary</a></li>
             <li><a href="#reports" data-page="reports">Reports</a></li>
@@ -33,6 +34,7 @@
             <li><a href="#master-parties" data-page="master-parties">Parties</a></li>
             <li><a href="#master-commodities" data-page="master-commodities">Commodities</a></li>
             <li><a href="#master-companies" data-page="master-companies">Warehousing Companies</a></li>
+            <li><a href="#master-banks" data-page="master-banks">Banks</a></li>
             <li><a href="#master-kantas" data-page="master-kantas">Kantas</a></li>
             <li><a href="#master-labours" data-page="master-labours">Labour</a></li>
             <li><a href="#master-rates" data-page="master-rates">Rates</a></li>
@@ -51,6 +53,7 @@
       <select id="mobile-page" class="mobile-nav" aria-label="Go to page">
         <option value="inward">Stock Inward</option>
         <option value="outward">Stock Outward</option>
+        <option value="warehouse-receipt">Warehouse Receipt</option>
         <option value="party-ledger">Party Ledger</option>
         <option value="stock-summary">Stock Summary</option>
         <option value="reports">Reports</option>
@@ -58,6 +61,7 @@
         <option value="master-parties">Parties</option>
         <option value="master-commodities">Commodities</option>
         <option value="master-companies">Warehousing Companies</option>
+        <option value="master-banks">Banks</option>
         <option value="master-kantas">Kantas</option>
         <option value="master-labours">Labour</option>
         <option value="master-rates">Rates</option>
@@ -77,6 +81,8 @@
 
       <!-- Stock Outward Page -->
       <div id="page-outward" class="page"></div>
+
+      <div id="page-warehouse-receipt" class="page"></div>
 
       <!-- Party Ledger Page -->
       <div id="page-party-ledger" class="page"></div>
@@ -99,6 +105,8 @@
 
       <!-- Master: Warehousing Companies (each owns multiple Godowns) -->
       <div id="page-master-companies" class="page"></div>
+
+      <div id="page-master-banks" class="page"></div>
 
       <!-- Master: Kantas -->
       <div id="page-master-kantas" class="page"></div>
@@ -159,6 +167,7 @@
   <script src="src/masters/parties.js"></script>
   <script src="src/masters/commodities.js"></script>
   <script src="src/masters/companies.js"></script>
+  <script src="src/masters/banks.js"></script>
   <script src="src/masters/kantas.js"></script>
   <script src="src/masters/labours.js"></script>
   <script src="src/masters/settings.js"></script>
@@ -167,6 +176,9 @@
   <script src="src/inward/inward.js"></script>
 
   <script src="src/outward/outward.js"></script>
+
+  <script src="src/receipts/rules.js"></script>
+  <script src="src/receipts/receipts.js"></script>
 
   <script src="src/ledger/party-ledger.js"></script>
 

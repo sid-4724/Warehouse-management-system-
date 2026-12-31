@@ -32,6 +32,8 @@ function makeWorkbook(data, writeExcel) {
   const goods = index(data.commodities, 'commodity_id', c => [c.commodity_name, c.variety].filter(Boolean).join(' / '));
   const companies = index(data.warehousing_companies, 'company_id', c => c.company_name);
   const godowns = index(data.godowns, 'godown_id', g => [g.godown_name, g.chamber_no].filter(Boolean).join(' / '));
+  const banks = index(data.banks || [], 'bank_id', b => b.bank_name);
+  const gatePasses = index(data.inward, 'inward_id', row => row.gate_pass_no || row.inward_id);
   const scales = index(data.kantas, 'kanta_id', k => k.kanta_name);
   for (const [name, entries, ref] of [['Inward', data.inward, 'gate_pass_no'], ['Outward', data.outward, 'outward_no']]) {
     sheet(book, name, [name === 'Inward' ? 'Gate pass' : 'Outward number', 'Date', 'Party', 'Commodity',
@@ -47,6 +49,15 @@ function makeWorkbook(data, writeExcel) {
     (data.rent_records || []).map(row => [row.company_name, row.saved_date, row.invoice_number,
       /^\d{4}-(0[1-9]|1[0-2])$/.test(row.period || '') ? row.period : row.saved_date.slice(0, 7),
       row.amount_paise / 100]), [5]);
+  sheet(book, 'Warehouse Receipts', ['WHR number', 'Created at', 'Commodity', 'Warehousing company', 'Godown',
+    'Bank', 'Gate passes', 'Bags', 'Weight (Qtl)', 'WHR amount (₹)', 'Disbursement (₹)'],
+    (data.warehouse_receipts || []).map(row => [row.receipt_no, row.created_at, goods.get(row.commodity_id),
+      companies.get(row.company_id), godowns.get(row.godown_id), banks.get(row.bank_id),
+      row.inward_ids.map(id => gatePasses.get(id) || id).join(', '), row.bags, row.weight,
+      row.amount_paise / 100, row.disbursement_paise / 100]), [10, 11]);
+  sheet(book, 'WHR Releases', ['WHR number', 'Release date', 'Type', 'Bags', 'Weight (Qtl)', 'Release amount (₹)'],
+    (data.warehouse_receipt_releases || []).map(row => [row.receipt_no, row.date, row.mode,
+      row.bags, row.weight, row.amount_paise / 100]), [6]);
   sheet(book, 'Parties', ['Party', 'Village', 'Phone'], data.parties.map(p => [p.name,p.village,p.phone]));
   return writeExcel(book, { features: [registerFilters] });
 }
