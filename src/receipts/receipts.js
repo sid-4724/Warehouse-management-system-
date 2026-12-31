@@ -1,9 +1,31 @@
 const WarehouseReceiptsPage = (() => {
   let data = null;
   let selectedIds = new Set();
+  let currentMode = 'inward';
   const id = name => document.getElementById('whr-' + name);
   const money = paise => App.formatNumber(paise / 100);
   const label = (row, field) => row[field] || '—';
+
+  function selectMode(mode) {
+    currentMode = mode;
+    for (const choice of ['inward', 'outward']) {
+      const active = choice === mode;
+      id('mode-' + choice).setAttribute('aria-pressed', String(active));
+      id('mode-' + choice).classList.toggle('btn-primary', active);
+      id('mode-' + choice).classList.toggle('btn-secondary', !active);
+    }
+    document.querySelectorAll('#page-warehouse-receipt [data-whr-mode]').forEach(section => {
+      section.hidden = section.dataset.whrMode !== mode;
+    });
+  }
+
+  function uppercaseInput(event) {
+    const field = event.target;
+    const start = field.selectionStart;
+    const end = field.selectionEnd;
+    field.value = field.value.toUpperCase();
+    field.setSelectionRange(start, end);
+  }
 
   function options(control, rows, key, text, prompt) {
     control.replaceChildren(new Option(prompt, ''), ...rows.map(row => new Option(text(row), row[key])));
@@ -84,7 +106,7 @@ const WarehouseReceiptsPage = (() => {
       const disbursement = Number(id('disbursement').value);
       if (!Number.isFinite(amount) || amount < 0 || !Number.isFinite(disbursement) || disbursement < 0)
         throw new Error('Enter valid non-negative amounts.');
-      await DB.createWarehouseReceipt({ receipt_no: id('number').value.trim(),
+      await DB.createWarehouseReceipt({ receipt_no: id('number').value.trim().toUpperCase(),
         commodity_id: Number(id('commodity').value), company_id: Number(id('company').value),
         godown_id: Number(id('godown').value), bank_id: Number(id('bank').value),
         inward_ids: [...selectedIds], amount_paise: Math.round(amount * 100),
@@ -183,14 +205,19 @@ const WarehouseReceiptsPage = (() => {
     filterCompanies();
     receiptDetails();
     history();
+    selectMode(currentMode);
   }
   async function init() {
     SafeHTML.set(document.getElementById('page-warehouse-receipt'), `
       <div class="page-header"><h2>Warehouse Receipt</h2></div>
-      <div class="card"><div class="card-title">Inward · Create receipt</div>
+      <div class="whr-mode-picker" role="group" aria-label="Warehouse receipt action">
+        <button type="button" class="btn btn-primary" id="whr-mode-inward" aria-pressed="true">Inward · Create receipt</button>
+        <button type="button" class="btn btn-secondary" id="whr-mode-outward" aria-pressed="false">Outward · Release receipt</button>
+      </div>
+      <div class="card" data-whr-mode="inward"><div class="card-title">Inward · Create receipt</div>
         <form id="whr-create-form">
           <div id="whr-details" hidden><p id="whr-selected-count"></p><div class="form-grid">
-            <div class="form-group"><label for="whr-number">Warehouse receipt number</label><input id="whr-number" required maxlength="100"></div>
+            <div class="form-group whr-receipt-field"><label for="whr-number">Warehouse receipt number</label><input id="whr-number" required maxlength="100" autocomplete="off"></div>
             <div class="form-group"><label for="whr-bags">Number of bags</label><input id="whr-bags" readonly></div>
             <div class="form-group"><label for="whr-weight">Weight (Qtl)</label><input id="whr-weight" readonly></div>
             <div class="form-group"><label for="whr-bank">Bank</label><select id="whr-bank" required></select></div>
@@ -205,9 +232,9 @@ const WarehouseReceiptsPage = (() => {
           <div class="table-wrapper"><table><thead><tr><th>Select</th><th>No.</th><th>Date</th><th>Party</th><th>Gate pass</th><th>Bags</th><th>Weight (Qtl)</th></tr></thead><tbody id="whr-entries"></tbody></table></div>
           <div class="btn-group"><button class="btn btn-primary" id="whr-save">Save warehouse receipt</button></div>
         </form></div>
-      <div class="card"><div class="card-title">Outward · Release receipt</div>
+      <div class="card" data-whr-mode="outward" hidden><div class="card-title">Outward · Release receipt</div>
         <form id="whr-release-form"><div class="form-grid">
-          <div class="form-group"><label for="whr-release-number">Warehouse receipt number</label><select id="whr-release-number" required></select></div>
+          <div class="form-group whr-receipt-field"><label for="whr-release-number">Warehouse receipt number</label><select id="whr-release-number" required></select></div>
           <div class="form-group"><label for="whr-release-date">Release date</label><input id="whr-release-date" type="date" required></div>
         </div><div id="whr-release-details" hidden>
           <p>Remaining: <strong id="whr-release-bags-total"></strong> bags · <strong id="whr-release-weight-total"></strong> Qtl · Bank: <strong id="whr-release-bank"></strong> · Disbursement balance: ₹<strong id="whr-release-amount-total"></strong></p>
@@ -216,13 +243,16 @@ const WarehouseReceiptsPage = (() => {
             <div class="form-group"><label for="whr-partial-bags">Bags to release</label><input id="whr-partial-bags" type="number" min="1" step="1"></div>
             <div class="form-group"><label for="whr-partial-weight">Weight to release (Qtl)</label><input id="whr-partial-weight" type="number" min="0.001" step="0.001"></div>
           </div><p id="whr-release-preview"></p><button class="btn btn-primary" id="whr-release-submit">Save release</button></div></form></div>
-      <div class="card"><div class="card-title">Saved receipts</div><div class="table-wrapper"><table><thead><tr>
+      <div class="card" data-whr-mode="inward"><div class="card-title">Saved receipts</div><div class="table-wrapper"><table><thead><tr>
         <th>WHR no.</th><th>Commodity</th><th>Bank</th><th>Original bags</th><th>Remaining bags</th><th>Remaining weight (Qtl)</th><th>Original WHR amount</th><th>Disbursement balance</th>
         </tr></thead><tbody id="whr-history"></tbody></table></div></div>
-      <div class="card"><div class="card-title">Release history</div><div class="table-wrapper"><table><thead><tr>
+      <div class="card" data-whr-mode="outward" hidden><div class="card-title">Release history</div><div class="table-wrapper"><table><thead><tr>
         <th>WHR no.</th><th>Release date</th><th>Type</th><th>Bags</th><th>Weight (Qtl)</th><th>Release amount (₹)</th>
         </tr></thead><tbody id="whr-release-history"></tbody></table></div></div>`);
     id('commodity').onchange = filterCompanies;
+    id('mode-inward').onclick = () => selectMode('inward');
+    id('mode-outward').onclick = () => selectMode('outward');
+    id('number').addEventListener('input', uppercaseInput);
     id('company').onchange = filterGodowns;
     id('godown').onchange = listEntries;
     id('create-form').onsubmit = saveReceipt;
