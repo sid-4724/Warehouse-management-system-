@@ -77,7 +77,7 @@
         <div class="form-grid" style="grid-template-columns: 1fr;">
           <div class="form-group">
             <label>Backup Folder Path</label>
-            <input type="text" id="data-backup-folder" placeholder="e.g. C:\Users\YourName\Documents\GodownMS Backups  or  /Users/you/Documents/GodownMS Backups">
+            <input type="text" id="data-backup-folder" data-preserve-case placeholder="e.g. C:\Users\YourName\Documents\GodownMS Backups  or  /Users/you/Documents/GodownMS Backups">
           </div>
         </div>
         <div class="btn-group">

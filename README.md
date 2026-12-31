@@ -1,6 +1,6 @@
 # Warehouse Management System
 
-Warehouse MS records each delivery and release once. The same entry updates the party ledger, stock balance, and printable registers. At closing time, staff can check how many bags each party holds at each warehouse. The desktop edition also writes the records to Excel after each save.
+Warehouse MS records each delivery and release once. The same entry updates the party ledger, stock balance, and printable registers. At closing time, staff can check how many bags each party holds at each warehouse. The desktop edition also writes the records to Excel after each save. Text typed into business fields is converted to capitals across the app; passwords and backup folder paths keep the exact characters entered.
 
 Backups are ordinary, unencrypted Excel and JSON files in Documents. The app applies Windows permissions for the current user and SYSTEM, but administrators and software running as that user can still read them. OneDrive and other backup services may keep additional copies under their own access rules. The app password protects the screen, not those files. See [security and deployment notes](docs/security-hardening.md) and the [verification record](docs/security-verification.md) before deploying the local security changes.
 
@@ -22,7 +22,7 @@ Each PC and Windows account has its own register. To transfer existing browser e
 1. Set up the parties, commodities, warehousing companies, and their storage locations under Masters. Add weighing scales and labour names as needed.
 2. When a load arrives, open **Stock Inward**. Record its gate pass, party, commodity, location, bag count, and weights. Save the entry and print the gate pass if the driver needs a copy.
 3. Use **Stock Outward** when goods leave. Record the release against the party and commodity. The ledger shows both movements so the remaining bags can be checked against stock on site.
-4. If stock is pledged to a bank, add the bank under **Masters → Banks**, then open **Warehouse Receipt → Inward**. Choose the commodity, company, and godown; select the inward entries; enter the receipt number, WHR amount, and disbursement. Receipt numbers entered here are stored in capitals. A receipt covers one commodity at one company and godown. Each inward entry can belong to only one active receipt.
+4. If stock is pledged to a bank, add the bank under **Masters → Banks**, then open **Warehouse Receipt → Inward**. Choose the commodity, company, and godown; select the inward entries; enter the receipt number, WHR amount, and disbursement. A receipt covers one commodity at one company and godown. Each inward entry can belong to only one active receipt.
 5. To release a receipt, switch to **Warehouse Receipt → Outward**, choose its number, then select Full or Partial. For a partial release, enter bags and weight. The release amount is the original disbursement divided by the original receipt weight, multiplied by the released weight. Stock Outward protects bags and weight still covered by an active receipt.
 6. At closing time, open **Reports**. Set From Date and To Date to the same day to print that day's inward or outward register. Use Stock Summary to follow the opening balance, receipts, releases, and closing balance over a longer period.
 

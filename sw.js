@@ -1,5 +1,5 @@
 const cachePrefix = 'warehouse-ms-shell-' + self.registration.scope + '-';
-const cacheName = cachePrefix + '701630561b01ae18';
+const cacheName = cachePrefix + '6307624be47d2a8a';
 const assets = [
   "icons/apple-touch.png",
   "icons/warehouse-192.png",
@@ -8,6 +8,7 @@ const assets = [
   "manifest.webmanifest",
   "src/components/party-autocomplete.js",
   "src/core/app.js",
+  "src/core/capitalization.js",
   "src/core/database.js",
   "src/core/safe-html.js",
   "src/core/security.js",

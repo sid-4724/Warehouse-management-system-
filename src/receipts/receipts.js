@@ -19,14 +19,6 @@ const WarehouseReceiptsPage = (() => {
     });
   }
 
-  function uppercaseInput(event) {
-    const field = event.target;
-    const start = field.selectionStart;
-    const end = field.selectionEnd;
-    field.value = field.value.toUpperCase();
-    field.setSelectionRange(start, end);
-  }
-
   function options(control, rows, key, text, prompt) {
     control.replaceChildren(new Option(prompt, ''), ...rows.map(row => new Option(text(row), row[key])));
     control.disabled = !rows.length;
@@ -252,7 +244,6 @@ const WarehouseReceiptsPage = (() => {
     id('commodity').onchange = filterCompanies;
     id('mode-inward').onclick = () => selectMode('inward');
     id('mode-outward').onclick = () => selectMode('outward');
-    id('number').addEventListener('input', uppercaseInput);
     id('company').onchange = filterGodowns;
     id('godown').onchange = listEntries;
     id('create-form').onsubmit = saveReceipt;

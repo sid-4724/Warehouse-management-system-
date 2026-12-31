@@ -112,7 +112,9 @@ a:hover { color: var(--accent-hover); }
 .whr-mode-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .whr-receipt-field { grid-column: 1 / -1; width: min(100%, 720px); }
 .whr-receipt-field input, .whr-receipt-field select { width: 100%; }
-#whr-number { text-transform: uppercase; }
+input:not([type]):not([data-preserve-case]), input[type="text"]:not([data-preserve-case]),
+input[type="search"]:not([data-preserve-case]),
+input[type="tel"]:not([data-preserve-case]), textarea:not([data-preserve-case]) { text-transform: uppercase; }
 
 /* ---------- App Lock Screen ---------- */
 .lock-overlay {

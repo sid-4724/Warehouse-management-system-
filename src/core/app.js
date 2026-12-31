@@ -303,6 +303,7 @@ const App = (function () {
 
   /* ---------- init ---------- */
   async function init() {
+    Capitalization.initialize();
     try {
       await DB.open();
       if (window.warehouseDesktop) await DesktopBackup.initialize();
