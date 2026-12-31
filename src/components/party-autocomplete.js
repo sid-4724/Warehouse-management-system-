@@ -11,36 +11,48 @@ const PartyAutocomplete = (function () {
       list.className = 'autocomplete-list';
       container.appendChild(list);
     }
+    list.id = input.id + '-options';
+    list.setAttribute('role', 'listbox');
+    input.setAttribute('aria-controls', list.id);
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'false');
 
     let selected = null;
     let highlightIdx = -1;
     let items = [];
     let debounceTimer = null;
+    let blurTimer = null;
 
     let searchRequest = 0;
     input.addEventListener('input', () => {
+      clearTimeout(blurTimer);
       clearTimeout(debounceTimer);
+      searchRequest++;
       debounceTimer = setTimeout(() => search(input.value.trim()), 120);
       selected = null;
     });
 
-    // Dropdown behaviour: clicking/focusing the field (even when empty)
-    // immediately shows the full party list, just like a <select> dropdown,
-    // instead of waiting for the user to start typing.
-    input.addEventListener('focus', () => {
+    // Focusing or reopening the field offers all saved parties, even when a
+    // previous selection is still written in it. Typing then narrows the list.
+    function openAll() {
+      clearTimeout(blurTimer);
       clearTimeout(debounceTimer);
-      search(input.value.trim());
-    });
+      search('');
+    }
+    input.addEventListener('focus', openAll);
     input.addEventListener('click', () => {
-      if (!list.classList.contains('show')) search(input.value.trim());
+      if (!list.classList.contains('show')) openAll();
     });
 
-    // Small dropdown arrow for visual affordance (purely cosmetic — clicks
-    // pass through to the input underneath, which already opens the list).
+    // The arrow is a real control so a saved party can be chosen without typing.
     if (!container.querySelector('.autocomplete-arrow')) {
-      const arrow = document.createElement('span');
+      const arrow = document.createElement('button');
+      arrow.type = 'button';
       arrow.className = 'autocomplete-arrow';
       arrow.textContent = '▾';
+      arrow.setAttribute('aria-label', 'Show saved parties');
+      arrow.addEventListener('mousedown', event => event.preventDefault());
+      arrow.addEventListener('click', () => { input.focus(); openAll(); });
       container.appendChild(arrow);
     }
 
@@ -57,8 +69,7 @@ const PartyAutocomplete = (function () {
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (highlightIdx >= 0 && highlightIdx < items.length) {
-          const el = list.children[highlightIdx];
-          el.click();
+          list.children[highlightIdx].click();
         }
       } else if (e.key === 'Escape') {
         hide();
@@ -66,7 +77,8 @@ const PartyAutocomplete = (function () {
     });
 
     input.addEventListener('blur', () => {
-      setTimeout(hide, 200);
+      clearTimeout(blurTimer);
+      blurTimer = setTimeout(() => { if (document.activeElement !== input) hide(); }, 200);
     });
 
     function escapeHTML(value) {
@@ -81,48 +93,52 @@ const PartyAutocomplete = (function () {
       SafeHTML.set(list, '');
       highlightIdx = -1;
 
-      if (parties.length === 0 && query.length > 0) {
+      if (parties.length === 0 && !query) {
+        const message = document.createElement('div');
+        message.className = 'autocomplete-item';
+        message.textContent = 'No saved parties. Type a name to add one.';
+        list.appendChild(message);
+      } else if (parties.length === 0 && query.length > 0) {
         const addItem = document.createElement('div');
         addItem.className = 'autocomplete-item add-new';
+        addItem.setAttribute('role', 'option');
         SafeHTML.set(addItem, `<span>＋</span> Add New Party "${escapeHTML(query)}"`);
-        addItem.addEventListener('mousedown', (e) => {
-          e.preventDefault();
-          showAddPartyModal(query);
-        });
+        addItem.addEventListener('mousedown', e => e.preventDefault());
+        addItem.addEventListener('click', () => showAddPartyModal(query));
         list.appendChild(addItem);
         items = [{ _addNew: true }];
       } else {
         parties.forEach((p, idx) => {
           const item = document.createElement('div');
           item.className = 'autocomplete-item';
+          item.setAttribute('role', 'option');
           SafeHTML.set(item, `
             <div>${highlightMatch(p.name, query)}</div>
             <div class="sub">${escapeHTML([p.village, p.phone].filter(Boolean).join(' · '))}</div>
           `);
-          item.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            selectParty(p);
-          });
+          item.addEventListener('mousedown', e => e.preventDefault());
+          item.addEventListener('click', () => selectParty(p));
           list.appendChild(item);
         });
 
         if (query.length > 0) {
           const addItem = document.createElement('div');
           addItem.className = 'autocomplete-item add-new';
+          addItem.setAttribute('role', 'option');
           SafeHTML.set(addItem, `<span>＋</span> Add New Party`);
-          addItem.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            showAddPartyModal(query);
-          });
+          addItem.addEventListener('mousedown', e => e.preventDefault());
+          addItem.addEventListener('click', () => showAddPartyModal(query));
           list.appendChild(addItem);
           items.push({ _addNew: true });
         }
       }
 
-      if (items.length > 0) {
+      if (list.childElementCount > 0) {
         list.classList.add('show');
+        input.setAttribute('aria-expanded', 'true');
       } else {
         list.classList.remove('show');
+        input.setAttribute('aria-expanded', 'false');
       }
     }
 
@@ -149,7 +165,11 @@ const PartyAutocomplete = (function () {
     }
 
     function hide() {
+      clearTimeout(blurTimer);
+      clearTimeout(debounceTimer);
+      searchRequest++;
       list.classList.remove('show');
+      input.setAttribute('aria-expanded', 'false');
     }
 
     function showAddPartyModal(prefillName) {

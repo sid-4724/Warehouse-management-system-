@@ -433,11 +433,15 @@ tbody tr:nth-child(even):hover { background: var(--bg-hover); }
 }
 .autocomplete-arrow {
   position: absolute;
-  right: 10px;
-  top: 34px;               /* aligns under the <label>, next to input text */
+  right: 7px;
+  top: 25px;
+  width: 27px;
+  height: 30px;
+  border: 0;
+  background: transparent;
   color: var(--text-muted);
   font-size: 0.75rem;
-  pointer-events: none;
+  cursor: pointer;
   user-select: none;
 }
 .autocomplete-list {

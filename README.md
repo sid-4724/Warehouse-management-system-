@@ -20,7 +20,7 @@ Each PC and Windows account has its own register. To transfer existing browser e
 ## A day at the warehouse
 
 1. Set up the parties, commodities, warehousing companies, and their storage locations under Masters. Add weighing scales and labour names as needed.
-2. When a load arrives, open **Stock Inward**. Record its gate pass, party, commodity, location, bag count, and weights. Save the entry and print the gate pass if the driver needs a copy.
+2. When a load arrives, open **Stock Inward**. Click the party field or its arrow to choose from saved parties, or type a few letters to filter them. Record the gate pass, commodity, location, bag count, and weights. Save the entry and print the gate pass if the driver needs a copy.
 3. Use **Stock Outward** when goods leave. Record the release against the party and commodity. The ledger shows both movements so the remaining bags can be checked against stock on site.
 4. If stock is pledged to a bank, add the bank under **Masters → Banks**, then open **Warehouse Receipt → Inward**. Choose the commodity, company, and godown; select the inward entries; enter the receipt number, WHR amount, and disbursement. A receipt covers one commodity at one company and godown. Each inward entry can belong to only one active receipt.
 5. To release a receipt, switch to **Warehouse Receipt → Outward**, choose its number, then select Full or Partial. For a partial release, enter bags and weight. The release amount is the original disbursement divided by the original receipt weight, multiplied by the released weight. Stock Outward protects bags and weight still covered by an active receipt.
