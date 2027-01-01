@@ -56,6 +56,13 @@ jobs:
           if (!(Test-Path "$backup/GodownMS.xlsx") -or !(Test-Path "$backup/GodownMS.json")) { throw 'First launch did not write local backups' }
           $null = Get-Content "$backup/GodownMS.json" -Raw | ConvertFrom-Json
           Get-Process 'Warehouse MS' -ErrorAction SilentlyContinue | Stop-Process
+      - name: Keep installer for owner-side Defender verification
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unscanned-windows-installer-for-owner
+          if-no-files-found: error
+          retention-days: 3
+          path: Warehouse-MS-Windows-x64-Setup.exe
       - name: Scan Setup
         shell: pwsh
         run: |
