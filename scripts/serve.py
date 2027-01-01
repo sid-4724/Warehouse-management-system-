@@ -6,9 +6,15 @@ import mimetypes
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+match = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', (ROOT / 'index.html').read_text())
+if not match:
+    raise RuntimeError('Missing application content security policy')
+CSP = match.group(1) + "; frame-ancestors 'none'"
 
 class Handler(BaseHTTPRequestHandler):
+    def version_string(self):
+        return 'WarehouseMS'
+
     def end_headers(self):
         for name, value in [('Content-Security-Policy', CSP), ('X-Content-Type-Options','nosniff'),
             ('X-Frame-Options','DENY'), ('Referrer-Policy','no-referrer'), ('Cache-Control','no-store')]:
