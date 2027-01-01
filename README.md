@@ -6,7 +6,7 @@ Backups are ordinary, unencrypted Excel and JSON files in Documents. The app app
 
 ## Install on Windows
 
-The desktop edition supports Windows laptops and PCs with a 64-bit Intel or AMD processor. The Windows installer is unsigned, so Windows may display an unknown-publisher warning. The local release workflow now requires a successful Microsoft Defender scan before publishing a new installer; this change has not yet been verified on a Windows runner. [Windows download page](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
+The desktop edition supports Windows laptops and PCs with a 64-bit Intel or AMD processor. The Windows installer is unsigned, so Windows may display an unknown-publisher warning. The release workflow tests installation and the first backup, but does not run an antivirus scan. [Windows download page](https://godownms-sid4724.talentedpuppy3.chatgpt.site/#downloads)
 
 1. Download and run Windows Setup, then open **Warehouse MS** from Start.
 2. Enter the company details in **Masters → Print Settings**.

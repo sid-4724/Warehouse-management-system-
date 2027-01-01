@@ -1,6 +1,6 @@
 # Local security verification record
 
-This review copy remains local and unpublished. Checks used dummy records and keys only. The desktop app is Electron with IndexedDB and local JSON/Excel backups; the optional browser edition uses a loopback Python server. There are no remote customer accounts or AI services in this codebase.
+This record describes checks made with dummy records and keys before the Windows prerelease. The desktop app is Electron with IndexedDB and local JSON/Excel backups; the optional browser edition uses a loopback Python server. There are no remote customer accounts or AI services in this codebase.
 
 ## Changes in this review
 
@@ -10,9 +10,9 @@ This review copy remains local and unpublished. Checks used dummy records and ke
 | Backup imports | Shared snapshot schema rejects missing, zero, fractional, or null bag counts and invalid weight/date values in movement rows. Browser rollback test and schema tests pass. | Only the tested schema rules are covered; import still requires care with untrusted files. |
 | Dependencies | Updated Excel writer and transitive packages. Full and production `npm audit` each report zero current advisories. Workbook generation tests and browser bundle test pass. | Advisories can change later. |
 | Content security policy | Moved literal inline styles into the app stylesheet. `style-src 'self'` is enforced; browser regression reports no CSP violations. | A CSP is one layer; it does not prove every script sink is safe. |
-| Plaintext backups | Windows ACL setup now removes inherited and explicit grants other than the current user and SYSTEM and rejects linked paths. A local link test passes. | JSON and Excel backups remain readable plaintext for authorized users. Windows ACL behavior still needs a native Windows test. |
+| Plaintext backups | Windows ACL setup now removes inherited and explicit grants other than the current user and SYSTEM and rejects linked paths. A local link test and the Windows workflow ACL regression passed. | JSON and Excel backups remain readable plaintext for authorized users. Customer PC behavior still needs checking. |
 | Python server banner | The loopback server no longer advertises its Python version. Local HTTP tests cover the header, CSP, Host rejection, and path rejection. | This does not replace operating-system patching. |
-| Windows release scan | The workflow now fails if Defender, signatures, or the Setup scan are unavailable. A workflow contract test passes. | The workflow has not run on Windows for this review. No installer was released. |
+| Windows release | The workflow builds and tests installation, first backup, and backup ACL behavior before publishing. The owner chose to remove the antivirus scan gate. | No antivirus scan is performed; sleep/resume locking, physical printing, and customer backup recovery still need hands-on checks. |
 | Print regression | Browser test now waits for the third print event instead of racing the assertion. Browser regression passes with OS printing stubbed. | Physical printer output has not been checked. |
 
 ## Checks run on the local review copy
@@ -29,4 +29,4 @@ This review copy remains local and unpublished. Checks used dummy records and ke
 
 ## Before customer deployment
 
-Run the Windows workflow on a native Windows runner and verify installation, backup ACLs and restore, Excel opening, physical printing, sleep/resume locking, and Defender/SmartScreen behavior on a clean test PC. The workflow should stop if Defender cannot scan. Consider encrypted backup storage if the customer requires data confidentiality from anyone who can use their Windows account; that would require a separate design and recovery plan. Keep Windows patched, use a dedicated user account, enable BitLocker, restrict remote access, and test offline recovery from a backup. This record is not a claim that the app is fully secure.
+The Windows workflow tests installation, first backup, and backup ACL behavior. On a clean customer PC, still check backup restore, Excel opening, physical printing, and sleep/resume locking. The current release process does not run an antivirus scan. Consider encrypted backup storage if the customer requires data confidentiality from anyone who can use their Windows account; that would require a separate design and recovery plan. Keep Windows patched, use a dedicated user account, enable BitLocker, restrict remote access, and test offline recovery from a backup. This record is not a claim that the app is fully secure.

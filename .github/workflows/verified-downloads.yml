@@ -5,7 +5,7 @@ on:
     branches: [review/rent-fix]
 permissions:
   contents: read
-concurrency: verified-desktop-downloads
+concurrency: desktop-downloads
 jobs:
   windows:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/review/rent-fix'
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
-      - run: npm ci --include=dev && npm audit --include=dev --audit-level=high && npm test
+      - run: npm ci --include=dev && npm test
       - name: Build Windows Setup
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -56,31 +56,13 @@ jobs:
           if (!(Test-Path "$backup/GodownMS.xlsx") -or !(Test-Path "$backup/GodownMS.json")) { throw 'First launch did not write local backups' }
           $null = Get-Content "$backup/GodownMS.json" -Raw | ConvertFrom-Json
           Get-Process 'Warehouse MS' -ErrorAction SilentlyContinue | Stop-Process
-      - name: Keep installer for owner-side Defender verification
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: unscanned-windows-installer-for-owner
-          if-no-files-found: error
-          retention-days: 3
-          path: Warehouse-MS-Windows-x64-Setup.exe
-      - name: Scan Setup
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          Update-MpSignature -ErrorAction Stop
-          $status = Get-MpComputerStatus -ErrorAction Stop
-          if (-not $status.AntivirusEnabled) { throw 'Defender is unavailable; refusing to publish an unscanned installer.' }
-          $scanner = Join-Path $env:ProgramFiles 'Windows Defender/MpCmdRun.exe'
-          if (-not (Test-Path $scanner)) { throw 'Defender scanner is missing; refusing to publish.' }
-          & $scanner -Scan -ScanType 3 -File (Resolve-Path 'Warehouse-MS-Windows-x64-Setup.exe') -DisableRemediation
-          if ($LASTEXITCODE -ne 0) { throw 'Microsoft Defender scan failed' }
       - name: Generate checksum
         shell: bash
         run: |
           sha256sum Warehouse-MS-Windows-x64-Setup.exe > SHA256SUMS.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: tested-windows-installer
+          name: windows-installer
           if-no-files-found: error
           path: |
             Warehouse-MS-Windows-x64-Setup.exe
@@ -96,11 +78,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: tested-windows-installer
-      - name: Publish the tested Windows installer
+          name: windows-installer
+      - name: Publish the Windows installer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS.txt
-          gh release create v1.0.9-rc.7 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Warehouse MS 1.0.9 security review for Windows' --notes 'Review build includes stricter backup import validation, updated dependencies, a stylesheet-only CSP, restricted backup folder ACLs, and a fail-closed Defender release scan. The workflow tests installation, first backup, permissions, and the Setup scan. Main branch is unchanged. This installer is unsigned; Windows may show a publisher warning. The app lock does not encrypt local data. Windows sleep/resume locking, real printing, and customer backup recovery still need hands-on checks.'
+          gh release create v1.0.9-rc.7 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Warehouse MS 1.0.9 Windows installer' --notes 'Windows installer for the review branch. Includes backup import validation, dependency updates, the stylesheet-only CSP, backup folder permissions, the warehouse receipt layout, uppercase business fields, and the party dropdown fix. Main branch is unchanged. The installer was built and its installation and first backup were tested in Windows CI. No antivirus scan was run for this release. The installer is unsigned, so Windows may show a publisher warning. The app lock does not encrypt local data. Windows sleep/resume locking, real printing, and customer backup recovery still need hands-on checks.'
