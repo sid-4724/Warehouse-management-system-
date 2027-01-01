@@ -1,7 +1,7 @@
 {
   "name": "godownms",
   "productName": "Warehouse MS",
-  "version": "1.0.9-rc.6",
+  "version": "1.0.9-rc.7",
   "description": "Offline warehouse register with local Excel and daily backups",
   "author": "sid-4724",
   "private": true,
@@ -46,16 +46,17 @@
   },
   "dependencies": {
     "dompurify": "3.5.1",
-    "write-excel-file": "4.1.10"
+    "write-excel-file": "4.1.24"
   },
   "overrides": {
     "archiver-node": {
-      "minimatch": "11.0.12"
+      "minimatch": "11.0.33"
     },
-    "tar": "8.1.10",
+    "tar": "8.2.3",
     "unzipper": "0.12.5",
-    "glob": "15.0.9",
-    "minimatch": "11.0.19",
+    "glob": "15.0.20",
+    "minimatch": "11.0.33",
+    "rimraf": "6.1.7",
     "semver": "7.8.6",
     "uuid": "11.1.1"
   }
