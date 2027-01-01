@@ -28,6 +28,7 @@ jobs:
           CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
         run: npx --no-install electron-builder --win nsis --x64 --publish never
       - name: Test installation and first launch
+        shell: pwsh
         run: |
           $installer = @(Get-ChildItem dist/*.exe)
           if ($installer.Count -ne 1) { throw 'Expected one installer' }
@@ -39,24 +40,32 @@ jobs:
           $process = Start-Process -FilePath $app -PassThru
           $backup = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'GodownMS'
           New-Item -ItemType Directory -Force -Path $backup | Out-Null
+          Set-Content -Path (Join-Path $backup 'acl-probe.txt') -Value 'dummy data'
+          & icacls $backup /grant '*S-1-1-0:(OI)(CI)R' /T /Q
+          if ($LASTEXITCODE -ne 0) { throw 'Could not set up ACL regression test' }
           node -e "const p=require('./desktop/permissions.cjs');p.protect(process.argv[1]).then(()=>console.log('Backup ACL setup passed'),e=>{console.error(e.message);process.exitCode=1})" $backup
+          foreach ($file in @($backup, (Join-Path $backup 'acl-probe.txt'))) {
+            $acl = Get-Acl -LiteralPath $file
+            if (-not $acl.AreAccessRulesProtected) { throw 'Backup ACL inherits access' }
+            $grants = $acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])
+            if (@($grants | Where-Object { $_.IdentityReference.Value -eq 'S-1-1-0' }).Count -ne 0) { throw 'Backup ACL still grants Everyone access' }
+          }
           $deadline = (Get-Date).AddSeconds(60)
           while (!(Test-Path "$backup/GodownMS.xlsx") -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
           if (!(Test-Path "$backup/GodownMS.xlsx") -or !(Test-Path "$backup/GodownMS.json")) { throw 'First launch did not write local backups' }
           $null = Get-Content "$backup/GodownMS.json" -Raw | ConvertFrom-Json
           Get-Process 'Warehouse MS' -ErrorAction SilentlyContinue | Stop-Process
       - name: Scan Setup
+        shell: pwsh
         run: |
-          try { Update-MpSignature -ErrorAction Stop }
-          catch { Write-Warning 'Signature update unavailable on this runner. Scanning with installed signatures.' }
-          $antivirusEnabled = $false
-          $statusAvailable = $true
-          try { $antivirusEnabled = (Get-MpComputerStatus -ErrorAction Stop).AntivirusEnabled }
-          catch { $statusAvailable = $false; Write-Warning 'Defender status unavailable on hosted runner. Installer was not antivirus scanned.' }
-          if ($antivirusEnabled) {
-            & "$env:ProgramFiles/Windows Defender/MpCmdRun.exe" -Scan -ScanType 3 -File (Resolve-Path 'Warehouse-MS-Windows-x64-Setup.exe') -DisableRemediation
-            if ($LASTEXITCODE -ne 0) { throw 'Microsoft Defender scan failed' }
-          } elseif ($statusAvailable) { Write-Warning 'Defender service unavailable on hosted runner. Installer was not antivirus scanned.' }
+          $ErrorActionPreference = 'Stop'
+          Update-MpSignature -ErrorAction Stop
+          $status = Get-MpComputerStatus -ErrorAction Stop
+          if (-not $status.AntivirusEnabled) { throw 'Defender is unavailable; refusing to publish an unscanned installer.' }
+          $scanner = Join-Path $env:ProgramFiles 'Windows Defender/MpCmdRun.exe'
+          if (-not (Test-Path $scanner)) { throw 'Defender scanner is missing; refusing to publish.' }
+          & $scanner -Scan -ScanType 3 -File (Resolve-Path 'Warehouse-MS-Windows-x64-Setup.exe') -DisableRemediation
+          if ($LASTEXITCODE -ne 0) { throw 'Microsoft Defender scan failed' }
       - name: Generate checksum
         shell: bash
         run: |
@@ -86,4 +95,4 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS.txt
-          gh release create v1.0.9-rc.6 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Warehouse MS 1.0.9 party picker review for Windows' --notes 'Review build fixes the party dropdown reopening after focus changes, shows saved parties when an existing name is present, makes the dropdown arrow clickable, and enables Enter to select a highlighted party. It includes the earlier Warehouse Receipt and uppercase-field review changes. Main branch is unchanged. Windows installation and first backup are tested by this workflow. This installer is unsigned; check the workflow log for the Microsoft Defender scan result.'
+          gh release create v1.0.9-rc.7 Warehouse-MS-Windows-x64-Setup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Warehouse MS 1.0.9 security review for Windows' --notes 'Review build includes stricter backup import validation, updated dependencies, a stylesheet-only CSP, restricted backup folder ACLs, and a fail-closed Defender release scan. The workflow tests installation, first backup, permissions, and the Setup scan. Main branch is unchanged. This installer is unsigned; Windows may show a publisher warning. The app lock does not encrypt local data. Windows sleep/resume locking, real printing, and customer backup recovery still need hands-on checks.'
