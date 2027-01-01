@@ -7,11 +7,11 @@
           <h2>Rate Master</h2>
         </div>
         <div class="card no-print">
-          <p style="color:var(--text-dim); margin-bottom:16px; font-size:0.88rem;">
+          <p class="u-style-1c6cbe1d66">
             Set the rent rate per quintal per month for each commodity.
             The latest rate (by effective date) is used for rent calculation.
           </p>
-          <div class="form-grid" style="grid-template-columns: 2fr 1fr 1fr auto;">
+          <div class="form-grid u-style-b36a888ff8">
             <div class="form-group">
               <label>Commodity *</label>
               <select id="mr-commodity"></select>
@@ -24,7 +24,7 @@
               <label>Effective From</label>
               <input type="date" id="mr-from">
             </div>
-            <div class="form-group" style="justify-content:flex-end;">
+            <div class="form-group u-style-1e250fa8cf">
               <label>&nbsp;</label>
               <button class="btn btn-primary" id="mr-add">＋ Add</button>
             </div>
@@ -108,7 +108,7 @@
               <h3>Edit Rate</h3>
               <button class="modal-close" id="er-close">&times;</button>
             </div>
-            <div class="form-grid" style="grid-template-columns:2fr 1fr 1fr;">
+            <div class="form-grid u-style-34b4b9f4df">
               <div class="form-group">
                 <label>Commodity *</label>
                 <select id="er-commodity">${commodityOptions}</select>
@@ -122,7 +122,7 @@
                 <input type="date" id="er-from" value="${SafeHTML.text(item.effective_from || '')}">
               </div>
             </div>
-            <div class="btn-group" style="justify-content:flex-end;">
+            <div class="btn-group u-style-1e250fa8cf">
               <button class="btn btn-secondary" id="er-cancel">Cancel</button>
               <button class="btn btn-primary" id="er-save">Save</button>
             </div>

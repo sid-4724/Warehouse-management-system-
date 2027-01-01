@@ -147,7 +147,7 @@ const PartyAutocomplete = (function () {
       const idx = text.toLowerCase().indexOf(query.toLowerCase());
       if (idx < 0) return escapeHTML(text);
       return escapeHTML(text.substring(0, idx)) +
-        '<strong style="color:var(--accent)">' + escapeHTML(text.substring(idx, idx + query.length)) + '</strong>' +
+        '<strong class="u-style-097ae647c2">' + escapeHTML(text.substring(idx, idx + query.length)) + '</strong>' +
         escapeHTML(text.substring(idx + query.length));
     }
 
@@ -179,7 +179,7 @@ const PartyAutocomplete = (function () {
           <h3>Add New Party</h3>
           <button class="modal-close" id="add-party-close">&times;</button>
         </div>
-        <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="form-grid u-style-29007a6828">
           <div class="form-group span-2">
             <label>Party Name *</label>
           <input type="text" id="new-party-name" value="${escapeHTML(prefillName || '')}">
@@ -197,7 +197,7 @@ const PartyAutocomplete = (function () {
             <input type="text" id="new-party-village" placeholder="Village">
           </div>
         </div>
-        <div class="btn-group" style="justify-content: flex-end;">
+        <div class="btn-group u-style-d5fbe82993">
           <button class="btn btn-secondary" id="add-party-cancel">Cancel</button>
           <button class="btn btn-primary" id="add-party-save">Save & Select</button>
         </div>

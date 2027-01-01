@@ -53,7 +53,7 @@
             <select id="out-commodity" disabled>
               <option value="">— first select party —</option>
             </select>
-            <span id="out-remaining-hint" style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;"></span>
+            <span id="out-remaining-hint" class="u-style-065fd3433a"></span>
           </div>
           <div class="form-group">
             <label>Bags to Release</label>
@@ -104,7 +104,7 @@
         </div>
       </div>
 
-      <h3 style="margin-bottom:12px; color:var(--text-heading); font-size:1.05rem;">All Outward Entries</h3>
+      <h3 class="u-style-293a3dc365">All Outward Entries</h3>
 
       <div class="card no-print">
         <div class="card-title">Filters</div>
@@ -139,7 +139,7 @@
             <label>Commodity / Variety</label>
             <select id="out-filter-commodity"></select>
           </div>
-          <div class="form-group" style="justify-content:flex-end;">
+          <div class="form-group u-style-1e250fa8cf">
             <label>&nbsp;</label>
             <button class="btn btn-secondary" id="out-filter-clear">✕ Clear Filters</button>
           </div>
@@ -601,7 +601,7 @@
         <h3>Edit Outward Entry</h3>
         <button class="modal-close" id="edit-out-close">&times;</button>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="form-grid u-style-29007a6828">
         <div class="form-group">
           <label>Outward No.</label>
           <input type="text" id="edit-out-number" value="${SafeHTML.text(entry.outward_no || '')}">
@@ -611,7 +611,7 @@
           <input type="date" id="edit-out-date" value="${SafeHTML.text(entry.date || '')}">
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr; margin-top:12px;">
+      <div class="form-grid u-style-fa914d0207">
         <div class="form-group">
           <label>Party Name</label>
           <select id="edit-out-party"></select>
@@ -634,7 +634,7 @@
           <input type="number" id="edit-out-bags" min="1" value="${SafeHTML.text(entry.no_of_bags || '')}">
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr; margin-top:12px;">
+      <div class="form-grid u-style-0cbd5ba999">
         <div class="form-group">
           <label>Weight (Qtl)</label>
           <input type="number" id="edit-out-weight" step="0.01" min="0" value="${SafeHTML.text(entry.weight || '')}">
@@ -652,7 +652,7 @@
           <input type="number" id="edit-out-kanta-charges" step="0.01" min="0" value="${SafeHTML.text(entry.kanta_charges != null ? entry.kanta_charges : 0)}">
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
+      <div class="form-grid u-style-13d91883c0">
         <div class="form-group">
           <label>Kanta</label>
           <select id="edit-out-kanta"></select>
@@ -670,13 +670,13 @@
           <input type="number" id="edit-out-labour-price" min="0" step="0.01" value="${SafeHTML.text(entry.labour_price_per_bag ?? '')}">
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr; margin-top:12px;">
+      <div class="form-grid u-style-5c1dabaf3a">
         <div class="form-group">
           <label>Remarks</label>
           <input type="text" id="edit-out-remarks" value="${SafeHTML.text(entry.remarks || '')}">
         </div>
       </div>
-      <div class="btn-group" style="justify-content:flex-end;">
+      <div class="btn-group u-style-1e250fa8cf">
         <button class="btn btn-secondary" id="edit-out-cancel">Cancel</button>
         <button class="btn btn-primary" id="edit-out-save">💾 Save Changes</button>
       </div>

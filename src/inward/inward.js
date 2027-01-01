@@ -24,7 +24,7 @@
 
       <div class="card no-print">
         <!-- Row 1: Gate Pass | Date -->
-        <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+        <div class="form-grid u-style-dfab1bd49d">
           <div class="form-group">
             <label>Gate Pass No.</label>
             <input type="text" id="inw-gate-pass" placeholder="Enter gate pass no.">
@@ -37,7 +37,7 @@
         </div>
 
         <!-- Row 2: Party | Commodity -->
-        <div class="form-grid" style="grid-template-columns: 1fr 1fr; margin-top:12px;">
+        <div class="form-grid u-style-fa914d0207">
           <div class="form-group autocomplete-wrapper">
             <label>Party Name</label>
             <input type="text" id="inw-party" placeholder="Type to search..." autocomplete="off">
@@ -49,7 +49,7 @@
         </div>
 
         <!-- Row 3: Warehousing Company | Godown | Bags -->
-        <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
+        <div class="form-grid u-style-13d91883c0">
           <div class="form-group">
             <label>Warehousing Company</label>
             <select id="inw-company"></select>
@@ -67,7 +67,7 @@
         </div>
 
         <!-- Row 4: Weight | Kanta Weight | Kanta | Kanta Charges -->
-        <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr; margin-top:12px;">
+        <div class="form-grid u-style-0cbd5ba999">
           <div class="form-group">
             <label>Weight (Qtl)</label>
             <input type="number" id="inw-weight" step="0.01" min="0">
@@ -87,7 +87,7 @@
         </div>
 
         <!-- Row 5: Rate | Freight | Avg -->
-        <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
+        <div class="form-grid u-style-13d91883c0">
           <div class="form-group">
             <label>Rate (₹ / Qtl)</label>
             <input type="number" id="inw-rate" step="0.01" min="0">
@@ -103,7 +103,7 @@
         </div>
 
         <!-- Row 6: Vehicle | Driver | Labour -->
-        <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
+        <div class="form-grid u-style-13d91883c0">
           <div class="form-group">
             <label>Vehicle No.</label>
             <input type="text" id="inw-vehicle" placeholder="e.g. HR-55 AB 1234">
@@ -125,7 +125,7 @@
         </div>
 
         <!-- Row 7: Remarks -->
-        <div class="form-grid" style="grid-template-columns: 1fr; margin-top:12px;">
+        <div class="form-grid u-style-5c1dabaf3a">
           <div class="form-group">
             <label>Remarks</label>
             <input type="text" id="inw-remarks" placeholder="Optional">
@@ -138,7 +138,7 @@
         </div>
       </div>
 
-      <h3 style="margin-bottom:12px; color:var(--text-heading); font-size:1.05rem;">All Inward Entries</h3>
+      <h3 class="u-style-293a3dc365">All Inward Entries</h3>
 
       <div class="card no-print">
         <div class="card-title">Filters</div>
@@ -169,7 +169,7 @@
               <option value="">All Parties</option>
             </select>
           </div>
-          <div class="form-group" style="justify-content:flex-end;">
+          <div class="form-group u-style-1e250fa8cf">
             <label>&nbsp;</label>
             <button class="btn btn-secondary" id="inw-filter-clear">✕ Clear Filters</button>
           </div>
@@ -590,7 +590,7 @@
         <h3>Edit Inward Entry</h3>
         <button class="modal-close" id="edit-inw-close">&times;</button>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="form-grid u-style-29007a6828">
         <div class="form-group">
           <label>Gate Pass No.</label>
           <input type="text" id="edit-inw-gate-pass" value="${SafeHTML.text(entry.gate_pass_no || '')}">
@@ -600,7 +600,7 @@
           <input type="date" id="edit-inw-date" value="${SafeHTML.text(entry.date || '')}">
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr; margin-top:12px;">
+      <div class="form-grid u-style-fa914d0207">
         <div class="form-group">
           <label>Party Name</label>
           <select id="edit-inw-party"></select>
@@ -610,7 +610,7 @@
           <select id="edit-inw-commodity"></select>
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
+      <div class="form-grid u-style-13d91883c0">
         <div class="form-group">
           <label>Warehousing Company</label>
           <select id="edit-inw-company"></select>
@@ -624,7 +624,7 @@
           <input type="number" id="edit-inw-bags" min="1" value="${SafeHTML.text(entry.no_of_bags || '')}">
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr; margin-top:12px;">
+      <div class="form-grid u-style-0cbd5ba999">
         <div class="form-group">
           <label>Weight (Qtl)</label>
           <input type="number" id="edit-inw-weight" step="0.01" min="0" value="${SafeHTML.text(entry.weight || '')}">
@@ -642,7 +642,7 @@
           <input type="number" id="edit-inw-kanta-charges" step="0.01" min="0" value="${SafeHTML.text(entry.kanta_charges != null ? entry.kanta_charges : 0)}">
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
+      <div class="form-grid u-style-13d91883c0">
         <div class="form-group">
           <label>Rate (₹ / Qtl)</label>
           <input type="number" id="edit-inw-rate" step="0.01" min="0" value="${SafeHTML.text(entry.rate || '')}">
@@ -656,7 +656,7 @@
           <input type="text" id="edit-inw-avg" readonly>
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
+      <div class="form-grid u-style-13d91883c0">
         <div class="form-group">
           <label>Vehicle No.</label>
           <input type="text" id="edit-inw-vehicle" value="${SafeHTML.text(entry.vehicle_no || '')}">
@@ -674,13 +674,13 @@
           <input type="number" id="edit-inw-labour-price" min="0" step="0.01" value="${SafeHTML.text(entry.labour_price_per_bag ?? '')}">
         </div>
       </div>
-      <div class="form-grid" style="grid-template-columns: 1fr; margin-top:12px;">
+      <div class="form-grid u-style-5c1dabaf3a">
         <div class="form-group">
           <label>Remarks</label>
           <input type="text" id="edit-inw-remarks" value="${SafeHTML.text(entry.remarks || '')}">
         </div>
       </div>
-      <div class="btn-group" style="justify-content:flex-end;">
+      <div class="btn-group u-style-1e250fa8cf">
         <button class="btn btn-secondary" id="edit-inw-cancel">Cancel</button>
         <button class="btn btn-primary" id="edit-inw-save">💾 Save Changes</button>
       </div>

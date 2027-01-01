@@ -73,7 +73,7 @@ const App = (function () {
         '<h3>Confirm</h3>' +
         '<button class="modal-close" id="confirm-cancel-x">&times;</button>' +
         '</div>' +
-        '<p id="confirm-message" style="color:var(--text-dim);margin-bottom:4px;"></p>' +
+        '<p id="confirm-message" class="u-style-f37db1c216"></p>' +
         '<div class="confirm-actions">' +
         '<button class="btn btn-secondary" id="confirm-cancel">Cancel</button>' +
         '<button class="btn btn-danger" id="confirm-ok">Confirm</button>' +
@@ -203,9 +203,9 @@ const App = (function () {
       if (active) active.insertBefore(header, active.firstChild);
     }
     SafeHTML.set(header, '<h1>' + SafeHTML.text(settings.company_name) + '</h1>' +
-      (settings.address ? '<p style="font-size:12px;">' + SafeHTML.text(settings.address) + '</p>' : '') +
-      (contactLine ? '<p style="font-size:11px;">' + SafeHTML.text(contactLine) + '</p>' : '') +
-      (titleText ? '<p style="font-weight:600; margin-top:6px;">' + SafeHTML.text(titleText) + '</p>' : '') +
+      (settings.address ? '<p class="u-style-c42f23b8ec">' + SafeHTML.text(settings.address) + '</p>' : '') +
+      (contactLine ? '<p class="u-style-025fe51291">' + SafeHTML.text(contactLine) + '</p>' : '') +
+      (titleText ? '<p class="u-style-49e889e53b">' + SafeHTML.text(titleText) + '</p>' : '') +
       '<p>Printed on ' + new Date().toLocaleString('en-IN') + '</p>');
 
     window.print();
@@ -362,11 +362,11 @@ const App = (function () {
   function showStartupError(err) {
     var isFileProtocol = location.protocol === 'file:';
     var main = document.querySelector('.main-content') || document.body;
-    SafeHTML.set(main, '<div style="max-width:640px;margin:60px auto;padding:24px;font-family:system-ui,sans-serif;">' +
-      '<h2 style="margin-bottom:12px;">⚠️ Could not start GodownMS</h2>' +
-      '<p style="margin-bottom:12px;color:#a33;">' + SafeHTML.text(err && err.message ? err.message : String(err)) + '</p>' +
+    SafeHTML.set(main, '<div class="u-style-a7e45e4c41">' +
+      '<h2 class="u-style-4636770b49">⚠️ Could not start GodownMS</h2>' +
+      '<p class="u-style-1a1cdd9b83">' + SafeHTML.text(err && err.message ? err.message : String(err)) + '</p>' +
       (isFileProtocol
-        ? '<p style="margin-bottom:12px;">This usually happens because the browser blocks local storage (IndexedDB) when a page is opened directly as a file (<code>file://...</code>), which some browsers — especially Safari — do not allow.</p>' +
+        ? '<p class="u-style-4636770b49">This usually happens because the browser blocks local storage (IndexedDB) when a page is opened directly as a file (<code>file://...</code>), which some browsers — especially Safari — do not allow.</p>' +
           '<p><strong>Fix:</strong> run this app through a local web server instead of double-clicking the file. See the included <code>serve.py</code> / <code>start_server</code> script, or open it in Chrome or Edge, which usually allow this.</p>'
         : '<p>Please refresh the page. If this keeps happening, try a different browser (Chrome or Edge recommended).</p>'
       ) +

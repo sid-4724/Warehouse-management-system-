@@ -7,12 +7,12 @@
           <h2>Warehousing Companies</h2>
         </div>
         <div class="card no-print">
-          <div class="form-grid" style="grid-template-columns: 3fr auto;">
+          <div class="form-grid u-style-83c30232f0">
             <div class="form-group">
               <label>Warehousing Company Name *</label>
               <input type="text" id="mc2-name" placeholder="e.g. Star Agriwarehousing and Collateral Management Ltd">
             </div>
-            <div class="form-group" style="justify-content:flex-end;">
+            <div class="form-group u-style-1e250fa8cf">
               <label>&nbsp;</label>
               <button class="btn btn-primary" id="mc2-add">＋ Add</button>
             </div>
@@ -43,11 +43,11 @@
       SafeHTML.set(el, companies.map(function (c) {
         var godowns = allGodowns.filter(function (g) { return g.company_id === c.company_id; });
         var godownsHtml = godowns.length === 0
-          ? '<div style="color:var(--text-muted); font-size:0.8rem; padding:4px 0;">No godowns added yet</div>'
+          ? '<div class="u-style-82d92defa5">No godowns added yet</div>'
           : godowns.map(function (g) { return `
-              <div class="master-list-item" style="padding:6px 0; border-bottom:1px dashed var(--border);">
+              <div class="master-list-item u-style-07be9d38c9">
                 <div class="item-info">
-                  <div class="item-name" style="font-size:0.88rem;">🏢 ${SafeHTML.text(g.godown_name)}${SafeHTML.text(g.chamber_no ? ' – Ch.' + g.chamber_no : '')}</div>
+                  <div class="item-name u-style-df03ed9b99">🏢 ${SafeHTML.text(g.godown_name)}${SafeHTML.text(g.chamber_no ? ' – Ch.' + g.chamber_no : '')}</div>
                   <div class="item-detail">Capacity: ${SafeHTML.text(g.capacity_bags || '—')} bags</div>
                 </div>
                 <div class="item-actions no-print">
@@ -58,8 +58,8 @@
             `; }).join('');
 
         return `
-        <div class="master-list-item" style="flex-direction:column; align-items:stretch; gap:8px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+        <div class="master-list-item u-style-86bce85474">
+          <div class="u-style-e81421af80">
             <div class="item-info">
               <div class="item-name">${SafeHTML.text(c.company_name)}</div>
             </div>
@@ -68,10 +68,10 @@
               <button class="btn btn-sm btn-danger del-company2" data-id="${SafeHTML.text(c.company_id)}">🗑️</button>
             </div>
           </div>
-          <div class="no-print" style="background:var(--bg-active); border-radius:var(--radius); border:1px solid var(--border); padding:10px 12px;">
-            <div style="font-size:0.78rem; color:var(--text-dim); font-weight:600; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.03em;">Godowns operated by this Company</div>
+          <div class="no-print u-style-6758f3986c">
+            <div class="u-style-755e707988">Godowns operated by this Company</div>
             ${godownsHtml}
-            <div class="form-grid" style="grid-template-columns: 2fr 1fr 1fr auto; margin-top:8px;">
+            <div class="form-grid u-style-3f0552ca96">
               <input type="text" class="new-godown-name" data-company-id="${SafeHTML.text(c.company_id)}" placeholder="Godown name...">
               <input type="text" class="new-godown-chamber" data-company-id="${SafeHTML.text(c.company_id)}" placeholder="Chamber no.">
               <input type="number" class="new-godown-capacity" data-company-id="${SafeHTML.text(c.company_id)}" placeholder="Capacity (bags)" min="0">
@@ -105,13 +105,13 @@
               <h3>Edit Warehousing Company</h3>
               <button class="modal-close" id="ecm-close">&times;</button>
             </div>
-            <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-grid u-style-53c9321567">
               <div class="form-group">
                 <label>Warehousing Company Name *</label>
                 <input type="text" id="ecm-name" value="${SafeHTML.text(item.company_name)}">
               </div>
             </div>
-            <div class="btn-group" style="justify-content:flex-end;">
+            <div class="btn-group u-style-1e250fa8cf">
               <button class="btn btn-secondary" id="ecm-cancel">Cancel</button>
               <button class="btn btn-primary" id="ecm-save">Save</button>
             </div>
@@ -154,14 +154,14 @@
               <h3>Edit Godown</h3>
               <button class="modal-close" id="egd-close">&times;</button>
             </div>
-            <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-grid u-style-53c9321567">
               <div class="form-group">
                 <label>Warehousing Company *</label>
                 <select id="egd-company">${companyOptions}</select>
-                <span style="font-size:0.73rem; color:var(--text-muted); margin-top:3px;">Move this godown to a different company by changing this.</span>
+                <span class="u-style-2b120e6c3a">Move this godown to a different company by changing this.</span>
               </div>
             </div>
-            <div class="form-grid" style="grid-template-columns:2fr 1fr 1fr; margin-top:12px;">
+            <div class="form-grid u-style-1cf0a45c41">
               <div class="form-group">
                 <label>Godown Name *</label>
                 <input type="text" id="egd-name" value="${SafeHTML.text(godown.godown_name)}">
@@ -175,7 +175,7 @@
                 <input type="number" id="egd-capacity" min="0" value="${SafeHTML.text(godown.capacity_bags || '')}">
               </div>
             </div>
-            <div class="btn-group" style="justify-content:flex-end;">
+            <div class="btn-group u-style-1e250fa8cf">
               <button class="btn btn-secondary" id="egd-cancel">Cancel</button>
               <button class="btn btn-primary" id="egd-save">Save</button>
             </div>

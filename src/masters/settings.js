@@ -8,7 +8,7 @@
         </div>
         <div class="card no-print">
           <div class="card-title">Business Details (shown on all printed documents)</div>
-          <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-grid u-style-abc76c3a39">
             <div class="form-group">
               <label>Company Name *</label>
               <input type="text" id="ms-company-name" placeholder="Business name">
@@ -18,7 +18,7 @@
               <input type="text" id="ms-address" placeholder="Business address">
             </div>
           </div>
-          <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:12px;">
+          <div class="form-grid u-style-13d91883c0">
             <div class="form-group">
               <label>Phone</label>
               <input type="text" id="ms-phone" placeholder="Phone number">
@@ -40,17 +40,18 @@
         <hr class="section-divider">
 
         <div class="card no-print">
-          <div class="card-title">🔒 App Lock (Security)</div>
-          <p style="color:var(--text-dim); margin-bottom:16px; font-size:0.88rem;">
+          <div class="card-title">🔒 App Lock (Screen Privacy)</div>
+          <p class="u-style-1c6cbe1d66">
             Since this app holds confidential business data, you can require a password
             before it opens. Once set, GodownMS will show a lock screen on startup (and
             whenever you tap the 🔒 icon in the sidebar) until the correct password is entered.
+            This lock does not encrypt the register or its Excel and JSON backups. Use a private Windows account and BitLocker to protect stored files.
           </p>
-          <div id="ms-lock-status" style="margin-bottom:14px; font-size:0.85rem;"></div>
+          <div id="ms-lock-status" class="u-style-e25dfc27d1"></div>
           <label for="ms-lock-current">Current password (required for changes)</label>
           <input type="password" id="ms-lock-current" autocomplete="current-password">
           <button class="btn btn-secondary" id="ms-lock-timeout-save">Save timeout</button>
-          <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="form-grid u-style-29007a6828">
             <div class="form-group">
               <label>New Password</label>
               <input type="password" id="ms-lock-password" placeholder="Enter a password" autocomplete="new-password">

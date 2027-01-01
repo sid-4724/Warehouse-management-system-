@@ -7,12 +7,12 @@
           <h2>Labour</h2>
         </div>
         <div class="card no-print">
-          <div class="form-grid" style="grid-template-columns: 2fr auto;">
+          <div class="form-grid u-style-9d68b152fd">
             <div class="form-group">
               <label>Labour Name *</label>
               <input type="text" id="ml-name" placeholder="e.g. Suresh Kumar">
             </div>
-            <div class="form-group" style="justify-content:flex-end;">
+            <div class="form-group u-style-1e250fa8cf">
               <label>&nbsp;</label>
               <button class="btn btn-primary" id="ml-add">＋ Add</button>
             </div>
@@ -69,13 +69,13 @@
               <h3>Edit Labour</h3>
               <button class="modal-close" id="el-close">&times;</button>
             </div>
-            <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-grid u-style-53c9321567">
               <div class="form-group">
                 <label>Labour Name *</label>
                 <input type="text" id="el-name" value="${SafeHTML.text(item.labour_name)}">
               </div>
             </div>
-            <div class="btn-group" style="justify-content:flex-end;">
+            <div class="btn-group u-style-1e250fa8cf">
               <button class="btn btn-secondary" id="el-cancel">Cancel</button>
               <button class="btn btn-primary" id="el-save">Save</button>
             </div>

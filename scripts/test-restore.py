@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     page = browser.new_page(service_workers='block')
+    page.add_init_script("window.securityPolicyFailures=[];document.addEventListener('securitypolicyviolation',e=>window.securityPolicyFailures.push(e.effectiveDirective))")
     def serve(route):
         file = Path(route.request.url.split('test.local/')[-1] or 'index.html')
         if file.is_file():
@@ -15,6 +16,7 @@ with sync_playwright() as playwright:
     page.route('https://test.local/**', serve)
     page.goto('https://test.local/')
     page.wait_for_selector('#page-inward input')
+    assert page.locator('.u-style-1e250fa8cf').first.evaluate('(element) => getComputedStyle(element).justifyContent') == 'flex-end'
     page.evaluate('''async () => {
       const check = (ok, message) => {if (!ok) throw Error(message)};
       await DB.add('parties', {name:'Original'});
@@ -46,6 +48,10 @@ with sync_playwright() as playwright:
       await DB.importAll(replacement);
       check((await DB.getAppLockSettings()).idle_minutes === 7, 'Merge changed security');
     }''')
+    assert page.evaluate('''async()=>{
+      const writer=(await import('./src/vendor/xlsx.mjs')).default;
+      return (await makeWorkbook(await DB.exportAll(),writer).toBlob()).size;
+    }''') > 100
     page.evaluate('''async()=>{
       await DB.add('commodities',{commodity_name:'Wheat'});
       await DB.add('warehousing_companies',{company_name:'Company'});
@@ -54,7 +60,7 @@ with sync_playwright() as playwright:
       await DB.add('inward',{...row,gate_pass_no:'001'});
       await DB.add('outward',{...row,no_of_bags:1,outward_no:'001'});
       App.navigate('reports');
-      window.print=()=>{window.printTestCount=(window.printTestCount||0)+1};
+      window.print=()=>{window.printTestCount=(window.printTestCount||0)+1;document.body.dataset.printCount=String(window.printTestCount)};
     }''')
     for tab, prefix in [('inward-report','rpi'),('outward-report','rpo')]:
         page.locator('#rp-tabs [data-tab="'+tab+'"]').click()
@@ -66,7 +72,9 @@ with sync_playwright() as playwright:
     page.evaluate("App.navigate('inward')")
     page.locator('.print-inw-btn').first.click()
     assert page.locator('#print-slip-container img').count() == 0
-    assert page.evaluate('window.printTestCount') >= 3
+    # The slip reads saved business details before invoking print, so wait for
+    # the asynchronous click handler rather than sampling immediately.
+    page.locator('body[data-print-count="3"]').wait_for()
     page.evaluate('''async () => {
       const check=(ok,message)=>{if(!ok)throw Error(message)};
       const input=document.querySelector('#inw-gate-pass'); input.value='Unsaved entry';
@@ -95,6 +103,7 @@ with sync_playwright() as playwright:
     assert page.locator('#page-master-parties img').count() == 0
     assert '<img src=x onerror=alert(1)>' in page.inner_text('#page-master-parties')
     page.evaluate("App.navigate('master-settings')")
+    assert 'does not encrypt the register' in page.inner_text('#page-master-settings')
     page.fill('#ms-lock-current','wrong password')
     page.click('#ms-lock-remove')
     page.wait_for_timeout(500)
@@ -126,5 +135,6 @@ with sync_playwright() as playwright:
     page.wait_for_timeout(800)
     page.clock.fast_forward(61000)
     page.wait_for_selector('#lock-input')
+    assert page.evaluate('window.securityPolicyFailures') == []
     browser.close()
 print('PASS invalid restore, transaction rollback, recovery snapshot, valid restore and protected settings')

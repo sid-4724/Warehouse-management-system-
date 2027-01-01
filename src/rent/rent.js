@@ -38,10 +38,10 @@
       <!-- ====== STEP 1: Select Jeans & Rate ====== -->
       <div class="card" id="rent-step1">
         <div class="card-title">Step 1 — Select Jeans (Commodity) & Rate</div>
-        <p style="color:var(--text-dim); margin-bottom:16px; font-size:0.88rem;">
+        <p class="u-style-1c6cbe1d66">
           First select the commodity (जिन्स) and confirm the rent rate to use for calculation.
         </p>
-        <div class="form-grid" style="grid-template-columns: 2fr 1fr auto;">
+        <div class="form-grid u-style-397e995dac">
           <div class="form-group">
             <label>Jeans (Commodity) *</label>
             <select id="rent-commodity">
@@ -51,9 +51,9 @@
           <div class="form-group">
             <label>Rate (₹ / quintal / month)</label>
             <input type="number" id="rent-rate" step="0.01" min="0" placeholder="0.00" disabled>
-            <span id="rent-rate-hint" style="font-size:0.73rem; color:var(--text-muted); margin-top:3px;"></span>
+            <span id="rent-rate-hint" class="u-style-2b120e6c3a"></span>
           </div>
-          <div class="form-group" style="justify-content:flex-end;">
+          <div class="form-group u-style-1e250fa8cf">
             <label>&nbsp;</label>
             <button class="btn btn-primary" id="rent-confirm-jins">✓ Confirm Jeans & Rate</button>
           </div>
@@ -61,19 +61,19 @@
       </div>
 
       <!-- ====== STEP 2: Party, Month, Calculate (hidden initially) ====== -->
-      <div class="card" id="rent-step2" style="display:none;">
+      <div class="card u-style-d0466aa33f" id="rent-step2">
         <div class="card-title">Step 2 — Select Party & Period</div>
-        <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:10px 14px; background:var(--bg-active); border-radius:var(--radius); border:1px solid var(--border);">
-          <span style="font-size:1.1rem;">🌾</span>
+        <div class="u-style-02cd5bd859">
+          <span class="u-style-9c527edffc">🌾</span>
           <div>
-            <strong id="rent-confirmed-commodity" style="color:var(--text-heading);"></strong>
-            <span style="color:var(--text-dim); margin-left:8px;">@</span>
-            <strong id="rent-confirmed-rate" style="color:var(--accent); margin-left:4px;"></strong>
-            <span style="color:var(--text-dim); font-size:0.82rem;"> / quintal / month</span>
+            <strong id="rent-confirmed-commodity" class="u-style-b1601225b5"></strong>
+            <span class="u-style-b8978a9a63">@</span>
+            <strong id="rent-confirmed-rate" class="u-style-0af94c6f35"></strong>
+            <span class="u-style-9c2320cef1"> / quintal / month</span>
           </div>
-          <button class="btn btn-sm btn-secondary" id="rent-change-jins" style="margin-left:auto;">Change</button>
+          <button class="btn btn-sm btn-secondary u-style-c9fd821d61" id="rent-change-jins">Change</button>
         </div>
-        <div class="form-grid" style="grid-template-columns: 2fr 1fr 1fr auto;">
+        <div class="form-grid u-style-b36a888ff8">
           <div class="form-group autocomplete-wrapper" id="rent-party-wrapper">
             <label>Party</label>
             <input type="text" id="rent-party" placeholder="Type to search..." autocomplete="off">
@@ -93,35 +93,35 @@
             <label>Year</label>
             <input type="number" id="rent-year" value="${SafeHTML.text(new Date().getFullYear())}" min="2020" max="2050">
           </div>
-          <div class="form-group" style="justify-content:flex-end;">
+          <div class="form-group u-style-1e250fa8cf">
             <label>&nbsp;</label>
             <button class="btn btn-primary" id="rent-calc">📊 Calculate Rent</button>
           </div>
         </div>
-        <div class="form-grid" style="grid-template-columns: 1fr 1fr; margin-top:12px;">
+        <div class="form-grid u-style-fa914d0207">
           <div class="form-group">
             <label>Warehousing Company</label>
             <select id="rent-company">
               <option value="">All Companies (combined)</option>
             </select>
-            <span style="font-size:0.73rem; color:var(--text-muted); margin-top:3px;">Select a party first — this fills in with companies actually holding their stock.</span>
+            <span class="u-style-2b120e6c3a">Select a party first — this fills in with companies actually holding their stock.</span>
           </div>
           <div class="form-group">
             <label>Godown</label>
             <select id="rent-godown" disabled>
               <option value="">All Godowns (this company)</option>
             </select>
-            <span style="font-size:0.73rem; color:var(--text-muted); margin-top:3px;">Select a warehousing company first.</span>
+            <span class="u-style-2b120e6c3a">Select a warehousing company first.</span>
           </div>
         </div>
       </div>
 
       <!-- ====== RESULTS ====== -->
-      <div id="rent-result" style="display:none;">
+      <div id="rent-result" class="u-style-d0466aa33f">
         <div class="stat-row" id="rent-stats"></div>
         <div class="card">
           <div class="card-title" id="rent-table-title">Daily Rent Breakdown</div>
-          <div class="table-wrapper" style="max-height:600px; overflow-y:auto;">
+          <div class="table-wrapper u-style-d67542d91a">
             <table>
               <thead>
                 <tr>
@@ -142,14 +142,14 @@
               <tbody id="rent-table-body"></tbody>
             </table>
           </div>
-          <div class="btn-group no-print" style="margin-top:16px; align-items:center;">
+          <div class="btn-group no-print u-style-d390f21c93">
             <button class="btn btn-primary" id="rent-save-calculated" disabled>Save calculated rent</button>
             <span id="rent-save-hint" role="status"></span>
           </div>
         </div>
       </div>
 
-      <div id="rent-empty" class="empty-state" style="margin-top:40px;">
+      <div id="rent-empty" class="empty-state u-style-543ac43053">
         <div class="empty-icon">💰</div>
         <p>Select jeans (commodity) and rate first, then pick party and month to calculate rent</p>
       </div>
@@ -489,28 +489,28 @@
     SafeHTML.set(document.getElementById('rent-stats'), `
       <div class="stat-card">
         <div class="stat-label">Party</div>
-        <div class="stat-value" style="font-size:1.2rem;">${SafeHTML.text(selectedParty.name)}</div>
+        <div class="stat-value u-style-564fd1833f">${SafeHTML.text(selectedParty.name)}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Jeans (Commodity)</div>
-        <div class="stat-value" style="font-size:1.2rem;">${SafeHTML.text(commodityName)}</div>
+        <div class="stat-value u-style-564fd1833f">${SafeHTML.text(commodityName)}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Warehousing Company</div>
-        <div class="stat-value" style="font-size:1.2rem;">${SafeHTML.text(companyName)}</div>
+        <div class="stat-value u-style-564fd1833f">${SafeHTML.text(companyName)}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Godown</div>
-        <div class="stat-value" style="font-size:1.2rem;">${SafeHTML.text(godownName)}</div>
+        <div class="stat-value u-style-564fd1833f">${SafeHTML.text(godownName)}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Rate</div>
-        <div class="stat-value" style="font-size:1.2rem;">₹${SafeHTML.text(App.formatNumber(rate))}</div>
+        <div class="stat-value u-style-564fd1833f">₹${SafeHTML.text(App.formatNumber(rate))}</div>
         <div class="stat-sub">per quintal / month</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Total Rent — ${SafeHTML.text(monthName)}</div>
-        <div class="stat-value" style="color:var(--accent);">₹${SafeHTML.text(App.formatNumber(totalRent))}</div>
+        <div class="stat-value u-style-10d73d1269">₹${SafeHTML.text(App.formatNumber(totalRent))}</div>
       </div>
     `);
 
@@ -532,7 +532,7 @@
       </tr>
     `).join('') + `
       <tr class="rent-total-row">
-        <td colspan="11" style="text-align:right;">Total Rent for ${SafeHTML.text(monthName)} ${SafeHTML.text(year)}</td>
+        <td colspan="11" class="u-style-9b75d38881">Total Rent for ${SafeHTML.text(monthName)} ${SafeHTML.text(year)}</td>
         <td>₹${SafeHTML.text(App.formatNumber(totalRent))}</td>
       </tr>
     `);

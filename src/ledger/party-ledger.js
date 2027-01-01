@@ -22,15 +22,15 @@
       </div>
 
       <div class="card no-print">
-        <div class="form-grid" style="grid-template-columns: 1fr;">
-          <div class="form-group autocomplete-wrapper" id="pl-party-wrapper" style="max-width:420px;">
+        <div class="form-grid u-style-abc76c3a39">
+          <div class="form-group autocomplete-wrapper u-style-d3d0db89cc" id="pl-party-wrapper">
             <label>Search Party</label>
             <input type="text" id="pl-party" placeholder="Type party name to search..." autocomplete="off">
           </div>
         </div>
       </div>
 
-      <div id="pl-content" style="display:none;">
+      <div id="pl-content" class="u-style-d0466aa33f">
         <!-- Overall summary -->
         <div class="stat-row" id="pl-stats"></div>
 
@@ -50,7 +50,7 @@
                 <option value="">— select company first —</option>
               </select>
             </div>
-            <div class="form-group" style="justify-content:flex-end;">
+            <div class="form-group u-style-1e250fa8cf">
               <label>&nbsp;</label>
               <button class="btn btn-secondary" id="pl-filter-clear">✕ Clear Filters</button>
             </div>
@@ -64,7 +64,7 @@
         <div id="pl-tab-content"></div>
       </div>
 
-      <div id="pl-empty" class="empty-state" style="margin-top:40px;">
+      <div id="pl-empty" class="empty-state u-style-543ac43053">
         <div class="empty-icon">🔍</div>
         <p>Search for a party to view their transaction history</p>
       </div>
@@ -197,7 +197,7 @@
     SafeHTML.set(document.getElementById('pl-stats'), `
       <div class="stat-card">
         <div class="stat-label">Party</div>
-        <div class="stat-value" style="font-size:1.3rem;">${SafeHTML.text(party.name)}</div>
+        <div class="stat-value u-style-9540d05fe3">${SafeHTML.text(party.name)}</div>
         <div class="stat-sub">${SafeHTML.text([party.village, party.phone].filter(Boolean).join(' · '))}</div>
       </div>
       <div class="stat-card">
@@ -210,14 +210,14 @@
       </div>
       <div class="stat-card">
         <div class="stat-label">Current Stock (Bags)${SafeHTML.text(locationFilterActive ? ' (this location)' : '')}</div>
-        <div class="stat-value" style="color:var(--accent);">${SafeHTML.text(App.formatNumber(totalRemainingBags, 0))}</div>
+        <div class="stat-value u-style-10d73d1269">${SafeHTML.text(App.formatNumber(totalRemainingBags, 0))}</div>
       </div>
     `);
 
     if (commodityData.length === 0) {
       SafeHTML.set(document.getElementById('pl-tabs'), '');
       SafeHTML.set(document.getElementById('pl-tab-content'), `
-        <div class="empty-state" style="margin-top:20px;">
+        <div class="empty-state u-style-910f53fb7a">
           <div class="empty-icon">📦</div>
           <p>${SafeHTML.text(locationFilterActive ? 'This party has no stock or transactions at the selected location' : 'No transactions found for this party')}</p>
         </div>
@@ -232,7 +232,7 @@
     SafeHTML.set(tabsEl, commodityData.map((cd, idx) => `
       <button class="tab-btn ${SafeHTML.text(idx === activeTabIdx ? 'active' : '')}" data-idx="${SafeHTML.text(idx)}">
         ${SafeHTML.text(cd.commodity.commodity_name)}${SafeHTML.text(cd.commodity.variety ? ' / ' + cd.commodity.variety : '')}
-        <span class="badge badge-green" style="margin-left:6px;">${SafeHTML.text(cd.remaining)}</span>
+        <span class="badge badge-green u-style-451d13ae38">${SafeHTML.text(cd.remaining)}</span>
       </button>
     `).join(''));
 

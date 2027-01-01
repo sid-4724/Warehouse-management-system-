@@ -40,7 +40,7 @@
               <option value="">All Parties</option>
             </select>
           </div>
-          <div class="form-group" style="justify-content:flex-end;">
+          <div class="form-group u-style-1e250fa8cf">
             <label>&nbsp;</label>
             <button class="btn btn-secondary" id="ss-refresh">🔄 Refresh</button>
           </div>
@@ -149,7 +149,7 @@
     SafeHTML.set(document.getElementById('ss-stats'), `
       <div class="stat-card">
         <div class="stat-label">Remaining Stock</div>
-        <div class="stat-value" style="color:var(--accent);">${SafeHTML.text(App.formatNumber(totalRemainingBags, 0))}</div>
+        <div class="stat-value u-style-10d73d1269">${SafeHTML.text(App.formatNumber(totalRemainingBags, 0))}</div>
         <div class="stat-sub">bags (${SafeHTML.text(App.formatNumber(totalRemainingWeight))} Qtl)</div>
       </div>
       <div class="stat-card">
@@ -192,9 +192,9 @@
         <td>${SafeHTML.text(r.commodity_name)}</td>
         <td>${SafeHTML.text(r.inward_bags)}</td>
         <td>${SafeHTML.text(r.outward_bags)}</td>
-        <td><strong style="color:var(--accent)">${SafeHTML.text(r.remaining_bags)}</strong></td>
+        <td><strong class="u-style-097ae647c2">${SafeHTML.text(r.remaining_bags)}</strong></td>
         <td>${SafeHTML.text(App.formatNumber(r.remaining_kanta_weight))}</td>
-        <td style="font-size:0.82rem;">${locationsText}</td>
+        <td class="u-style-871b7becf5">${locationsText}</td>
       </tr>
     `; }).join(''));
   }

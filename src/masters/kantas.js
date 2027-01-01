@@ -7,12 +7,12 @@
           <h2>Kantas (Weighing Scales)</h2>
         </div>
         <div class="card no-print">
-          <div class="form-grid" style="grid-template-columns: 2fr auto;">
+          <div class="form-grid u-style-9d68b152fd">
             <div class="form-group">
               <label>Kanta Name *</label>
               <input type="text" id="mk-name" placeholder="e.g. Digital Kanta 1">
             </div>
-            <div class="form-group" style="justify-content:flex-end;">
+            <div class="form-group u-style-1e250fa8cf">
               <label>&nbsp;</label>
               <button class="btn btn-primary" id="mk-add">＋ Add</button>
             </div>
@@ -69,13 +69,13 @@
               <h3>Edit Kanta</h3>
               <button class="modal-close" id="ek-close">&times;</button>
             </div>
-            <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-grid u-style-53c9321567">
               <div class="form-group">
                 <label>Kanta Name *</label>
                 <input type="text" id="ek-name" value="${SafeHTML.text(item.kanta_name)}">
               </div>
             </div>
-            <div class="btn-group" style="justify-content:flex-end;">
+            <div class="btn-group u-style-1e250fa8cf">
               <button class="btn btn-secondary" id="ek-cancel">Cancel</button>
               <button class="btn btn-primary" id="ek-save">Save</button>
             </div>

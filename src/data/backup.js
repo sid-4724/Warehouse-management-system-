@@ -36,22 +36,22 @@
 
       <div class="card">
         <div class="card-title">Export (Backup)</div>
-        <p style="color:var(--text-dim); margin-bottom:16px; font-size:0.88rem;">
+        <p class="u-style-1c6cbe1d66">
           Download a JSON backup of all your data. Save this file safely — you can restore from it later.
         </p>
         <button class="btn btn-primary" id="data-export">📥 Download Backup</button>
-        <div id="data-export-info" style="margin-top:12px; font-size:0.82rem; color:var(--text-muted);"></div>
+        <div id="data-export-info" class="u-style-d0ccae64a8"></div>
       </div>
 
       <hr class="section-divider">
 
       <div class="card">
         <div class="card-title">Import (Restore)</div>
-        <p style="color:var(--text-dim); margin-bottom:8px; font-size:0.88rem;">
+        <p class="u-style-8d9e696657">
           Select a .json file from Complete Backup or a downloaded JSON backup. Excel workbooks are for viewing only.
         </p>
-        <label style="display:flex; align-items:flex-start; gap:8px; margin-bottom:14px; font-size:0.85rem; cursor:pointer;">
-          <input type="checkbox" id="data-import-replace" style="margin-top:3px;">
+        <label class="u-style-2d2fc480d9">
+          <input type="checkbox" id="data-import-replace" class="u-style-c8590d693a">
           <span>
             <strong>Full restore</strong> — completely replace everything with this file, deleting
             anything not in it. Leave unchecked to safely <strong>merge</strong> instead (nothing
@@ -59,22 +59,22 @@
             computer or browser).
           </span>
         </label>
-        <input type="file" id="data-import-file" accept=".json" style="display:none;">
+        <input type="file" id="data-import-file" accept=".json" class="u-style-d0466aa33f">
         <button class="btn btn-secondary" id="data-import">📤 Choose File & Import</button>
-        <div id="data-import-info" style="margin-top:12px; font-size:0.82rem; color:var(--text-muted);"></div>
+        <div id="data-import-info" class="u-style-d0ccae64a8"></div>
       </div>
 
       <hr class="section-divider">
 
       <div class="card" ${SafeHTML.text(window.warehouseDesktop || !['localhost','127.0.0.1'].includes(location.hostname) ? 'hidden' : '')}>
         <div class="card-title">🔄 Automatic Backup Folder</div>
-        <p style="color:var(--text-dim); margin-bottom:16px; font-size:0.88rem;">
+        <p class="u-style-1c6cbe1d66">
           Enter a folder path on this computer. Once set, GodownMS will automatically save a
           backup into that folder every time any data changes — no need to remember to export
           manually. This works only while the app is running via the Start script (it saves
           through the small local server, not the browser).
         </p>
-        <div class="form-grid" style="grid-template-columns: 1fr;">
+        <div class="form-grid u-style-abc76c3a39">
           <div class="form-group">
             <label>Backup Folder Path</label>
             <input type="text" id="data-backup-folder" data-preserve-case placeholder="e.g. C:\Users\YourName\Documents\GodownMS Backups  or  /Users/you/Documents/GodownMS Backups">
@@ -85,51 +85,51 @@
           <button class="btn btn-secondary" id="data-backup-disable">Disable Auto-Backup</button>
           <button class="btn btn-secondary" id="data-backup-now">🔄 Backup Now</button>
         </div>
-        <div id="data-backup-info" style="margin-top:12px; font-size:0.82rem; color:var(--text-muted);"></div>
+        <div id="data-backup-info" class="u-style-d0ccae64a8"></div>
       </div>
 
       <hr class="section-divider">
 
-      <div class="card" id="data-desktop-card" style="display:none;">
+      <div class="card u-style-d0466aa33f" id="data-desktop-card">
         <div class="card-title">💻 Desktop App — Real File on Disk</div>
-        <div style="font-size:0.85rem; line-height:1.7; color:var(--text-dim);">
-          <p style="margin-bottom:10px;">
+        <div class="u-style-c36605dd62">
+          <p class="u-style-fffdd52c08">
             You're running the desktop app, so unlike the browser version, your data is
             <strong>automatically kept in sync with a real file</strong> on this computer —
             no manual export needed. It saves shortly after you make changes, every 20 seconds
             while the app is open, and whenever you switch away from or close the window.
           </p>
-          <p style="margin-bottom:10px;">
+          <p class="u-style-fffdd52c08">
             <strong>File location:</strong>
-            <code id="data-desktop-path" style="background:var(--bg-active); padding:2px 6px; border-radius:4px;">…</code>
+            <code id="data-desktop-path" class="u-style-c5d8d68113">…</code>
           </p>
-          <p style="margin-bottom:10px; color:var(--text-muted); font-size:0.8rem;">
+          <p class="u-style-549f297142">
             To move your data to another computer running this same desktop app, copy that file
             into the same <code>Documents/GodownMS</code> folder there — it'll be picked up
             automatically the next time that copy of the app starts with no existing data.
           </p>
         </div>
         <button class="btn btn-secondary" id="data-desktop-save-now">💾 Save Now</button>
-        <div id="data-desktop-save-info" style="margin-top:10px; font-size:0.82rem; color:var(--text-muted);"></div>
+        <div id="data-desktop-save-info" class="u-style-63c6463ba7"></div>
       </div>
 
       <hr class="section-divider">
 
       <div class="card" ${SafeHTML.text(window.warehouseDesktop ? 'hidden' : '')}>
         <div class="card-title">Where is my data actually stored?</div>
-        <div style="font-size:0.85rem; line-height:1.7; color:var(--text-dim);">
-          <p style="margin-bottom:10px;">
+        <div class="u-style-c36605dd62">
+          <p class="u-style-fffdd52c08">
             This app stores everything inside your <strong>web browser's own local storage</strong>
             on this specific computer — not in a separate file you can browse to in File Explorer.
           </p>
-          <p style="margin-bottom:10px;">
+          <p class="u-style-fffdd52c08">
             That means your data is tied to <strong>this exact browser, on this exact computer</strong>.
             If you open the app in a different browser (e.g. Edge instead of Chrome), a different
             Windows/Mac user account, or after clearing browser history/data, you will see an
             <strong>empty database</strong> — your original data is still safe in the first browser,
             it simply isn't visible from a different one.
           </p>
-          <p style="margin-bottom:10px;">
+          <p class="u-style-fffdd52c08">
             <strong>This is also exactly why import used to sometimes lose or duplicate data</strong> —
             two different browsers each numbered their records starting from 1, so importing one
             into the other could collide and overwrite. That's now fixed (see the Import section
@@ -169,7 +169,7 @@
 
     document.getElementById('data-desktop-save-now').addEventListener('click', async () => {
       await App.saveToDesktopFile();
-      SafeHTML.set(document.getElementById('data-desktop-save-info'), `<span style="color:var(--success)">✓ Saved at ${SafeHTML.text(new Date().toLocaleTimeString())}</span>`);
+      SafeHTML.set(document.getElementById('data-desktop-save-info'), `<span class="u-style-f83fcad98e">✓ Saved at ${SafeHTML.text(new Date().toLocaleTimeString())}</span>`);
     });
 
     const desktopPath = App.getDesktopDataFilePath();
@@ -186,7 +186,7 @@
       }
       await DB.saveBackupSettings({ enabled: true, folder });
       App.showToast('Auto-backup enabled');
-      SafeHTML.set(document.getElementById('data-backup-info'), '<span style="color:var(--text-muted)">Saving a first backup…</span>');
+      SafeHTML.set(document.getElementById('data-backup-info'), '<span class="u-style-500708668c">Saving a first backup…</span>');
       const status = await App.backupNow();
       renderBackupStatus(status);
     });
@@ -195,11 +195,11 @@
       const cfg = await DB.getBackupSettings();
       await DB.saveBackupSettings({ enabled: false, folder: cfg.folder || '' });
       App.showToast('Auto-backup disabled');
-      SafeHTML.set(document.getElementById('data-backup-info'), '<span style="color:var(--text-muted)">Auto-backup is off</span>');
+      SafeHTML.set(document.getElementById('data-backup-info'), '<span class="u-style-500708668c">Auto-backup is off</span>');
     });
 
     document.getElementById('data-backup-now').addEventListener('click', async () => {
-      SafeHTML.set(document.getElementById('data-backup-info'), '<span style="color:var(--text-muted)">Backing up…</span>');
+      SafeHTML.set(document.getElementById('data-backup-info'), '<span class="u-style-500708668c">Backing up…</span>');
       const status = await App.backupNow();
       renderBackupStatus(status);
     });
@@ -207,11 +207,11 @@
     function renderBackupStatus(status) {
       const el = document.getElementById('data-backup-info');
       if (!status || status.ok === null) {
-        SafeHTML.set(el, '<span style="color:var(--text-muted)">No backup yet.</span>');
+        SafeHTML.set(el, '<span class="u-style-500708668c">No backup yet.</span>');
       } else if (status.ok) {
-        SafeHTML.set(el, `<span style="color:var(--success)">✓ ${SafeHTML.text(status.message)} at ${SafeHTML.text(status.time.toLocaleTimeString())}</span>`);
+        SafeHTML.set(el, `<span class="u-style-f83fcad98e">✓ ${SafeHTML.text(status.message)} at ${SafeHTML.text(status.time.toLocaleTimeString())}</span>`);
       } else {
-        SafeHTML.set(el, `<span style="color:var(--danger)">✗ ${SafeHTML.text(status.message)}</span>`);
+        SafeHTML.set(el, `<span class="u-style-b83ba24323">✗ ${SafeHTML.text(status.message)}</span>`);
       }
     }
 
@@ -239,7 +239,7 @@
       a.click();
       URL.revokeObjectURL(url);
 
-      SafeHTML.set(document.getElementById('data-export-info'), `<span style="color:var(--success)">✓ Backup downloaded at ${SafeHTML.text(new Date().toLocaleTimeString())}</span>`);
+      SafeHTML.set(document.getElementById('data-export-info'), `<span class="u-style-f83fcad98e">✓ Backup downloaded at ${SafeHTML.text(new Date().toLocaleTimeString())}</span>`);
       App.showToast('Backup exported successfully');
     } catch (err) {
       App.showToast('Export failed: ' + err.message, 'error');
@@ -307,36 +307,36 @@
     const rates       = await DB.getAll('rates');
 
     SafeHTML.set(document.getElementById('data-info'), `
-      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px;">
-        <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
+      <div class="u-style-b0b71347d2">
+        <div class="summary-row u-style-784bef3e4b">
           <span class="label">Parties</span>
           <span class="value">${SafeHTML.text(parties.length)}</span>
         </div>
-        <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
+        <div class="summary-row u-style-784bef3e4b">
           <span class="label">Commodities</span>
           <span class="value">${SafeHTML.text(commodities.length)}</span>
         </div>
-        <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
+        <div class="summary-row u-style-784bef3e4b">
           <span class="label">Godowns</span>
           <span class="value">${SafeHTML.text(godowns.length)}</span>
         </div>
-        <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
+        <div class="summary-row u-style-784bef3e4b">
           <span class="label">Warehousing Companies</span>
           <span class="value">${SafeHTML.text(companies.length)}</span>
         </div>
-        <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
+        <div class="summary-row u-style-784bef3e4b">
           <span class="label">Kantas</span>
           <span class="value">${SafeHTML.text(kantas.length)}</span>
         </div>
-        <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
+        <div class="summary-row u-style-784bef3e4b">
           <span class="label">Inward Entries</span>
           <span class="value">${SafeHTML.text(inward.length)}</span>
         </div>
-        <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
+        <div class="summary-row u-style-784bef3e4b">
           <span class="label">Outward Entries</span>
           <span class="value">${SafeHTML.text(outward.length)}</span>
         </div>
-        <div class="summary-row" style="flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px;">
+        <div class="summary-row u-style-784bef3e4b">
           <span class="label">Rates</span>
           <span class="value">${SafeHTML.text(rates.length)}</span>
         </div>

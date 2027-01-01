@@ -977,3 +977,84 @@ td, input[type="number"], .stat-value { font-variant-numeric: tabular-nums; }
 #native-backup-folder { font-family: monospace; margin: 10px 0; overflow-wrap: anywhere; }
 .invoice-lines input { min-width: 6rem; }
 .invoice-lines td:first-child input { min-width: 12rem; }
+
+/* Known template styles moved out of HTML for a strict content security policy. */
+:root .u-style-025fe51291 { font-size:11px; }
+:root .u-style-02cd5bd859 { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:10px 14px; background:var(--bg-active); border-radius:var(--radius); border:1px solid var(--border); }
+:root .u-style-065fd3433a { font-size:0.75rem; color:var(--text-muted); margin-top:2px; }
+:root .u-style-07be9d38c9 { padding:6px 0; border-bottom:1px dashed var(--border); }
+:root .u-style-097ae647c2 { color:var(--accent) }
+:root .u-style-0af94c6f35 { color:var(--accent); margin-left:4px; }
+:root .u-style-0cbd5ba999 { grid-template-columns: 1fr 1fr 1fr 1fr; margin-top:12px; }
+:root .u-style-10d73d1269 { color:var(--accent); }
+:root .u-style-13d91883c0 { grid-template-columns: 1fr 1fr 1fr; margin-top:12px; }
+:root .u-style-1a1cdd9b83 { margin-bottom:12px;color:#a33; }
+:root .u-style-1c6cbe1d66 { color:var(--text-dim); margin-bottom:16px; font-size:0.88rem; }
+:root .u-style-1cf0a45c41 { grid-template-columns:2fr 1fr 1fr; margin-top:12px; }
+:root .u-style-1e250fa8cf { justify-content:flex-end; }
+:root .u-style-29007a6828 { grid-template-columns: 1fr 1fr; }
+:root .u-style-293a3dc365 { margin-bottom:12px; color:var(--text-heading); font-size:1.05rem; }
+:root .u-style-2b120e6c3a { font-size:0.73rem; color:var(--text-muted); margin-top:3px; }
+:root .u-style-2d2fc480d9 { display:flex; align-items:flex-start; gap:8px; margin-bottom:14px; font-size:0.85rem; cursor:pointer; }
+:root .u-style-34b4b9f4df { grid-template-columns:2fr 1fr 1fr; }
+:root .u-style-397e995dac { grid-template-columns: 2fr 1fr auto; }
+:root .u-style-3f0552ca96 { grid-template-columns: 2fr 1fr 1fr auto; margin-top:8px; }
+:root .u-style-451d13ae38 { margin-left:6px; }
+:root .u-style-4636770b49 { margin-bottom:12px; }
+:root .u-style-49e889e53b { font-weight:600; margin-top:6px; }
+:root .u-style-500708668c { color:var(--text-muted) }
+:root .u-style-53c9321567 { grid-template-columns:1fr; }
+:root .u-style-543ac43053 { margin-top:40px; }
+:root .u-style-549f297142 { margin-bottom:10px; color:var(--text-muted); font-size:0.8rem; }
+:root .u-style-564fd1833f { font-size:1.2rem; }
+:root .u-style-5a2dfef236 { text-align:center; }
+:root .u-style-5c1dabaf3a { grid-template-columns: 1fr; margin-top:12px; }
+:root .u-style-5c25624941 { text-align:left; font-size:1.1rem; color:var(--text-heading); }
+:root .u-style-5fddc179c8 { grid-template-columns:2fr 2fr 1fr; }
+:root .u-style-63c6463ba7 { margin-top:10px; font-size:0.82rem; color:var(--text-muted); }
+:root .u-style-6758f3986c { background:var(--bg-active); border-radius:var(--radius); border:1px solid var(--border); padding:10px 12px; }
+:root .u-style-755e707988 { font-size:0.78rem; color:var(--text-dim); font-weight:600; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.03em; }
+:root .u-style-784bef3e4b { flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); padding:12px; }
+:root .u-style-7971e4b3c9 { grid-template-columns: 2fr 2fr 1fr 1fr auto; }
+:root .u-style-7cd3d4853f { font-size:0.85rem; line-height:1.9; margin-bottom:16px; }
+:root .u-style-7cfab0cba6 { grid-template-columns: 2fr 2fr 1fr auto; }
+:root .u-style-82d92defa5 { color:var(--text-muted); font-size:0.8rem; padding:4px 0; }
+:root .u-style-83c30232f0 { grid-template-columns: 3fr auto; }
+:root .u-style-86bce85474 { flex-direction:column; align-items:stretch; gap:8px; }
+:root .u-style-871b7becf5 { font-size:0.82rem; }
+:root .u-style-89b6339a28 { grid-template-columns:1fr 1fr; }
+:root .u-style-8d9e696657 { color:var(--text-dim); margin-bottom:8px; font-size:0.88rem; }
+:root .u-style-910f53fb7a { margin-top:20px; }
+:root .u-style-9540d05fe3 { font-size:1.3rem; }
+:root .u-style-9b75d38881 { text-align:right; }
+:root .u-style-9c2320cef1 { color:var(--text-dim); font-size:0.82rem; }
+:root .u-style-9c527edffc { font-size:1.1rem; }
+:root .u-style-9d68b152fd { grid-template-columns: 2fr auto; }
+:root .u-style-a7e45e4c41 { max-width:640px;margin:60px auto;padding:24px;font-family:system-ui,sans-serif; }
+:root .u-style-abc76c3a39 { grid-template-columns: 1fr; }
+:root .u-style-b0b71347d2 { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px; }
+:root .u-style-b1601225b5 { color:var(--text-heading); }
+:root .u-style-b36a888ff8 { grid-template-columns: 2fr 1fr 1fr auto; }
+:root .u-style-b530d85690 { padding:0 0 12px; }
+:root .u-style-b83ba24323 { color:var(--danger) }
+:root .u-style-b8978a9a63 { color:var(--text-dim); margin-left:8px; }
+:root .u-style-c36605dd62 { font-size:0.85rem; line-height:1.7; color:var(--text-dim); }
+:root .u-style-c42f23b8ec { font-size:12px; }
+:root .u-style-c5d8d68113 { background:var(--bg-active); padding:2px 6px; border-radius:4px; }
+:root .u-style-c8590d693a { margin-top:3px; }
+:root .u-style-c9fd821d61 { margin-left:auto; }
+:root .u-style-d0466aa33f { display:none; }
+:root .u-style-d0ccae64a8 { margin-top:12px; font-size:0.82rem; color:var(--text-muted); }
+:root .u-style-d390f21c93 { margin-top:16px; align-items:center; }
+:root .u-style-d3d0db89cc { max-width:420px; }
+:root .u-style-d5fbe82993 { justify-content: flex-end; }
+:root .u-style-d67542d91a { max-height:600px; overflow-y:auto; }
+:root .u-style-df03ed9b99 { font-size:0.88rem; }
+:root .u-style-dfab1bd49d { grid-template-columns: 1fr 1fr 1fr; }
+:root .u-style-e25dfc27d1 { margin-bottom:14px; font-size:0.85rem; }
+:root .u-style-e29849c0dd { vertical-align:middle; }
+:root .u-style-e81421af80 { display:flex; justify-content:space-between; align-items:center; width:100%; }
+:root .u-style-f37db1c216 { color:var(--text-dim);margin-bottom:4px; }
+:root .u-style-f83fcad98e { color:var(--success) }
+:root .u-style-fa914d0207 { grid-template-columns: 1fr 1fr; margin-top:12px; }
+:root .u-style-fffdd52c08 { margin-bottom:10px; }

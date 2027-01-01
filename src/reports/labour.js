@@ -31,7 +31,7 @@ const LabourReport = (function () {
             <label>To Date</label>
             <input type="date" id="rpl-date-to">
           </div>
-          <div class="form-group" style="justify-content:flex-end;">
+          <div class="form-group u-style-1e250fa8cf">
             <label>&nbsp;</label>
             <button class="btn btn-primary" id="rpl-generate">📑 Generate Report</button>
           </div>
@@ -79,10 +79,10 @@ const LabourReport = (function () {
     const output = document.getElementById('rpl-output');
     SafeHTML.set(output, `
       <div class="card">
-        <div style="padding:0 0 12px;">
-          <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">Labour Report</h1>
+        <div class="u-style-b530d85690">
+          <h1 class="u-style-5c25624941">Labour Report</h1>
         </div>
-        <div class="header-actions no-print" style="margin-bottom:12px;">
+        <div class="header-actions no-print u-style-4636770b49">
           <button class="btn btn-secondary btn-sm" data-print-report="Labour Report">🖨️ Print</button>
         </div>
         <div class="table-wrapper">

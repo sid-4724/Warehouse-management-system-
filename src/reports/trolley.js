@@ -50,7 +50,7 @@ const TrolleyReport = (function () {
             <label>Rate (₹ / Qtl)</label>
             <input type="number" id="rpt-rate" step="0.01" min="0" placeholder="Enter rent/rate">
           </div>
-          <div class="form-group" style="justify-content:flex-end;">
+          <div class="form-group u-style-1e250fa8cf">
             <label>&nbsp;</label>
             <button class="btn btn-primary" id="rpt-generate">📑 Generate Report</button>
           </div>
@@ -153,17 +153,17 @@ const TrolleyReport = (function () {
     const output = document.getElementById('rpt-output');
     SafeHTML.set(output, `
       <div class="card">
-        <div style="padding:0 0 12px;">
-          <h1 style="text-align:left; font-size:1.1rem; color:var(--text-heading);">Trolley Report</h1>
+        <div class="u-style-b530d85690">
+          <h1 class="u-style-5c25624941">Trolley Report</h1>
         </div>
-        <div style="font-size:0.85rem; line-height:1.9; margin-bottom:16px;">
+        <div class="u-style-7cd3d4853f">
           <div><strong>Stock Type:</strong> ${SafeHTML.text(typeLabel)}</div>
           <div><strong>Date Range:</strong> ${SafeHTML.text(dateRangeText)}</div>
           <div><strong>Godown:</strong> ${SafeHTML.text(godownName)}</div>
           <div><strong>Commodity:</strong> ${SafeHTML.text(commodityName)}</div>
           <div><strong>Rate (₹/Qtl):</strong> ${SafeHTML.text(App.formatNumber(rate))}</div>
         </div>
-        <div class="header-actions no-print" style="margin-bottom:12px;">
+        <div class="header-actions no-print u-style-4636770b49">
           <button class="btn btn-secondary btn-sm" data-print-report="Trolley Report">🖨️ Print</button>
         </div>
         <div class="table-wrapper">

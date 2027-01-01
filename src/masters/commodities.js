@@ -7,7 +7,7 @@
           <h2>Commodities</h2>
         </div>
         <div class="card no-print">
-          <div class="form-grid" style="grid-template-columns: 2fr 2fr 1fr auto;">
+          <div class="form-grid u-style-7cfab0cba6">
             <div class="form-group">
               <label>Commodity Name *</label>
               <input type="text" id="mc-name" placeholder="e.g. Wheat">
@@ -24,7 +24,7 @@
                 <option value="kg">Kg</option>
               </select>
             </div>
-            <div class="form-group" style="justify-content:flex-end;">
+            <div class="form-group u-style-1e250fa8cf">
               <label>&nbsp;</label>
               <button class="btn btn-primary" id="mc-add">＋ Add</button>
             </div>
@@ -87,7 +87,7 @@
               <h3>Edit Commodity</h3>
               <button class="modal-close" id="ec-close">&times;</button>
             </div>
-            <div class="form-grid" style="grid-template-columns:2fr 2fr 1fr;">
+            <div class="form-grid u-style-5fddc179c8">
               <div class="form-group">
                 <label>Commodity Name *</label>
                 <input type="text" id="ec-name" value="${SafeHTML.text(item.commodity_name)}">
@@ -105,7 +105,7 @@
                 </select>
               </div>
             </div>
-            <div class="btn-group" style="justify-content:flex-end;">
+            <div class="btn-group u-style-1e250fa8cf">
               <button class="btn btn-secondary" id="ec-cancel">Cancel</button>
               <button class="btn btn-primary" id="ec-save">Save</button>
             </div>

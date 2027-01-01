@@ -10,7 +10,7 @@
           </div>
         </div>
         <div class="card no-print">
-          <div class="form-grid" style="grid-template-columns: 2fr 2fr 1fr 1fr auto;">
+          <div class="form-grid u-style-7971e4b3c9">
             <div class="form-group">
               <label>Party Name *</label>
               <input type="text" id="mp-name" placeholder="Party name">
@@ -27,7 +27,7 @@
               <label>Village</label>
               <input type="text" id="mp-village" placeholder="Village">
             </div>
-            <div class="form-group" style="justify-content:flex-end;">
+            <div class="form-group u-style-1e250fa8cf">
               <label>&nbsp;</label>
               <button class="btn btn-primary" id="mp-add">＋ Add</button>
             </div>
@@ -94,7 +94,7 @@
               <h3>Edit Party</h3>
               <button class="modal-close" id="ep-close">&times;</button>
             </div>
-            <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="form-grid u-style-89b6339a28">
               <div class="form-group span-2">
                 <label>Name *</label>
                 <input type="text" id="ep-name" value="${SafeHTML.text(party.name)}">
@@ -112,7 +112,7 @@
                 <input type="text" id="ep-village" value="${SafeHTML.text(party.village || '')}">
               </div>
             </div>
-            <div class="btn-group" style="justify-content:flex-end;">
+            <div class="btn-group u-style-1e250fa8cf">
               <button class="btn btn-secondary" id="ep-cancel">Cancel</button>
               <button class="btn btn-primary" id="ep-save">Save</button>
             </div>
