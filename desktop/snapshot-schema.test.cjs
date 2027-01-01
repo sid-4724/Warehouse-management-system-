@@ -21,3 +21,16 @@ test('legacy optional fields and security records remain readable', () => {
   assert.doesNotThrow(() => schema.validate({parties:[{name:'A'}], inward:[{no_of_bags:10}],
     settings:[{key:'app_lock', enabled:false, hash:'', salt:'', hint:''}]}));
 });
+test('movement imports reject fractional, missing, null, and zero bag counts', () => {
+  for (const bags of [1.5, 0, -1, null, undefined]) {
+    for (const table of ['inward', 'outward']) {
+      const row = {no_of_bags: bags};
+      assert.throws(() => schema.validate({parties:[], [table]:[row]}), /Invalid backup/);
+    }
+  }
+  for (const row of [{no_of_bags:1,weight:null}, {no_of_bags:1,date:null},
+    {no_of_bags:1,date:'2026-02-30'}]) {
+    assert.throws(() => schema.validate({parties:[],inward:[row]}), /Invalid backup/);
+  }
+  assert.doesNotThrow(() => schema.validate({parties:[],inward:[{no_of_bags:10,weight:0,date:'2026-12-01'}]}));
+});

@@ -62,6 +62,13 @@ const SnapshotSchema = (() => {
           if (['date','effective_from','saved_date'].includes(key) && value !== '' && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0,10) !== value)) fail(at + '.' + key);
           if (key === 'unit' && !['bag','quintal','kg'].includes(value)) fail(at + '.' + key);
         }
+        if ((table === 'inward' || table === 'outward') &&
+          (!Number.isSafeInteger(row.no_of_bags) || row.no_of_bags <= 0 ||
+            (row.weight !== undefined && (typeof row.weight !== 'number' || !Number.isFinite(row.weight) || row.weight < 0)) ||
+            (row.date !== undefined && (typeof row.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(row.date) ||
+              !Number.isFinite(Date.parse(row.date)) || new Date(row.date).toISOString().slice(0,10) !== row.date)))) {
+          fail(at + '.movement');
+        }
         const required = {parties:'name', commodities:'commodity_name', godowns:'godown_name', warehousing_companies:'company_name', kantas:'kanta_name', labours:'labour_name', banks:'bank_name', settings:'key', counters:'name', invoices:'number', rent_records:'invoice_number', warehouse_receipts:'receipt_no', warehouse_receipt_releases:'receipt_no'}[table];
         if (required && (typeof row[required] !== 'string' || !row[required].trim())) fail(at + '.' + required);
         if (table === 'invoices') {
