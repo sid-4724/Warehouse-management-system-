@@ -44,6 +44,7 @@ jobs:
           & icacls $backup /grant '*S-1-1-0:(OI)(CI)R' /T /Q
           if ($LASTEXITCODE -ne 0) { throw 'Could not set up ACL regression test' }
           node -e "const p=require('./desktop/permissions.cjs');p.protect(process.argv[1]).then(()=>console.log('Backup ACL setup passed'),e=>{console.error(e.message);process.exitCode=1})" $backup
+          if ($LASTEXITCODE -ne 0) { throw 'Backup ACL setup failed' }
           foreach ($file in @($backup, (Join-Path $backup 'acl-probe.txt'))) {
             $acl = Get-Acl -LiteralPath $file
             if (-not $acl.AreAccessRulesProtected) { throw 'Backup ACL inherits access' }

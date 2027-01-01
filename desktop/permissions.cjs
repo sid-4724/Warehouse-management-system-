@@ -23,7 +23,9 @@ foreach ($item in $items) {
   if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
     throw 'Backup permissions cannot be changed through links.'
   }
-  $acl = Get-Acl -LiteralPath $item.FullName
+  $acl = if ($item.PSIsContainer) {
+    [System.IO.Directory]::GetAccessControl($item.FullName)
+  } else { [System.IO.File]::GetAccessControl($item.FullName) }
   $acl.SetAccessRuleProtection($true, $false)
   foreach ($rule in @($acl.Access)) { [void]$acl.RemoveAccessRuleSpecific($rule) }
   $inheritance = if ($item.PSIsContainer) {
@@ -37,8 +39,13 @@ foreach ($item in $items) {
       [System.Security.AccessControl.AccessControlType]::Allow)
     $acl.AddAccessRule($rule)
   }
-  Set-Acl -LiteralPath $item.FullName -AclObject $acl
-  $check = Get-Acl -LiteralPath $item.FullName
+  if ($item.PSIsContainer) {
+    [System.IO.Directory]::SetAccessControl($item.FullName, $acl)
+    $check = [System.IO.Directory]::GetAccessControl($item.FullName)
+  } else {
+    [System.IO.File]::SetAccessControl($item.FullName, $acl)
+    $check = [System.IO.File]::GetAccessControl($item.FullName)
+  }
   if (-not $check.AreAccessRulesProtected) { throw 'Backup permissions still inherit access.' }
   foreach ($rule in $check.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])) {
     if ($rule.IdentityReference.Value -notin $allowed) { throw 'Unexpected backup access grant remains.' }
